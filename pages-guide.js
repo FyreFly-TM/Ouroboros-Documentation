@@ -4,21 +4,23 @@
 
   add('nodes', 'Language Guide', 'Nodes & programs', 'Every program starts at node main and composes named computation units with explicit In and Out ports.', [
     section('concept', 'Concept',
-      `<p>A <code>node</code> is the unit of reusable behavior in Ouroboros. It plays the role of a function in C++, C#, or Python, but its inputs and outputs are declared as <code>In[...]</code> and <code>Out[...]</code> ports and connected with arrows. Execution begins at <code>node main</code>, which has no ports.</p>`
+      `<p>A <code>node</code> is the unit of reusable behavior in Ouroboros. It plays the role of a function in C++, C#, or Python, but its inputs and outputs are declared as <code>In[...]</code> and <code>Out[...]</code> ports and connected with arrows. Execution begins at <code>node main</code> (<code>main</code> may also declare <code>Out[...]</code> ports read by top-level wires after it finishes).</p>`
       + compBar()),
     section('minimal', 'Minimal example',
       `<p>The smallest runnable program defines <code>node main</code> and ends it with <code>end</code>.</p>`
       + ex('guide/nodes-minimal')),
-    section('richer', 'Ports and multi-file modules',
-      `<p>A helper node reads its inputs from <code>In[...]</code> and writes results to <code>Out[...]</code>. Input ports are read-only inside the body. Output ports are mutable locals, and each one must be assigned before the node finishes.</p>`
+    section('richer', 'Ports, optional port types, and multi-file modules',
+      `<p>A helper node receives inputs through <code>In[...]</code> (mutable locals initialized from the caller&#39;s arguments) and produces outputs by declaring each <code>Out[...]</code> name inside the body with <code>:=</code> or <code>=:</code>. Each port entry can be untyped and polymorphic (<code>In[x] Out[y]</code>) or carry an optional type prefix (<code>In[bool isCritical, Int32 retries, string label] Out[string line]</code>), including scalars, arrays (<code>T[]</code>), lists (<code>T List</code>), and <code>struct</code>/<code>record</code> types.</p>`
       + ex('guide/nodes-ports')
+      + `<p>Typed ports check call-site arguments and body output bindings statically (<code>CH2213</code> for type mismatch, <code>CH2210</code> for out-of-range bare literals) and fix the parameter&#39;s sticky type inside the body.</p>`
+      + ex('guide/nodes-typed-ports')
       + `<p>Chimera also loads every <code>*.nod</code> file that sits in the same directory as the entry <code>.ouro</code> file, so nodes can be split across files.</p>`
       + ex('guide/nodes-multifile')),
     section('edge-cases', 'Edge cases',
-      `<p>Every <code>Out[...]</code> port must be assigned before control leaves the node. Leaving an output unassigned produces <code>CH2214</code> at compile time. Duplicate node names fail with <code>CH2003</code>, and giving <code>node main</code> ports fails with <code>CH1115</code>.</p>`
+      `<p>Leaving an <code>Out[...]</code> port unset on a path that runs emits a <code>CH2101</code> warning and skips downstream consumers wired from that output. Duplicate node or port names fail with <code>CH2003</code>, and unknown port types fail with <code>CH2005</code> (or <code>CH2252</code> for unknown collection element types).</p>`
       + ex('guide/nodes-unset-out')),
     section('interactions', 'Interactions with other features',
-      `<p>Every wiring arrow (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) works with nodes. A node can be the target of a guard arm (<code>-[ c -&gt; Helper ]-</code>) or a loop (<code>0..n ~&gt; Helper</code>), and a node with several outputs can fill several lists at once through <code>&gt;~</code>.</p>`
+      `<p>Every wiring arrow (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) works with nodes. A zero-input node can be the target of a statement guard arm (<code>-[ c -&gt; Helper ]-</code>), a parameterized node can be driven by a loop (<code>0..n ~&gt; Helper</code>), and a multi-output node can fill several lists at once through <code>&gt;~</code>.</p>`
       + related([['wiring', 'Wiring & Arrows'], ['bindings', 'Variables & Bindings'], ['tokens-keywords/kw-node', 'node keyword']]))
   ]);
 
@@ -40,10 +42,10 @@
       + `<p>Annotating a narrower integer type like <code>Int8</code> pins the binding&#39;s width so overflow wraps modulo 2<sup>8</sup> rather than widening.</p>`
       + ex('guide/bindings-typed-wrap')),
     section('edge-cases', 'Edge cases',
-      `<p>Assigning to an immutable <code>=:</code> variable produces <code>CH2212</code>. Redeclaring a variable in the same scope with <code>:=</code> triggers <code>CH2203</code>, and assigning with <code>=</code> before declaring triggers <code>CH2211</code>.</p>`
+      `<p>Assigning to an immutable <code>=:</code> variable produces <code>CH2212</code>. Redeclaring a variable in the same scope with <code>:=</code> triggers <code>CH2003</code>, and assigning with <code>=</code> before declaring triggers <code>CH2211</code>.</p>`
       + ex('guide/bindings-rebind-immut')),
     section('interactions', 'Interactions with other features',
-      `<p>Mutable bindings can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | true &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>. <code>In[...]</code> ports and loop variables are immutable inside their scope.</p>`
+      `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | true &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
   ]);
 
@@ -83,7 +85,7 @@
         ['9', `${C('* / % << >>')}`, 'Shifts share precedence with <code>* / %</code> (tighter than <code>+ -</code>)'],
         ['10', `${C('**')}`, 'Exponentiation (right-associative)'],
         ['11', `unary ${C('-')}`, 'Binds tighter than <code>**</code> (<code>-2 ** 2 == 4</code>)'],
-        ['12', `${C('.field')} / ${C('[i]')}`, 'Member and index postfix access']
+        ['12', `${C('.field')}`, 'Member field access']
       ])
       + compBar()),
     section('minimal', 'Precedence in practice',
@@ -126,7 +128,7 @@
 
   add('guards', 'Language Guide', 'Conditionals & guards', 'Branch with statement guards (-[ ... ]-) and variable-assignment guards (x -[ ... ]).', [
     section('concept', 'Concept',
-      `<p>Ouroboros replaces <code>if / else</code> with two guard forms: <strong>statement guards</strong> (<code>-[ cond -&gt; Target | Default ]-</code>) for routing execution, and <strong>assignment guards</strong> (<code>x -[ cond &lt;- expr | true &lt;- fallback ]</code>) for choosing a value.</p>`
+      `<p>Ouroboros replaces <code>if / else</code> with two guard forms: <strong>statement guards</strong> (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) for routing execution to zero-input nodes or <code>Exit</code>, and <strong>assignment guards</strong> (<code>Dest -[ cond &lt;- expr | true &lt;- fallback ]</code>) for assigning a value into an already-declared mutable variable. Both <code>]</code> and <code>]-</code> close either form; guard arms do not support inline feed wires (put argument wiring inside a zero-input helper node or compute the value with an assignment guard first).</p>`
       + compBar()),
     section('minimal', 'Assignment guard',
       ex('guide/guards-inline')),
@@ -137,10 +139,19 @@
       + ex('guide/guards-exit-halt')
       + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
       + ex('guide/guards-multi-assign')),
-    section('edge-cases', 'Edge cases',
-      `<p>Every condition must have type <code>bool</code> (<code>CH2223</code>). Assignment guards require the target variable to already exist (declare with <code>:=</code> first, or hit <code>CH2211</code>), and there is no <code>_</code> wildcard. Write <code>| true &lt;- fallback</code> in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`),
+    section('edge-cases', 'Edge cases & compile errors',
+      note('Dest -[ vs cond -> ZeroArgNode — three strict guard compile errors',
+        '<ul>'
+        + '<li><strong>Non-<code>bool</code> condition (<code>CH2223</code>):</strong> every guard condition must evaluate to <code>bool</code>. Integers, strings, and other values are rejected instead of silently failing to match.</li>'
+        + '<li><strong>Unused <code>Dest -[</code> destination (<code>CH2256</code>):</strong> a name before <code>-[</code> is an assignment destination (validated as declared <code>CH2211</code> and mutable <code>CH2212</code>), not a switch subject. At least one arm must use <code>&lt;-</code>; omit the destination for a statement guard.</li>'
+        + '<li><strong>Arm target requires inputs (<code>CH2255</code>):</strong> <code>cond -&gt; Target</code> and bare else <code>Target</code> invoke <code>Target</code> with zero inputs. Targeting <code>Print</code> or any user node declaring <code>In[...]</code> is rejected; use a zero-input helper node or compute a value with <code>Dest -[ cond &lt;- expr ]</code> and wire it on the next line.</li>'
+        + '</ul>')
+      + `<p>There is no <code>_</code> wildcard: write <code>| true &lt;- fallback</code> in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`
+      + ex('errors/ch2223-guard-non-bool')
+      + ex('errors/ch2256-guard-unused-dest')
+      + ex('errors/ch2255-guard-target-needs-in')),
     section('interactions', 'Interactions with other features',
-      `<p>Statement guards can run inside helper nodes invoked from <code>~[cond]~&gt;</code> or <code>a..b ~&gt;</code> loops, and can assign values back into <code>Out[...]</code> ports.</p>`
+      `<p>Statement guards can run inside helper nodes invoked from <code>~[cond]~&gt;</code> or <code>a..b ~&gt;</code> loops, and assignment guards can update declared <code>Out[...]</code> bindings or local variables.</p>`
       + related([['tokens-punctuation/punct-guardopen', '-[ punctuation'], ['stdlib-exit', 'Exit'], ['loops', 'Loops']]))
   ]);
 
@@ -166,7 +177,7 @@
 
   add('structs', 'Language Guide', 'Structs & records', 'Mutable struct node, immutable record node, value-copy semantics, and field access.', [
     section('concept', 'Concept',
-      `<p>There are two kinds of composite type: <code>struct node Name</code> (mutable fields) and <code>record node Name</code> (immutable fields). Both declare fields inside <code>In[...]</code>, construct via <code>Name(v1, v2)</code>, and read fields with <code>.field</code>.</p>`
+      `<p>There are two kinds of composite type: <code>struct node Name</code> (mutable fields) and <code>record node Name</code> (immutable fields). Both declare typed fields one per line inside the body (<code>Type field</code>), construct values by wiring field values into the type name (<code>[v1, v2] -&lt; Name</code> for two or more fields, or <code>v1 -&gt; Name</code> for one field), and read fields with <code>.field</code>.</p>`
       + compBar()),
     section('minimal', 'Mutable struct node',
       ex('guide/structs-mut')),
@@ -185,9 +196,9 @@
 
   add('collections', 'Language Guide', 'Arrays & lists', 'Fixed-literal arrays, growable T List[], zip (~<), append (<~), scatter (>~), and copy rules.', [
     section('concept', 'Concept',
-      `<p>Ouroboros has arrays, whose elements all share one type (<code>[10, 20, 30]</code>, <code>Int32[]</code>), and growable lists (<code>Int32 List[]</code>). Elements are indexed from zero with <code>xs[i]</code>. Four wires work on collections: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
+      `<p>Ouroboros has arrays, whose elements all share one type (<code>[10, 20, 30]</code>, <code>Int32[]</code>), and growable lists (<code>Int32 List[]</code>). Four wires work on collections: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
       + compBar()),
-    section('minimal', 'Arrays and indexing',
+    section('minimal', 'Arrays and iteration',
       ex('guide/collections-arrays')),
     section('richer', 'Growable lists, zip (~<), and scatter (>~)',
       `<p>Declare an empty growable list with <code>T List[]</code> and push elements from a producer node with <code>&lt;~</code>.</p>`

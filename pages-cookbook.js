@@ -87,10 +87,13 @@
       + ex('errors/ch2210-negative-literal')
       + ex('errors/ch2220-neg-pow')
       + ex('errors/ch2223-cond-not-bool')
+      + ex('errors/ch2223-guard-non-bool')
       + ex('errors/ch2221-void-expr')),
-    section('err-runtime-data', 'Builtins, records, collections and the arena limit',
+    section('err-runtime-data', 'Builtins, guards, records, collections and the arena limit',
       ex('errors/ch2226-extra-input')
       + ex('errors/ch2255-take-out-param-node')
+      + ex('errors/ch2255-guard-target-needs-in')
+      + ex('errors/ch2256-guard-unused-dest')
       + ex('errors/ch2227-exit-input')
       + ex('errors/ch2241-record-mut')
       + ex('errors/ch2250-hetero-array')
@@ -99,23 +102,24 @@
       table(['Code', 'Phase', 'Meaning'], [
         [`${C('CH0002')}–${C('CH0005')}`, 'CLI / Backend', 'Missing file, invalid flags/target, or unsupported native emit condition'],
         [`${C('CH1001')}–${C('CH1003')}`, 'Lexer', 'Invalid number literal or unknown escape (<code>CH1001</code>), unterminated string/escape (<code>CH1002</code>), or unexpected/unclosed char token (<code>CH1003</code>)'],
-        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>main</code> ports (<code>CH1115</code>), or max nesting (<code>CH1150</code>)'],
+        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>&lt;-</code> arm without destination (<code>CH1123</code>), or max nesting (<code>CH1150</code>)'],
         [`${C('CH2001')}`, 'Semantic', 'Missing <code>node main</code> entry point'],
-        [`${C('CH2003')}`, 'Semantic', 'Duplicate node, struct, record, or binding declaration'],
+        [`${C('CH2003')}`, 'Semantic', 'Duplicate node, struct, record, port, or binding declaration'],
         [`${C('CH2005')}`, 'Semantic', 'Unknown node or type name'],
         [`${C('CH2101')}`, 'Semantic (warning)', 'Unused variable or unset output consumer skipped'],
         [`${C('CH2201')}`, 'Semantic', 'Undefined variable or symbol name'],
         [`${C('CH2202')}–${C('CH2209')}`, 'Semantic', 'Operator type mismatch (strings, bitwise, negation, comparisons, logic)'],
         [`${C('CH2210')}`, 'Semantic', 'Integer or float literal exceeds annotated type range'],
-        [`${C('CH2211')}–${C('CH2213')}`, 'Semantic', 'Undeclared assignment (<code>=</code>), immutable write (<code>CH2212</code>), or sticky type mismatch (<code>CH2213</code>)'],
-        [`${C('CH2214')}–${C('CH2219')}`, 'Semantic', 'Wire arity mismatch (<code>-></code>, <code><-</code>, <code>-<</code>, <code>>-</code>) or undeclared fork-out target (<code>CH2219</code>)'],
-        [`${C('CH2220')}–${C('CH2225')}`, 'Semantic', 'Negative exponent (<code>CH2220</code>), void expr (<code>CH2221</code>), or non-bool condition (<code>CH2223</code>)'],
+        [`${C('CH2211')}–${C('CH2213')}`, 'Semantic', 'Undeclared assignment (<code>=</code>), immutable write (<code>CH2212</code>), or sticky/port type mismatch (<code>CH2213</code>)'],
+        [`${C('CH2214')}–${C('CH2219')}`, 'Semantic', 'Wire arity mismatch (<code>-></code>, <code><-</code>, <code>-<</code>, <code>>-</code>), bracketed single feed-in (<code>CH2216</code>), or undeclared fork-out target (<code>CH2219</code>)'],
+        [`${C('CH2220')}–${C('CH2225')}`, 'Semantic', 'Negative exponent (<code>CH2220</code>), void expr (<code>CH2221</code>), or non-bool while/guard condition (<code>CH2223</code>)'],
         [`${C('CH2226')}`, 'Semantic', 'More values supplied than the node declares in <code>In[...]</code>'],
         [`${C('CH2227')}`, 'Semantic', 'Arguments passed to <code>Exit</code>'],
         [`${C('CH2228')}–${C('CH2234')}`, 'Semantic', 'Iterative wire errors (<code>~<</code> arity/sources, <code><~</code>/<code>>~</code> target type, duplicate scatter target)'],
         [`${C('CH2240')}–${C('CH2246')}`, 'Semantic', 'Struct/record errors: constructor arity, <code>record</code> mutation (<code>CH2241</code>), unknown field, invoking type as node'],
-        [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty type, nested arrays, mixed <code>>~</code> kinds'],
-        [`${C('CH2255')}`, 'Semantic', '<code><-</code> or <code>>-</code> source node declares <code>In[...]</code>'],
+        [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty/port element type (<code>CH2252</code>), nested arrays (<code>CH2254</code>), mixed <code>>~</code> kinds'],
+        [`${C('CH2255')}`, 'Semantic', '<code><-</code>, <code>>-</code>, or guard arm runs <code>Print</code> or a node declaring <code>In[...]</code> without inputs'],
+        [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm'],
         [`${C('CH3001')}`, 'Runtime / Native', 'Runtime panic: bounds error or 256 KiB arena exhausted (exit code 3)']
       ])
       + related([['tokens-keywords', 'Keywords'], ['tokens-operators', 'Operators'], ['optimization', 'Optimization Guide']]))

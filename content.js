@@ -160,7 +160,7 @@ window.OURO_DOCS = (() => {
   const FEATURES = [
     ['node / end', 'node Name … end', OK, 'nodes'],
     ['main entry', 'node main', OK, 'nodes'],
-    ['In / Out ports', 'In[a] Out[b]', OK, 'nodes'],
+    ['In / Out ports', 'In[a] / In[T a] Out[b]', OK, 'nodes'],
     ['Sibling .nod modules', '*.nod next to .ouro', OK, 'nodes'],
     ['Mutable declare', 'x := value', OK, 'bindings'],
     ['Immutable declare', 'x =: value', OK, 'bindings'],

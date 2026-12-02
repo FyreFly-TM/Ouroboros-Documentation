@@ -2248,5 +2248,44 @@ window.OURO_EXAMPLES = {
                                      "cpp":  "#include \u003ccmath\u003e\n#include \u003ciostream\u003e\nint main() {\n    // Integer / 0 and % 0 are undefined behaviour in C++; Ouroboros defines both as 0.\n    long long intDivZero = 0, intModZero = 0;\n    double fltDivZero = 1.5 / 0.0;           // IEEE infinity (C++ prints inf)\n    double fltModZero = std::fmod(5.5, 0.0); // IEEE NaN (C++ prints nan)\n    std::cout \u003c\u003c intDivZero \u003c\u003c \" \" \u003c\u003c intModZero \u003c\u003c \" \" \u003c\u003c fltDivZero \u003c\u003c \" \" \u003c\u003c fltModZero \u003c\u003c \"\\n\";\n}\n",
                                      "cs":  "// C# throws DivideByZeroException for integers; Ouroboros yields 0.\nlong intDivZero = 0, intModZero = 0;\ndouble fltDivZero = 1.5 / 0.0;  // Infinity\ndouble fltModZero = 5.5 % 0.0;  // NaN\nSystem.Console.Write($\"{intDivZero} {intModZero} {fltDivZero} {fltModZero}\\n\");\n",
                                      "py":  "# Python raises ZeroDivisionError for every / and % by zero; Ouroboros follows IEEE for floats.\nint_div_zero = 0\nint_mod_zero = 0\nflt_div_zero = float(\u0027inf\u0027)\nflt_mod_zero = float(\u0027nan\u0027)\nprint(int_div_zero, int_mod_zero, \u0027Infinity\u0027 if flt_div_zero == float(\u0027inf\u0027) else flt_div_zero, \u0027NaN\u0027 if flt_mod_zero != flt_mod_zero else flt_mod_zero)\n"
-                                 }
+                                 },
+    "guide/nodes-typed-ports":  {
+                                    "title":  "Optional typed In[...] and Out[...] ports",
+                                    "ouro":  "node FormatAlert In[bool isCritical, Int32 retries, string label] Out[string line]\n    tag := \"INFO\"\n    tag -[ isCritical \u003c- \"CRIT\" | retries \u003e 2 \u003c- \"WARN\" ]\n    line := tag + \": \" + label\nend\n\nnode main\n    a := [true, 0, \"pump halted\"] -\u003c FormatAlert\n    b := [false, 3, \"retry limit\"] -\u003c FormatAlert\n    [a, \"\\n\", b, \"\\n\"] -\u003c Print\nend\n",
+                                    "output":  "CRIT: pump halted\nWARN: retry limit\n",
+                                    "exit":  0,
+                                    "cpp":  "#include \u003ccstdint\u003e\n#include \u003ciostream\u003e\n#include \u003cstring\u003e\nstd::string formatAlert(bool isCritical, int32_t retries, const std::string\u0026 label) {\n    std::string tag = isCritical ? \"CRIT\" : (retries \u003e 2 ? \"WARN\" : \"INFO\");\n    return tag + \": \" + label;\n}\nint main() {\n    std::cout \u003c\u003c formatAlert(true, 0, \"pump halted\") \u003c\u003c \"\\n\"\n              \u003c\u003c formatAlert(false, 3, \"retry limit\") \u003c\u003c \"\\n\";\n}\n",
+                                    "cs":  "static string FormatAlert(bool isCritical, int retries, string label) {\n    string tag = isCritical ? \"CRIT\" : (retries \u003e 2 ? \"WARN\" : \"INFO\");\n    return tag + \": \" + label;\n}\nSystem.Console.Write($\"{FormatAlert(true, 0, \"pump halted\")}\\n{FormatAlert(false, 3, \"retry limit\")}\\n\");\n",
+                                    "py":  "def format_alert(is_critical: bool, retries: int, label: str) -\u003e str:\n    tag = \"CRIT\" if is_critical else (\"WARN\" if retries \u003e 2 else \"INFO\")\n    return f\"{tag}: {label}\"\nprint(format_alert(True, 0, \"pump halted\"))\nprint(format_alert(False, 3, \"retry limit\"))\n"
+                                },
+    "errors/ch2223-guard-non-bool":  {
+                                         "title":  "CH2223: guard condition must be bool",
+                                         "ouro":  "node Alert\n    \"alert\\n\" -\u003e Print\nend\n\nnode main\n    count := 3\n    -[ count -\u003e Alert ]-\nend\n",
+                                         "errorCode":  "CH2223",
+                                         "errorLine":  7,
+                                         "output":  "7:8: chimera: error CH2223: guard condition must be bool\n",
+                                         "cpp":  "// C++ converts non-zero integers to true implicitly\nif (count) alert();\n",
+                                         "cs":  "// C#: error CS0029: Cannot implicitly convert type \u0027long\u0027 to \u0027bool\u0027\nif (count) Alert();\n",
+                                         "py":  "# Python treats non-zero integers as truthy\nif count: alert()\n"
+                                     },
+    "errors/ch2255-guard-target-needs-in":  {
+                                                "title":  "CH2255: guard arm cannot run Print or a node with In[...]",
+                                                "ouro":  "node main\n    isReady := true\n    -[ isReady -\u003e Print ]-\nend\n",
+                                                "errorCode":  "CH2255",
+                                                "errorLine":  3,
+                                                "output":  "3:8: chimera: error CH2255: guard arm runs \u0027Print\u0027 without inputs, but it requires input; use \u0027-\u003e\u0027 or \u0027-\u003c\u0027 as a statement\n",
+                                                "cpp":  "// Wrap the print in a zero-arg helper node, or route to a helper that takes no inputs\nvoid announceReady() { std::cout \u003c\u003c \"ready\\n\"; }\nif (isReady) announceReady();\n",
+                                                "cs":  "// A zero-parameter helper matches statement-guard arms in Ouroboros\nstatic void AnnounceReady() =\u003e System.Console.Write(\"ready\\n\");\nif (isReady) AnnounceReady();\n",
+                                                "py":  "# Wrap side effects that need arguments in a zero-input helper node\ndef announce_ready(): print(\"ready\")\nif is_ready: announce_ready()\n"
+                                            },
+    "errors/ch2256-guard-unused-dest":  {
+                                            "title":  "CH2256: destination before -[ requires at least one <- arm",
+                                            "ouro":  "node Warn\n    \"low fuel\\n\" -\u003e Print\nend\n\nnode main\n    isLow := true\n    isLow -[ isLow -\u003e Warn ]\nend\n",
+                                            "errorCode":  "CH2256",
+                                            "errorLine":  7,
+                                            "output":  "7:5: chimera: error CH2256: guard destination \u0027isLow\u0027 before \u0027-[\u0027 requires at least one \u0027\u003c-\u0027 arm; omit \u0027isLow\u0027 for a statement guard\n",
+                                            "cpp":  "// Omit the destination variable when branching to a void action:\nif (isLow) warn();\n",
+                                            "cs":  "// Omit the destination variable when branching to a void action:\nif (isLow) Warn();\n",
+                                            "py":  "# Omit the destination variable when branching to an action:\nif is_low: warn()\n"
+                                        }
 };
