@@ -58,7 +58,7 @@
     section('richer', 'Floats, text, and numeric promotion',
       `<p>Decimal literals infer <code>Float64</code>; single quotes produce <code>char</code>; double quotes produce <code>string</code>.</p>`
       + ex('guide/types-floats-text')
-      + `<p>Mixed numeric arithmetic promotes narrower types up to the wider numeric type (or <code>Float64</code> when combining floats and integers).</p>`
+      + `<p>Mixed numeric arithmetic promotes narrower types up to the wider numeric type: <code>Float64</code> beats <code>Float32</code>, any float beats any integer, and at the same width unsigned beats signed.</p>`
       + ex('guide/types-promotion')),
     section('edge-cases', 'Edge cases',
       `<p>Types are sticky. Once <code>doorArmed := false</code> makes the binding a <code>bool</code>, assigning a <code>string</code> to it later is a compile-time error (<code>CH2213</code>).</p>`
@@ -98,7 +98,7 @@
       + `<p>Wrap a bitwise sub-expression in parentheses before you compare it with <code>==</code> or <code>!=</code>.</p>`
       + ex('guide/operators-bitwise')),
     section('edge-cases', 'Edge cases',
-      `<p>A negative integer exponent is a compile error (<code>CH2220</code>). Remainder keeps the dividend&#39;s sign (<code>-7 % 3 == -1</code>), matching C/C#/x86 rather than Python.</p>`),
+      `<p>A negative integer exponent fails with <code>CH2220</code> (at compile time for constant exponents, or at runtime with exit code <code>2</code> when evaluated dynamically). Remainder keeps the dividend&#39;s sign (<code>-7 % 3 == -1</code>), matching C/C#/x86 rather than Python.</p>`),
     section('interactions', 'Interactions with other features',
       `<p><code>..</code> is a range expression wired to <code>~&gt;</code> rather than an arithmetic operator, and <code>++</code> / <code>--</code> are standalone statements, not expression operators.</p>`
       + related([['tokens-operators', 'Operator Reference'], ['types', 'Types'], ['guards', 'Guards']]))
@@ -200,7 +200,7 @@
 
   add('collections', 'Language Guide', 'Arrays & lists', 'Fixed-literal arrays, growable T List[], zip (~<), append (<~), scatter (>~), and copy rules.', [
     section('concept', 'Concept',
-      `<p>Ouroboros has arrays, whose elements all share one type (<code>[10, 20, 30]</code>, <code>Int32[]</code>), and growable lists (<code>Int32 List[]</code>). Four wires work on collections: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
+      `<p>Ouroboros has arrays, whose elements all share one type (<code>[10, 20, 30]</code> infers <code>Int64[]</code>, or <code>Int32[]</code> for an empty typed array), and growable lists (<code>Int32 List[]</code>). Four wires work on collections: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
       + compBar()),
     section('minimal', 'Arrays and iteration',
       ex('guide/collections-arrays')),
@@ -210,7 +210,7 @@
       + `<p><code>&gt;~</code> scatters multi-output producer streams into multiple lists, and <code>~&lt;</code> zips multiple collections element-by-element into a multi-input node.</p>`
       + ex('guide/collections-zip-scatter')),
     section('edge-cases', 'Edge cases',
-      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Lists can alias: after <code>b := a</code>, both share backing storage until one of them grows away from the tail.</p>`
+      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code> (in native builds, lists share immutable prefix storage until capacity fills or a copy diverges).</p>`
       + ex('guide/collections-copy-err')),
     section('interactions', 'Interactions with other features',
       `<p>The <code>Print</code> reference shows how arrays and lists are formatted when you wire them to <code>Print</code>.</p>`

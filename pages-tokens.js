@@ -56,7 +56,7 @@
       'Creates a growable dynamic list type (<code>T List</code>) or an empty typed list literal (<code>T List[]</code>). Elements can be appended with <code>&lt;~</code> and scattered with <code>&gt;~</code>.',
       'xs := Int32 List[]\nIn[string List items]',
       ex('tokens-kw/list-min'), ex('tokens-kw/list-real'),
-      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> and pushing to both shares the backing buffer until capacity runs out or the tails diverge.</p>',
+      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> preserves value semantics (mutating <code>b</code> never changes <code>a</code>).</p>',
       [['tokens-operators/op-itertake', '<~'], ['tokens-operators/op-iterforkout', '>~'], ['tokens-literals/lit-emptycoll', 'T List[]'], ['collections', 'Collections Guide']]],
 
     ['kw-print', 'Print', 'Builtin sink',
@@ -244,10 +244,10 @@
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-iterforkin', '~<'], ['wiring', 'Wiring Guide']]],
 
     ['op-forkout', '>-', 'Wiring operator',
-      'Fork-out wire: unpacks multiple <code>Out[...]</code> ports from a zero-input node into already-declared mutable variables (or binds/sends to nodes).',
+      'Fork-out wire: unpacks multiple <code>Out[...]</code> ports from a zero-input node into already-declared mutable variables.',
       'SourceNode >- [outVar1, outVar2]',
       ex('tokens-op/forkout-min'), ex('tokens-op/forkout-real'),
-      '<p>Targets inside <code>[...]</code> must already be declared mutable variables (or nodes) and match the node&#39;s <code>Out[...]</code> count.</p>',
+      '<p>Targets inside <code>[...]</code> must already be declared mutable variables (not immutable <code>=:</code> bindings or nodes) and match the node&#39;s <code>Out[...]</code> count.</p>',
       [['tokens-operators/op-arrowfrom', '<-'], ['tokens-operators/op-iterforkout', '>~'], ['wiring', 'Wiring Guide']]],
 
     ['op-iterfeed', '~>', 'Iteration operator',
@@ -317,21 +317,21 @@
       'Raises the left operand to the power of the right operand. Right-associative and higher precedence than multiplicative operators, but lower than unary <code>-</code>.',
       'base ** exponent',
       ex('tokens-op/pow-min'), ex('tokens-op/pow-real'),
-      '<p>Negative integer exponents fail compile-time check <code>CH2220</code>. Do not confuse <code>**</code> with <code>^</code> (bitwise XOR).</p>',
+      '<p>Constant negative integer exponents fail compile-time check <code>CH2220</code> (and dynamic signed negative integer exponents fail at runtime with <code>CH2220</code>, exit code <code>2</code>). Do not confuse <code>**</code> with <code>^</code> (bitwise XOR).</p>',
       [['tokens-operators/op-star', '*'], ['tokens-operators/op-caret', '^'], ['operators', 'Operators Guide']]],
 
     ['op-inc', '++', 'Statement operator',
-      'Postfix increment statement: adds <code>1</code> to an existing mutable numeric variable in place.',
+      'Postfix increment statement: adds <code>1</code> to an existing mutable integer variable in place (wrapping at the binding&#39;s width).',
       'counter++',
       ex('tokens-op/inc-min'), ex('tokens-op/inc-real'),
-      '<p><code>++</code> is a standalone statement, not an expression, so <code>y := x++</code> and prefix <code>++x</code> are syntax errors.</p>',
+      '<p><code>++</code> is a standalone statement on mutable integer variables, not an expression, so <code>y := x++</code> and prefix <code>++x</code> are syntax errors and non-integers fail with <code>CH2222</code>.</p>',
       [['tokens-operators/op-dec', '--'], ['tokens-operators/op-assign', '='], ['loops', 'Loops Guide']]],
 
     ['op-dec', '--', 'Statement operator',
-      'Postfix decrement statement: subtracts <code>1</code> from an existing mutable numeric variable in place.',
+      'Postfix decrement statement: subtracts <code>1</code> from an existing mutable integer variable in place (wrapping at the binding&#39;s width).',
       'counter--',
       ex('tokens-op/dec-min'), ex('tokens-op/dec-real'),
-      '<p>Cannot be used on immutable <code>=:</code> variables (<code>CH2212</code>) or inside expressions.</p>',
+      '<p>Cannot be used on immutable <code>=:</code> variables (<code>CH2212</code>), non-integer types (<code>CH2222</code>), or inside expressions.</p>',
       [['tokens-operators/op-inc', '++'], ['tokens-operators/op-assign', '='], ['loops', 'Loops Guide']]],
 
     ['op-eq', '==', 'Comparison operator',
@@ -349,14 +349,14 @@
       [['tokens-operators/op-eq', '=='], ['tokens-operators/op-bang', '!'], ['operators', 'Operators Guide']]],
 
     ['op-lt', '<', 'Comparison operator',
-      'Less-than comparison returning <code>bool</code>. Works on numeric values, <code>char</code>, and <code>string</code> (ordinal byte/codepoint comparison).',
+      'Less-than comparison returning <code>bool</code>. Works on numeric values and <code>string</code> (ordinal UTF-8 byte / Unicode scalar-value comparison).',
       'a < b',
       ex('tokens-op/lt-min'), ex('tokens-op/lt-real'),
       '<p>Cannot chain comparisons like Python&#39;s <code>0 &lt; x &lt; 10</code>; write <code>0 &lt; x and x &lt; 10</code>.</p>',
       [['tokens-operators/op-le', '<='], ['tokens-operators/op-gt', '>'], ['operators', 'Operators Guide']]],
 
     ['op-gt', '>', 'Comparison operator',
-      'Greater-than comparison returning <code>bool</code> for numbers, <code>char</code>, and <code>string</code>.',
+      'Greater-than comparison returning <code>bool</code> for numbers and <code>string</code>.',
       'a > b',
       ex('tokens-op/gt-min'), ex('tokens-op/gt-real'),
       '<p>When checking flags, parenthesize bitwise operations: <code>(flags &amp; 4) &gt; 0</code>.</p>',
@@ -514,7 +514,7 @@
 
   const LIT = [
     ['lit-int', 'Integer literals', 'Literal form',
-      'Unsuffixed base-10 integer literals infer <code>Int64</code> (or <code>UInt64</code> when exceeding <code>Int64.MaxValue</code>), or adopt any explicit integer annotation (<code>Int8</code>..<code>UInt64</code>) that can hold the literal.',
+      'Unsuffixed base-10 integer literals infer <code>Int64</code> (up to <code>9223372036854775807</code>), or adopt any explicit integer annotation (<code>Int8</code>..<code>UInt64</code>) that can hold the literal. Literals from <code>9223372036854775808</code> to <code>18446744073709551615</code> require an explicit <code>UInt64</code> target.',
       '0\n42\nInt64 big := 9000000000',
       ex('tokens-lit/int-min'), ex('tokens-lit/int-real'),
       '<p>Hex (<code>0x</code>) and binary (<code>0b</code>) integer literals are not in Stage 0. Exceeding the annotated type&#39;s range triggers <code>CH2210</code>, including negative literals such as <code>Int8 x := -129</code> or <code>UInt8 x := -1</code>; the exact signed minimum (<code>Int8 -128</code>) is accepted.</p>',
@@ -549,10 +549,10 @@
       [['tokens-keywords/kw-bool', 'bool'], ['tokens-keywords/kw-true', 'true'], ['tokens-keywords/kw-false', 'false']]],
 
     ['lit-array', 'Array literals', 'Literal form',
-      'Bracketed comma-separated values of a uniform element type: <code>[e1, e2, e3]</code>. Indexing starts at <code>0</code>.',
-      'nums := [10, 20, 30]\nnums[1] -> Print',
+      'Bracketed comma-separated values of a uniform element type: <code>[e1, e2, e3]</code>. Iterate elements with <code>~&gt;</code> or <code>~&lt;</code>, or print with <code>-&gt; Print</code>.',
+      'nums := [10, 20, 30]\nnums ~> Print',
       ex('tokens-lit/array-min'), ex('tokens-lit/array-real'),
-      '<p>Mixing element types in one array literal fails with <code>CH2250</code>. Out-of-bounds reads/writes raise a runtime bounds diagnostic.</p>',
+      '<p>Mixing element types in one array literal fails with <code>CH2250</code>. Stage 0 does not have bracket indexing syntax (<code>nums[1]</code>); iterate elements with <code>~&gt;</code> instead.</p>',
       [['tokens-literals/lit-emptycoll', 'Empty collections'], ['collections', 'Collections Guide'], ['errors', 'Errors (CH2250)']]],
 
     ['lit-emptycoll', 'Typed empty collections', 'Literal form',

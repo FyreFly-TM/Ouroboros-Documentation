@@ -107,10 +107,10 @@
         [`${C('CH2001')}`, 'Semantic', 'Missing <code>node main</code> entry point'],
         [`${C('CH2003')}`, 'Semantic', 'Duplicate node, struct, record, port, or binding declaration'],
         [`${C('CH2005')}`, 'Semantic', 'Unknown node or type name'],
-        [`${C('CH2101')}`, 'Semantic (warning)', 'Unused variable or unset output consumer skipped'],
+        [`${C('CH2101')}`, 'Semantic (warning)', 'Node <code>Out[...]</code> port was never bound in the node body'],
         [`${C('CH2201')}`, 'Semantic', 'Undefined variable or symbol name'],
         [`${C('CH2202')}–${C('CH2209')}`, 'Semantic', 'Operator type mismatch (strings, bitwise, negation, comparisons, logic)'],
-        [`${C('CH2210')}`, 'Semantic', 'Integer or float literal exceeds annotated type range'],
+        [`${C('CH2210')}`, 'Semantic', 'Integer literal exceeds annotated type range, or float literal overflows <code>Float32</code>/<code>Float64</code>'],
         [`${C('CH2211')}–${C('CH2213')}`, 'Semantic', 'Undeclared assignment (<code>=</code>), immutable write (<code>CH2212</code>), or sticky/port type mismatch (<code>CH2213</code>)'],
         [`${C('CH2214')}–${C('CH2219')}`, 'Semantic', 'Wire arity mismatch (<code>-></code>, <code><-</code>, <code>-<</code>, <code>>-</code>), bracketed single feed-in (<code>CH2216</code>), or undeclared fork-out target (<code>CH2219</code>)'],
         [`${C('CH2220')}–${C('CH2225')}`, 'Semantic', 'Negative exponent (<code>CH2220</code>), void expr (<code>CH2221</code>), or non-bool while/guard condition (<code>CH2223</code>)'],
@@ -121,7 +121,7 @@
         [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty/port element type (<code>CH2252</code>), nested arrays (<code>CH2254</code>), mixed <code>>~</code> kinds'],
         [`${C('CH2255')}`, 'Semantic', '<code><-</code>, <code>>-</code>, or guard arm runs <code>Print</code> or a node declaring <code>In[...]</code> without inputs'],
         [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm'],
-        [`${C('CH3001')}`, 'Runtime / Native', 'Runtime panic: bounds error or 256 KiB arena exhausted (exit code 3)']
+        [`${C('CH3001')}`, 'Runtime / Native', 'Runtime panic: 256 KiB native memory arena exhausted (exit code 3)']
       ])
       + related([['tokens-keywords', 'Keywords'], ['tokens-operators', 'Operators'], ['optimization', 'Optimization Guide']]))
   ]);
