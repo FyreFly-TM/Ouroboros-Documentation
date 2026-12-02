@@ -1,4 +1,4 @@
-/* Handbook core helpers and Overview / Getting Started section. Spec truth: docs/spec/. */
+/* Handbook core helpers and the Overview & Getting Started pages. */
 window.OURO_DOCS = (() => {
   const pages = [];
   const examples = window.OURO_EXAMPLES || {};
@@ -17,12 +17,10 @@ window.OURO_DOCS = (() => {
   const card = (id, icon, title, text) =>
     `<a class="card" href="#${id}"><span class="card-arrow">↗</span><span class="card-icon">${icon}</span><h3>${title}</h3><p>${text}</p></a>`;
   const li = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  const choose = (use, other) =>
-    `<div class="choose"><div class="choose-col use"><h4>✓ Use it when</h4>${li(use)}</div><div class="choose-col else"><h4>↪ Do something else when</h4>${li(other)}</div></div>`;
   const related = items =>
-    `<p class="related"><strong>Related:</strong> ${items.map(([id, label]) => `<a href="#${id}">${label}</a>`).join(' &middot; ')}</p>`;
+    `<p class="related">See also: ${items.map(([id, label]) => `<a href="#${id}">${label}</a>`).join(' &middot; ')}</p>`;
   const st = (kind, text) => `<span class="status ${kind}">${text}</span>`;
-  const OK = st('ok', 'in bootstrap'), PART = st('part', 'partial'), NO = st('no', 'not yet');
+  const OK = st('ok', 'in Stage 0'), NO = st('no', 'not yet');
 
   const compBar = () =>
     `<div class="comp-bar"><span>Compare examples with</span><button class="comp-btn" data-lang="cpp">C++</button><button class="comp-btn" data-lang="cs">C#</button><button class="comp-btn" data-lang="py">Python</button><button class="comp-btn" data-lang="all">All 3</button></div>`;
@@ -38,7 +36,7 @@ window.OURO_DOCS = (() => {
       ? `<span>Compiler diagnostic (${esc(item.errorCode)} at line ${esc(item.errorLine)})</span><span>exit 2</span>`
       : item.nativeErrorCode
         ? `<span>Interpreter output · Native exits 3 (${esc(item.nativeErrorCode)})</span><span>run: exit ${esc(item.exit)}</span>`
-        : `<span>Verified output (chimera run &amp; build)</span><span>exit ${esc(item.exit)}</span>`;
+        : `<span>Output (chimera run and chimera build)</span><span>exit ${esc(item.exit)}</span>`;
     const outText = item.output === '' ? '(no stdout)' : item.output;
     return `<div class="ex-card" data-ex-id="${esc(id)}">`
       + `<div class="ex-head"><span class="ex-title">${esc(item.title)}</span><span class="ex-id">${esc(id)}</span></div>`
@@ -65,7 +63,7 @@ window.OURO_DOCS = (() => {
     + `<div class="tok-label">Syntax</div><pre><code>${esc(syntax)}</code></pre>`
     + `<div class="tok-label">Minimal example</div>${minHtml}`
     + `<div class="tok-label">Realistic example</div>${realHtml}`
-    + `<div class="tok-label">Common mistakes</div>${mistakes}`
+    + `<div class="tok-label">Pitfalls</div>${mistakes}`
     + `<div class="tok-label">Related tokens &amp; guides</div>`
     + `<div class="tok-pills">${relLinks.map(([href, lbl]) => `<a class="tok-pill" href="#${href}">${esc(lbl)}</a>`).join('')}</div>`
     + `</div>`;
@@ -76,35 +74,35 @@ window.OURO_DOCS = (() => {
       + `<div class="opt-head"><h3>${esc(title)}</h3><span class="opt-badge ${esc(cls)}">${esc(badgeKind)}</span></div>`
       + `<p>${summary}</p>`
       + `<div class="ba-grid">`
-      + `<div><div class="ba-col-label">Before (straightforward)</div>${beforeHtml}</div>`
-      + `<div><div class="ba-col-label">After (improved)</div>${afterHtml}</div>`
+      + `<div><div class="ba-col-label">Before</div>${beforeHtml}</div>`
+      + `<div><div class="ba-col-label">After</div>${afterHtml}</div>`
       + `</div>`
-      + `<p><strong>Why it is ${esc(badgeKind)}:</strong> ${why}</p>`
+      + `<p>${why}</p>`
       + `</div>`;
   };
 
   window.OURO_DOC_HELPERS = {
-    pages, esc, C, code, note, table, section, add, card, li, choose, related, st, OK, PART, NO,
+    pages, esc, C, code, note, table, section, add, card, li, related, st, OK, NO,
     compBar, ex, tokEntry, optPair
   };
 
-  add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is the language; Chimera is its compiler. Every example on this site is verified against Chimera Stage 0 and paired with C++, C#, and Python equivalents.', [
+  add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is the language and Chimera is its compiler. Each example on this site shows the output Chimera Stage 0 produces, next to the same program in C++, C#, and Python.', [
     section('choose-path', 'Choose your section',
       `<div class="cards three">`
-      + `${card('quickstart', '01', 'Overview & Getting Started', 'Install prerequisites, run the check, build your first program.')}`
-      + `${card('tokens-keywords', 'Aa', 'Token Reference', 'Every keyword, operator, punctuation mark, and literal with 2 examples each.')}`
-      + `${card('nodes', '◇', 'Language Guide', 'Deep dives on nodes, bindings, types, wiring, guards, loops, structs, and lists.')}`
-      + `${card('api', 'λ', 'Standard Library Reference', 'Full docs for Print and Exit, plus searchable index.')}`
-      + `${card('cookbook', '⚙', 'Patterns & Cookbook', 'Realistic multi-feature mini-programs.')}`
-      + `${card('optimization', '⚡', 'Optimization Guide', 'Before/after improvements grounded in Chimera IR and X64Runtime.')}`
+      + `${card('quickstart', '01', 'Overview & Getting Started', 'Install the .NET SDK, build Chimera, and run your first program.')}`
+      + `${card('tokens-keywords', 'Aa', 'Token Reference', 'Every keyword, operator, punctuation mark, and literal, with two examples each.')}`
+      + `${card('nodes', '◇', 'Language Guide', 'Nodes, bindings, types, wiring, guards, loops, structs, and lists.')}`
+      + `${card('api', 'λ', 'Standard Library Reference', 'Print and Exit in detail, with a searchable index.')}`
+      + `${card('cookbook', '⚙', 'Patterns & Cookbook', 'Short programs that combine several features.')}`
+      + `${card('optimization', '⚡', 'Optimization Guide', 'Before-and-after pairs that use less memory, run faster, or read better.')}`
       + `</div>`
-      + `<p>Also see <a href="#errors">Common Mistakes &amp; Error Messages</a>. Press <kbd>Ctrl K</kbd> to search, <kbd>/</kbd> to filter pages, and <kbd>[</kbd> / <kbd>]</kbd> for previous / next. Canonical rules live in <code>docs/spec/</code>.</p>`
+      + `<p>When the compiler rejects a program, <a href="#errors">Errors &amp; diagnostics</a> explains the message. Press <kbd>Ctrl K</kbd> to search, <kbd>/</kbd> to filter pages, and <kbd>[</kbd> or <kbd>]</kbd> to move to the previous or next page.</p>`
       + compBar()),
-    section('small-program', 'Small syntax. Explicit wiring.',
-      `<p>Statements are newline-separated and blocks close with <code>end</code>. Instead of nested function calls like <code>Print(total)</code>, data moves between nodes and builtins using explicit arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>, <code>~&gt;</code>).</p>`
+    section('small-program', 'Small syntax, explicit wiring',
+      `<p>A statement ends at the end of its line, and a block closes with <code>end</code>. There are no nested calls like <code>Print(total)</code>. Values travel between nodes and builtins along arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>, <code>~&gt;</code>).</p>`
       + ex('overview/shipping-quote')),
     section('mental-model', 'Mental model: nodes and arrows',
-      `<p>A program is a graph of <strong>nodes</strong>. Each node is a named computation unit with optional <code>In[…]</code> and <code>Out[…]</code> ports. Chimera starts execution at <code>node main</code>.</p>`
+      `<p>A program is a graph of nodes. A node is a named piece of computation with optional <code>In[…]</code> and <code>Out[…]</code> ports, and execution starts at <code>node main</code>.</p>`
       + ex('overview/sensor-pipeline')
       + table(['Written as', 'Meaning', 'Guide'], [
         [`${C('node Name … end')}`, 'Computation box (or entry <code>node main</code>)', '<a href="#nodes">Nodes</a>'],
@@ -118,61 +116,44 @@ window.OURO_DOCS = (() => {
       ]) + related([['quickstart', 'Installation & First Program'], ['tokens-keywords', 'Keyword Reference'], ['wiring', 'Wiring & Arrows']]))
   ], {hero: true});
 
-  add('quickstart', 'Overview & Getting Started', 'Installation & first program', 'From a clean checkout to running and compiling Ouroboros programs with Chimera Stage 0.', [
+  add('quickstart', 'Overview & Getting Started', 'Installation & first program', 'Build Chimera Stage 0, then run and compile your first Ouroboros program.', [
     section('prerequisites', 'Prerequisites',
-      `<p>Ouroboros Stage 0 (Chimera) is written in C# and targets Windows and Linux (<code>x86_64</code>) directly. Only the pinned .NET SDK from <code>global.json</code> is required — no NuGet packages, no LLVM, and no external assembler or linker.</p>`
-      + table(['Platform', 'Check command', 'Native binary format'], [
-        ['Windows (x86_64)', '<code>.\\scripts\\check.cmd</code>', 'Emits PE executable directly (<code>.exe</code>)'],
-        ['Linux (x86_64)', '<code>./scripts/check</code>', 'Emits ELF executable directly']
+      `<p>Chimera Stage 0 is written in C# and produces x86_64 programs for Windows and Linux. To build it you need the .NET SDK version named in <code>global.json</code>. Nothing else is required: no NuGet packages, no LLVM, and no external assembler or linker.</p>`
+      + table(['Platform', 'Native output'], [
+        ['Windows (x86_64)', 'PE executable (<code>.exe</code>), written directly by Chimera'],
+        ['Linux (x86_64)', 'ELF executable, written directly by Chimera']
       ])
-      + note('Two execution modes', '<code>chimera run file.ouro</code> runs on the Stage 0 tree-walking interpreter. <code>chimera build file.ouro -o out.exe</code> lowers to IR and emits native x86_64 machine code via <code>X64Backend</code>.') + compBar()),
-    section('hello', 'First runnable program',
-      code(`# Build stage 0 and run all quality gates\n.\\scripts\\check.cmd\n\n# Interpret a program\nbuild\\s0\\chimera.exe run hello.ouro\n\n# Compile a standalone native x86_64 executable\nbuild\\s0\\chimera.exe build hello.ouro -o hello.exe\n.\\hello.exe`, 'Terminal (Windows)', 'shell')
+      + note('Two ways to run a program', '<code>chimera run file.ouro</code> runs it on the Stage 0 interpreter. <code>chimera build file.ouro -o out.exe</code> compiles it to a native x86_64 executable.') + compBar()),
+    section('hello', 'Your first program',
+      code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build\\s0\n\n# Run a program on the interpreter\nbuild\\s0\\chimera.exe run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\nbuild\\s0\\chimera.exe build hello.ouro -o hello.exe\n.\\hello.exe`, 'Terminal (Windows)', 'shell')
       + ex('quickstart/welcome-banner')),
     section('compose', 'Top-level composition wires',
-      `<p>Mutable/immutable bindings and wires can also live at file scope outside <code>node … end</code> blocks. Top-level wires run after <code>node main</code> finishes.</p>`
+      `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes.</p>`
       + ex('quickstart/top-level-compose')),
     section('multi-file', 'Multi-file .nod modules',
-      `<p>When you pass a <code>.ouro</code> file to Chimera, every sibling <code>*.nod</code> file in the same directory is automatically loaded into the same program namespace, so helper nodes can be split cleanly into separate files.</p>`
-      + ex('quickstart/multi-file-nod')),
-    section('quality-gate', 'The quality gate',
-      `<p><code>scripts\\check.cmd</code> empties <code>build/</code>, verifies formatting and zero warnings, scans for <code>TODO</code>/<code>FIXME</code>/<code>HACK</code>/<code>XXX</code>, builds Stage 0, runs unit tests, verifies spec rule citations, runs <code>run-pass</code>, <code>native-pass</code>, <code>compile-fail</code>, <code>regression</code>, <code>conformance</code>, and <code>docs-examples</code>, and runs the seeded fuzzer.</p>`
-      + related([['nodes', 'Nodes & Programs'], ['tokens-keywords', 'Keywords'], ['errors', 'Common Mistakes & Errors']]))
+      `<p>When you pass a <code>.ouro</code> file to Chimera, it also loads every <code>*.nod</code> file in the same directory into the same program. Helper nodes can live in their own files.</p>`
+      + ex('quickstart/multi-file-nod')
+      + related([['nodes', 'Nodes & Programs'], ['tokens-keywords', 'Keywords'], ['errors', 'Errors & diagnostics']]))
   ]);
 
-  add('status', 'Overview & Getting Started', 'Project status', 'Where Chimera Stage 0 stands today.', [
-    section('milestone', 'Current milestone',
-      `<p><strong>M3</strong> (Stage 0 completes the bootstrap subset) is active. Chimera Stage 0 includes the lexer, recursive-descent parser, scope &amp; body semantic checker, IR lowering, tree-walking interpreter, direct x86_64 PE/ELF emitter, and native bump-arena runtime.</p>`
-      + related([['limitations', 'Known limitations'], ['bootstrap', 'Bootstrap subset']])),
-    section('layout', 'Repository layout', table(['Path', 'Role'], [
-      ['<code>AGENTS.md</code>', 'Binding project rules and milestone definitions'],
-      ['<code>docs/spec/</code>', 'Authoritative language specification with rule IDs'],
-      ['<code>docs/decisions/</code>', 'Settled architecture and design decisions'],
-      ['<code>bootstrap/stage0/</code>', 'Chimera Stage 0 compiler in C#'],
-      ['<code>compiler/</code>', 'Self-hosted Ouroboros compiler source (M4+)'],
-      ['<code>tests/</code>', '<code>unit</code>, <code>run-pass</code>, <code>compile-fail</code>, <code>regression</code>, <code>conformance</code>, <code>docs-examples</code>, <code>fuzz</code>'],
-      ['<code>scripts/check</code>', 'Single quality gate runner']
-    ]))
-  ], {nav: 'Status'});
-
-  add('bootstrap', 'Overview & Getting Started', 'Bootstrap subset', 'Features the self-hosted compiler and Chimera S0 implement today.', [
-    section('in-subset', 'In the subset', table(['Area', 'Spec family', 'Guide'], [
-      ['Nodes &amp; <code>node main</code>', '<code>NODE-*</code>', '<a href="#nodes">Nodes</a>'],
-      ['<code>In</code> / <code>Out</code> ports &amp; <code>.nod</code> siblings', '<code>NODE-*</code>', '<a href="#nodes">Nodes</a>'],
-      ['Mutable <code>:=</code>, immutable <code>=:</code>, reassign <code>=</code>', '<code>BIND-*</code>', '<a href="#bindings">Bindings</a>'],
-      ['Fixed type roster &amp; sticky types', '<code>TYPE-*</code>, <code>LIT-*</code>', '<a href="#types">Types</a>'],
-      ['Arithmetic, <code>**</code>, bitwise, ordinal strings, logic', '<code>OP-*</code>', '<a href="#operators">Operators</a>'],
-      ['Arrows <code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>', '<code>WIRE-*</code>', '<a href="#wiring">Wiring</a>'],
-      ['Guards <code>-[ … ]</code> and <code>-[ … ]-</code>', '<code>GUARD-*</code>', '<a href="#guards">Guards</a>'],
-      ['Loops <code>~[cond]~&gt;</code>, <code>a..b ~&gt;</code>, <code>xs ~&gt;</code>, <code>~&lt;</code>, <code>&lt;~</code>, <code>&gt;~</code>', '<code>ITER-*</code>', '<a href="#loops">Loops</a>'],
-      ['Mutable <code>struct node</code> &amp; immutable <code>record node</code>', '<code>STRUCT-*</code>', '<a href="#structs">Structs</a>'],
-      ['Arrays, typed empties, growable <code>List[]</code>', '<code>COLL-*</code>', '<a href="#collections">Collections</a>'],
-      ['Builtins <code>Print</code> and <code>Exit</code>', '<code>STD-*</code>', '<a href="#api">Standard Library</a>']
-    ]) + note('Expand through the ledger', 'New language features enter the bootstrap subset only through settled rows in <code>docs/DESIGN-LEDGER.md</code> and spec rule IDs.')),
-    section('out-subset', 'Out of bootstrap scope', li([
-      'Full custom memory management model (Stage 0 native uses a fixed bump arena)',
-      'Post-bootstrap entity/component/domain files (<code>.ent</code>, <code>.var</code>, <code>.comp</code>, <code>.dom</code>)',
-      'Self-hosted <code>compiler/</code> fixed-point stages S1/S2/S3 (M4–M5)'
+  add('bootstrap', 'Overview & Getting Started', 'Bootstrap subset', 'The part of the language that Chimera Stage 0 supports today.', [
+    section('in-subset', 'In the subset', table(['Area', 'Guide'], [
+      ['Nodes and <code>node main</code>', '<a href="#nodes">Nodes</a>'],
+      ['<code>In</code> / <code>Out</code> ports and <code>.nod</code> siblings', '<a href="#nodes">Nodes</a>'],
+      ['Mutable <code>:=</code>, immutable <code>=:</code>, reassign <code>=</code>', '<a href="#bindings">Bindings</a>'],
+      ['Fixed set of types, sticky typing', '<a href="#types">Types</a>'],
+      ['Arithmetic, <code>**</code>, bitwise, ordinal strings, logic', '<a href="#operators">Operators</a>'],
+      ['Arrows <code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>', '<a href="#wiring">Wiring</a>'],
+      ['Guards <code>-[ … ]</code> and <code>-[ … ]-</code>', '<a href="#guards">Guards</a>'],
+      ['Loops <code>~[cond]~&gt;</code>, <code>a..b ~&gt;</code>, <code>xs ~&gt;</code>, <code>~&lt;</code>, <code>&lt;~</code>, <code>&gt;~</code>', '<a href="#loops">Loops</a>'],
+      ['Mutable <code>struct node</code> and immutable <code>record node</code>', '<a href="#structs">Structs</a>'],
+      ['Arrays, typed empties, growable <code>List[]</code>', '<a href="#collections">Collections</a>'],
+      ['Builtins <code>Print</code> and <code>Exit</code>', '<a href="#api">Standard Library</a>']
+    ])),
+    section('out-subset', 'Not in Stage 0', li([
+      'A full memory management model. Native Stage 0 programs allocate from a fixed bump arena.',
+      'Entity, variable, component and domain files (<code>.ent</code>, <code>.var</code>, <code>.comp</code>, <code>.dom</code>).',
+      'A compiler written in Ouroboros itself.'
     ]))
   ]);
 
@@ -219,9 +200,9 @@ window.OURO_DOCS = (() => {
     ['.ent / .var / .dom', '(post-bootstrap)', NO, 'bootstrap']
   ];
   const letters = [...new Set(FEATURES.map(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase()))].sort();
-  add('feature-index', 'Overview & Getting Started', 'Feature index (A–Z)', 'Constructs in Chimera Stage 0 with status and guide link.', [
+  add('feature-index', 'Overview & Getting Started', 'Feature index (A–Z)', 'Every construct in Chimera Stage 0, with its status and a link to its guide.', [
     section('fi-legend', 'Reading the index',
-      `<p>${OK} is specified, implemented in both interpreter and native backend, and tested. ${PART} works with documented limits. ${NO} is post-bootstrap. Builtins: <a href="#api">Standard Library Index</a>.</p>`
+      `<p>${OK} means the feature works in both the interpreter and native builds. ${NO} means it is planned for after the bootstrap subset. Builtins have their own <a href="#api">index</a>.</p>`
       + `<div class="letter-jump">${letters.map(l => `<a href="#feature-index/fi-${l}">${l}</a>`).join('')}</div>`),
     ...letters.map(l => section(`fi-${l}`, l, table(['Feature', 'Syntax', 'Status', 'Guide'],
       FEATURES.filter(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase() === l)
@@ -229,16 +210,15 @@ window.OURO_DOCS = (() => {
         .map(f => [f[0], C(f[1]), f[2], `<a href="#${f[3]}">{{title:${f[3]}}}</a>`]))))
   ]);
 
-  add('limitations', 'Overview & Getting Started', 'Known limitations & compiler notes', 'Honest Stage 0 limits and subtle interpreter vs native differences.', [
-    section('known-gaps', 'Stage 0 limitations', table(['Area', 'Current behavior / limitation', 'Details'], [
+  add('limitations', 'Overview & Getting Started', 'Known limitations & compiler notes', 'What Stage 0 cannot do yet, and rules that tend to surprise people coming from other languages.', [
+    section('known-gaps', 'Stage 0 limitations', table(['Area', 'Behavior', 'Details'], [
       ['Native heap arena', '256 KiB fixed bump-pointer arena; allocations are never freed', 'Exceeding 256 KiB exits with <code>CH3001</code> (exit code 3)'],
       ['Operator <code>^</code> vs <code>**</code>', '<code>^</code> is bitwise XOR; exponentiation is <code>**</code> only', '<code>2 ** -3</code> is <code>CH2220</code>'],
       ['<code>&lt;&lt;</code> / <code>&gt;&gt;</code> precedence', 'Shifts share precedence with <code>*</code>, <code>/</code>, <code>%</code> (tighter than <code>+</code> / <code>-</code>)', 'Parenthesize shifts when mixing with <code>+</code> or <code>-</code>'],
       ['Bitwise below comparisons', '<code>&amp;</code>, <code>^</code>, <code>|</code> bind looser than <code>==</code> / <code>&lt;</code>', 'Write <code>(mask &amp; 1) == 1</code>'],
       ['Negative values that are not literals', '<code>-(200)</code> and <code>0 - 200</code> are expressions, so they are not range-checked and wrap at the declared width (a bare <code>-200</code> literal is range-checked)', 'Write the literal directly: <code>Int16 x := -200</code>'],
       ['Side files', '<code>.ent</code> / <code>.var</code> / <code>.comp</code> / <code>.dom</code> are post-bootstrap', 'Only <code>.ouro</code> and <code>.nod</code> are active in Stage 0']
-    ])),
-    section('roadmap', 'Next milestones', '<p>Close remaining Stage 0 edge cases, keep <code>scripts/check</code> green, then advance to M4 (self-hosted <code>compiler/</code>) and M5 (S2/S3 fixed point). See <code>docs/ROADMAP.md</code> and <code>docs/STATUS.md</code>.</p>')
+    ]))
   ]);
 
   return {pages, esc, code, section};

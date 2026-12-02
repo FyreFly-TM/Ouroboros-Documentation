@@ -13,7 +13,8 @@
   let toastTimer;
   const store = {
     get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
-    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+    remove(key) { try { localStorage.removeItem(key); } catch {} }
   };
   const plain = html => { const node = document.createElement('div'); node.innerHTML = html; return node.textContent.replace(/\s+/g,' ').trim(); };
   const entries = pages.map(p => ({title:p.title, group:p.group, route:p.id, text:plain(p.description+' '+p.sections.join(' '))}));
@@ -26,13 +27,16 @@
   // ------------------------------------------------------------ navigation
   const label = p => p.id === 'overview' ? 'Introduction' : (p.nav || p.title);
   const navText = new Map(pages.map(p => [p.id, `${label(p)} ${p.title} ${p.description} ${p.sections.map(s => (/<h2 id="[^"]+">([^<]+)/.exec(s) || [])[1] || '').join(' ')}`.toLowerCase()]));
-  let openGroups = store.get('ouro-docs-open', null);
+  // Collapsed groups are remembered rather than open ones, so a group added in a later version of the handbook starts open.
+  const storedClosed = store.get('ouro-docs-closed', []);
+  let closedGroups = Array.isArray(storedClosed) ? storedClosed : [];
+  store.remove('ouro-docs-open');
   function renderNav(filter = '') {
     const q = filter.toLowerCase().trim();
     const html = groups.map(group => {
       const list = pages.filter(p => p.group === group && (!q || navText.get(p.id).includes(q)));
       if (!list.length) return '';
-      const open = q || !openGroups || openGroups.includes(group) || list.some(p => p.id === currentPage);
+      const open = q || !closedGroups.includes(group) || list.some(p => p.id === currentPage);
       const links = list.map(p => {
         let text = esc(label(p));
         if (q) { const i = text.toLowerCase().indexOf(q); if (i >= 0) text = text.slice(0, i) + '<mark>' + text.slice(i, i + q.length) + '</mark>' + text.slice(i + q.length); }
@@ -43,10 +47,10 @@
     $('navigation').innerHTML = html || '<div class="nav-empty">No pages match. Try the search (Ctrl K).</div>';
     markActive();
   }
-  function saveOpen() {
+  function saveNavState() {
     if ($('nav-filter').value) return;
-    openGroups = [...$('navigation').querySelectorAll('details.nav-group')].filter(d => d.open).map(d => d.dataset.group);
-    store.set('ouro-docs-open', openGroups);
+    closedGroups = [...$('navigation').querySelectorAll('details.nav-group')].filter(d => !d.open).map(d => d.dataset.group);
+    store.set('ouro-docs-closed', closedGroups);
   }
   function markActive() {
     $('navigation').querySelectorAll('a').forEach(a => {
@@ -60,14 +64,14 @@
       if (has) d.open = true;
     });
   }
-  $('navigation').addEventListener('toggle', saveOpen, true);
+  $('navigation').addEventListener('toggle', saveNavState, true);
   $('nav-filter').addEventListener('input', e => renderNav(e.target.value));
   $('nav-filter').addEventListener('keydown', e => {
     if (e.key === 'Enter') { const first = $('navigation').querySelector('a'); if (first) { location.hash = first.getAttribute('href'); e.target.blur(); } }
     if (e.key === 'Escape') { e.target.value = ''; renderNav(); e.target.blur(); }
   });
-  $('nav-expand').addEventListener('click', () => { $('navigation').querySelectorAll('details').forEach(d => d.open = true); saveOpen(); });
-  $('nav-collapse').addEventListener('click', () => { $('navigation').querySelectorAll('details').forEach(d => d.open = d.classList.contains('has-active')); saveOpen(); });
+  $('nav-expand').addEventListener('click', () => { $('navigation').querySelectorAll('details').forEach(d => d.open = true); saveNavState(); });
+  $('nav-collapse').addEventListener('click', () => { $('navigation').querySelectorAll('details').forEach(d => d.open = d.classList.contains('has-active')); saveNavState(); });
 
   // ------------------------------------------------------------ chrome
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 1800); }
@@ -130,7 +134,7 @@
   function renderApi(query = '') {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const filtered = api.filter(a => terms.every(t => `${a.name} ${a.signature} ${a.family} ${a.description} ${a.status}`.toLowerCase().includes(t)));
-    $('api-count').textContent = `${filtered.length} of ${api.length} documented entries · aliases included`;
+    $('api-count').textContent = `${filtered.length} of ${api.length} builtins`;
     $('api-list').innerHTML = filtered.map(a => `<section class="api-entry" id="api-${a.name}"><h3>${esc(a.signature)}</h3><div class="api-meta">${esc(a.family)}${a.returns ? ' · ' + esc(a.returns) : ''}${a.status ? ' · ' + esc(a.status) : ''}</div><p>${esc(a.description)}</p><a href="#${a.guide}" class="api-meta">Read the ${esc(a.family.toLowerCase())} guide →</a></section>`).join('') || '<p>No matching entries. Try a builtin name or API family.</p>';
   }
 
@@ -144,15 +148,16 @@
     const changed = currentPage !== page.id;
     if (changed) {
       currentPage = page.id;
-      document.title = `${label(page)} — Ouroboros documentation`;
+      document.title = `${label(page)} | Ouroboros documentation`;
       $('breadcrumb').innerHTML = `<span>Documentation</span><span>›</span><span>${esc(page.group)}</span><span>›</span><span>${esc(label(page))}</span>`;
       const words = plain(page.sections.join(' ')).split(' ').length;
       const header = page.hero
-        ? `<div class="hero"><img class="hero-logo" src="logo-320.png" alt="" width="190" height="201"><p class="eyebrow">BOOTSTRAP SUBSET · CHIMERA STAGE 0</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><div class="badge-row"><span class="badge accent">Native PE / ELF</span><span class="badge">Nodes &amp; arrows</span><span class="badge">Sticky types</span><span class="badge">Self-hosting path</span></div><div class="button-row"><a class="button" href="#quickstart">Get started <span>→</span></a><a class="button secondary" href="#wiring">Wiring &amp; Print <span>↗</span></a><a class="button secondary" href="#feature-index">Feature index <span>↗</span></a></div></div>`
-        : `<p class="eyebrow">${esc(page.group)}</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><p class="reading-meta">${Math.max(2, Math.ceil(words / 180))} min read · Current development checkout</p>`;
+        ? `<div class="hero"><img class="hero-logo" src="logo-320.png" alt="" width="190" height="201"><p class="eyebrow">BOOTSTRAP SUBSET · CHIMERA STAGE 0</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><div class="badge-row"><span class="badge accent">Native PE / ELF</span><span class="badge">Nodes &amp; arrows</span><span class="badge">Sticky types</span><span class="badge">Self-hosting path</span></div><div class="button-row"><a class="button" href="#quickstart">Get started <span>→</span></a><a class="button secondary" href="#wiring">Wiring &amp; Print <span>↗</span></a><a class="button secondary" href="#feature-index">Feature index <span>↗</span></a><a class="button secondary" href="#playground">Playground <span>↗</span></a></div></div>`
+        : `<p class="eyebrow">${esc(page.group)}</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><p class="reading-meta">${Math.max(2, Math.ceil(words / 180))} min read · Chimera Stage 0</p>`;
       $('article').innerHTML = header + '<details class="mini-toc"><summary>On this page</summary><nav id="mini-toc"></nav></details>' + page.sections.join('');
       applyCompareMode($('article'), compareMode);
       $('article').querySelectorAll('pre code').forEach(highlight);
+      if (page.onRender) page.onRender($('article'), {highlight});
       $('article').querySelectorAll('h1,h2,h3,h4').forEach(heading => { heading.tabIndex = -1; heading.style.scrollMarginTop = '100px'; });
       $('article').querySelectorAll('h2 .section-link').forEach(a => { a.href = `#${page.id}/${a.parentElement.id}`; });
       const headings = [...$('article').querySelectorAll('h2[id]')];

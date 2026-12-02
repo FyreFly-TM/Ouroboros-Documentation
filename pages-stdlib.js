@@ -2,9 +2,9 @@
 (() => {
   const {add, section, compBar, ex, table, note, related} = window.OURO_DOC_HELPERS;
 
-  add('api', 'Standard Library Reference', 'Standard library index', 'Searchable index of every builtin sink and wiring convention in Chimera Stage 0.', [
+  add('api', 'Standard Library Reference', 'Standard library index', 'A searchable index of the builtins in Chimera Stage 0.', [
     section('api-intro', 'Builtins in Stage 0',
-      `<p>Stage 0 exposes two built-in runtime sinks: <code>Print</code> and <code>Exit</code>. Both are invoked via arrows (<code>-&gt;</code>, <code>-&lt;</code>, or bare statement <code>Exit</code>) rather than C-style function-call syntax.</p>`
+      `<p>Stage 0 has two builtins, <code>Print</code> and <code>Exit</code>. You feed <code>Print</code> with an arrow (<code>-&gt;</code> or <code>-&lt;</code>) and write <code>Exit</code> as a bare statement. Neither uses C-style call syntax.</p>`
       + `<div class="api-search"><input id="api-filter" type="search" placeholder="Filter builtins (e.g. Print, Exit, I/O)..." aria-label="Filter standard library"><div id="api-count" class="api-count"></div></div>`
       + `<div id="api-list"></div>`),
     section('api-pages', 'Detailed entries',
@@ -17,7 +17,7 @@
   add('stdlib-print', 'Standard Library Reference', 'Print', 'Write scalars, multi-item fork lists, arrays, lists, and structs to standard output.', [
     section('print-summary', 'Summary & syntax',
       `<p><code>Print</code> is a built-in sink. Feed a single expression with <code>expr -&gt; Print</code>, or feed multiple expressions sequentially with <code>[a, b, ...] -&lt; Print</code>. Neither form returns a value, and scalars print with no implicit trailing newline or space.</p>`
-      + table(['Value kind', 'Output format emitted by Stage 0', 'Notes'], [
+      + table(['Value kind', 'Output', 'Notes'], [
         ['<code>Int*</code> / <code>UInt*</code> / <code>Float*</code> / <code>char</code> / <code>string</code>', 'Raw textual value', 'No automatic newline'],
         ['<code>bool</code>', '<code>true</code> or <code>false</code>', 'Lowercase'],
         ['Empty array (<code>T[]</code>)', '<code>Empty array\\n</code>', 'Includes trailing newline'],
@@ -30,8 +30,8 @@
       ex('stdlib/print-scalars')),
     section('print-aggregates-ex', 'Arrays, lists, and structs',
       ex('stdlib/print-aggregates')),
-    section('print-mistakes', 'Common mistakes & related',
-      note('Do not write Print(x)', '<code>Print</code> is not a parenthesized function call. Always wire into it with <code>-&gt;</code> or <code>-&lt;</code>, and never try to assign from it with <code>&lt;-</code>.')
+    section('print-mistakes', 'Pitfalls',
+      note('Do not write Print(x)', '<code>Print</code> is not a function you call with parentheses. Wire values into it with <code>-&gt;</code> or <code>-&lt;</code>. It has no outputs, so <code>&lt;-</code> cannot read from it.')
       + related([['stdlib-exit', 'Exit reference'], ['tokens-keywords/kw-print', 'Print keyword'], ['wiring', 'Wiring & Arrows']]))
   ], {nav: 'Print'});
 
@@ -43,8 +43,8 @@
       ex('stdlib/exit-direct')),
     section('exit-guard-ex', 'Guarded halt on invalid state',
       ex('stdlib/exit-guard')),
-    section('exit-mistakes', 'Common mistakes & related',
-      note('Exit takes zero inputs', 'Feeding a status code such as <code>2 -&gt; Exit</code> fails compile time with <code>CH2227</code>. Stage 0 always exits with code <code>1</code>.', true)
+    section('exit-mistakes', 'Pitfalls',
+      note('Exit takes zero inputs', 'Feeding a status code such as <code>2 -&gt; Exit</code> is a compile error (<code>CH2227</code>). Stage 0 always exits with code <code>1</code>.', true)
       + related([['stdlib-print', 'Print reference'], ['guards', 'Guards Guide'], ['errors', 'Errors (CH2227)']]))
   ], {nav: 'Exit'});
 })();

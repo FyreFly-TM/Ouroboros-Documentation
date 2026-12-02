@@ -1,101 +1,101 @@
-/* Sections 5-7: Patterns & Cookbook, Optimization Guide, Common Mistakes & Errors. */
+/* Patterns & Cookbook, Optimization Guide, and Errors & Diagnostics pages. */
 (() => {
   const {add, section, compBar, ex, optPair, table, note, related, C} = window.OURO_DOC_HELPERS;
 
-  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Six realistic mini-programs combining structs, guards, loops, multi-file .nod modules, and collection pipelines.', [
+  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Six short programs that combine structs, records, guards, loops, multi-file .nod modules, and collections.', [
     section('cb-intro', 'Combining Ouroboros features',
-      `<p>Each recipe below solves a self-contained problem using only verified Stage 0 features, paired with C++, C#, and Python equivalents.</p>`
+      `<p>Each recipe solves one small problem with Stage 0 features and comes with C++, C#, and Python versions.</p>`
       + compBar()),
-    section('cb-pallet', '1. Warehouse pallet manifest (structs + guards + loops)',
-      `<p>Stores freight weights in a <code>struct node</code>, iterates over crates with a range loop, and classifies load safety with an assignment guard.</p>`
+    section('cb-pallet', '1. Warehouse pallet manifest (struct, range loop, guard)',
+      `<p>Builds a <code>struct node</code> for each pallet slot inside a range loop, adds up the weight, and counts the heavy slots with a statement guard.</p>`
       + ex('cookbook/pallet-manifest')),
-    section('cb-telemetry', '2. Sensor telemetry unpacker (fork-out + scatter >~)',
-      `<p>Separates paired sensor readings into temperature and pressure lists using <code>&gt;~</code> scatter-out and processes them cleanly.</p>`
+    section('cb-telemetry', '2. Telemetry packet decoder (record, shifts, masks)',
+      `<p>Unpacks a device ID, a battery level and an alert flag from one packed integer with <code>&gt;&gt;</code> and <code>&amp;</code>, and returns them as a <code>record node</code>.</p>`
       + ex('cookbook/telemetry-unpack')),
-    section('cb-coins', '3. Greedy coin dispenser (while loop + integer division)',
-      `<p>Breaks a cent amount into denominations using a <code>~[ ... ]~&gt;</code> while loop and <code>/</code> / <code>%</code> arithmetic.</p>`
+    section('cb-coins', '3. Greedy coin dispenser (while loops)',
+      `<p>Breaks a cent amount into quarters, dimes and nickels with three <code>~[ ... ]~&gt;</code> while loops. Whatever is left over is paid in pennies.</p>`
       + ex('cookbook/coin-dispense')),
-    section('cb-gradebook', '4. Multi-file gradebook module (.nod + zip ~<)',
+    section('cb-gradebook', '4. Multi-file gradebook module (.nod, zip ~<)',
       `<p>Splits grading helpers into a sibling <code>.nod</code> file and zips student names with scores via <code>~&lt;</code>.</p>`
       + ex('cookbook/gradebook-module')),
-    section('cb-rle', '5. Run-length encoder (arrays + state tracking)',
-      `<p>Compresses repeated integer tokens by scanning an array in a helper node and emitting counts and values.</p>`
+    section('cb-rle', '5. Run-length encoder (array, top-level state)',
+      `<p>Walks an array with <code>~&gt;</code>, keeps the current run in top-level bindings, and prints each run as a count and a value.</p>`
       + ex('cookbook/rle-compressor')),
-    section('cb-payroll', '6. Progressive tax bracket calculator (record + multi-arm guard)',
-      `<p>Models immutable bracket config with <code>record node</code> and computes tiered deductions using a multi-arm guard.</p>`
+    section('cb-payroll', '6. Progressive tax bracket calculator (Float64, multi-arm guard)',
+      `<p>Converts the income to <code>Float64</code> and picks the formula for its bracket with one multi-arm assignment guard.</p>`
       + ex('cookbook/payroll-brackets')
       + related([['optimization', 'Optimization Guide'], ['nodes', 'Nodes & Modules'], ['collections', 'Arrays & Lists']]))
   ]);
 
-  add('optimization', 'Optimization Guide', 'Optimization guide', 'Verified before/after patterns strictly labeled faster, less memory, or more readable — grounded in Chimera Lowering and X64Runtime.', [
-    section('opt-intro', 'How Chimera executes native programs',
-      `<p>Native executables emitted by <code>X64Backend</code> allocate heap strings, arrays, lists, and struct copies on a fixed <strong>256 KiB bump-pointer arena</strong> (<code>X64Runtime.cs</code>). Allocations are never freed during a run (overflow exits with <code>CH3001</code>), so avoiding unnecessary intermediate copies directly reduces arena pressure.</p>`
-      + note('Strict labels', 'Every pair below carries exactly one label: <strong>less memory</strong> (fewer arena allocations in <code>X64Runtime</code> / <code>Lowering</code>), <strong>faster</strong> (fewer node re-executions via <code>RanFlagGlobalSlot</code> caching), or <strong>more readable</strong> (clearer control flow with identical compiled work).')
+  add('optimization', 'Optimization Guide', 'Optimization guide', 'Before-and-after pairs, each labeled faster, less memory, or more readable, based on how Chimera compiles native code.', [
+    section('opt-intro', 'How native programs use memory',
+      `<p>Native executables allocate strings, arrays, lists, and struct copies from a fixed 256 KiB bump-pointer arena. Nothing is freed during a run, and a full arena stops the program with <code>CH3001</code>. Every intermediate copy you avoid leaves more room.</p>`
+      + note('Labels', 'Each pair has one label. <em>Less memory</em> means fewer arena allocations. <em>Faster</em> means a node runs fewer times because its outputs are reused. <em>More readable</em> means clearer control flow for the same compiled work.')
       + compBar()),
     section('opt-pairs', 'Before & after pairs',
       optPair('opt-concat', '1. Stream segments to Print instead of building chained string concatenations', 'less memory',
         'Avoid repeated <code>+</code> concatenation when formatting multi-part output.',
         ex('opt/concat-before'), ex('opt/concat-after'),
-        'In <code>Lowering.cs</code>, every string <code>+</code> lowers to <code>EmitStrCat</code>, which allocates a brand-new string buffer on the bump arena. Feeding segments via <code>[a, b, c] -&lt; Print</code> writes each piece directly to stdout with zero heap string allocations.')
-      + optPair('opt-struct', '2. Accumulate scalars and construct struct once instead of mutating fields inside a loop', 'less memory',
-        'Build a <code>struct node</code> once after accumulating rather than reassigning <code>s.field = ...</code> on every iteration.',
+        'Every string <code>+</code> allocates a new string buffer in the arena. <code>[a, b, c] -&lt; Print</code> writes each piece straight to stdout and allocates no strings.')
+      + optPair('opt-struct', '2. Construct a struct with its final values instead of filling in fields afterwards', 'less memory',
+        'Pass the field values to the constructor rather than creating a placeholder and assigning <code>s.field = ...</code> one field at a time.',
         ex('opt/struct-before'), ex('opt/struct-after'),
-        '<code>Lowering.cs</code> implements <code>StructFieldSet</code> as copy-on-write over the whole struct onto the bump arena on every field assignment. Computing totals in local scalar bindings and calling <code>Summary(a, b)</code> once allocates a single struct.')
+        'Each field assignment copies the whole struct into the arena, so three assignments make three extra copies. Constructing it with <code>[40, 30, 20] -&lt; CrateSpec</code> allocates it once.')
       + optPair('opt-range', '3. Iterate with a..b ~> instead of materializing an array', 'less memory',
         'Use half-open range loops when counting across consecutive integers.',
         ex('opt/range-before'), ex('opt/range-after'),
-        'An array literal allocates a heap header and element buffer on the arena before iterating. <code>start..end ~&gt; Node</code> steps an integer counter in a register/local slot with zero heap allocation.')
+        'An array literal allocates a header and an element buffer in the arena before the loop starts. <code>start..end ~&gt; Node</code> only steps an integer counter and allocates nothing.')
       + optPair('opt-cache', '4. Cache invariant configuration in a zero-arg node read via <-', 'faster',
         'Read repeated invariant outputs from a zero-input node via <code>&lt;-</code> instead of re-invoking a parameterized node.',
         ex('opt/cache-before'), ex('opt/cache-after'),
-        '<code>Lowering.EnsureZeroArgNodeRun</code> guards zero-input nodes with a global <code>RanFlagGlobalSlot</code>: the first <code>&lt;-</code> runs the node once and stores its outputs in globals, so subsequent <code>&lt;-</code> reads skip recomputation and copy the cached value.')
+        'A zero-input node read with <code>&lt;-</code> runs at most once. The first read runs it and stores its outputs, and later reads copy the stored values instead of running it again.')
       + optPair('opt-list-alias', '5. Keep one active list tail when pushing with <~', 'less memory',
         'Push to the original list binding rather than branching an aliased copy first.',
         ex('opt/list-alias-before'), ex('opt/list-alias-after'),
-        'In <code>X64Runtime.cs</code>, <code>EmitListPush</code> grows capacity in place only while <code>dataBlock.used == header.count</code> (the list is the newest owner at the tail). Pushing to an earlier alias breaks that condition and forces a full element-copy reallocation.')
+        'A list grows in place only while it owns the tail of its buffer. Pushing to an older alias breaks that, so every element is copied into a new buffer.')
       + optPair('opt-guard', '6. Replace cascading overwrites with one multi-arm assignment guard', 'more readable',
         'Express mutually exclusive classifications in a single <code>x -[ ... ]</code> guard.',
         ex('opt/guard-before'), ex('opt/guard-after'),
-        'Short-circuiting arms state the priority order once, eliminate redundant reassignments of the same slot, and make missing-branch bugs immediately visible.')),
-    section('opt-idioms', 'Idiomatic Ouroboros summary',
+        'The arms are checked in order and the first match wins. The priority is written once, the binding is assigned once, and a missing case is easy to spot.')),
+    section('opt-idioms', 'Idioms at a glance',
       table(['Task', 'Idiomatic pattern', 'Why'], [
-        ['Formatted printing', '<code>[label, ": ", val, "\\n"] -&lt; Print</code>', 'Avoids intermediate <code>EmitStrCat</code> arena allocations'],
+        ['Formatted printing', '<code>[label, ": ", val, "\\n"] -&lt; Print</code>', 'No intermediate string allocations'],
         ['Fixed counting loops', '<code>0..limit ~&gt; Step</code>', 'No heap array needed'],
-        ['Immutable configs', '<code>record node Config</code>', 'Compiler enforces immutability via <code>CH2241</code>'],
-        ['Repeated invariant setup', 'Zero-arg node + <code>&lt;-</code>', 'Executed once via <code>RanFlagGlobalSlot</code>']
+        ['Immutable configs', '<code>record node Config</code>', 'The compiler rejects field writes (<code>CH2241</code>)'],
+        ['Repeated invariant setup', 'Zero-arg node + <code>&lt;-</code>', 'Runs once; later reads reuse its outputs']
       ])
       + related([['cookbook', 'Patterns & Cookbook'], ['structs', 'Structs & Records'], ['collections', 'Arrays & Lists']]))
   ]);
 
-  add('errors', 'Common Mistakes & Errors', 'Common mistakes & error messages', 'Real compiler diagnostics triggered by common mistakes, plus the full Stage 0 error code reference.', [
-    section('err-intro', 'Diagnosing errors in Chimera',
-      `<p>Every Stage 0 diagnostic prints a stable error code (<code>CH0002</code>–<code>CH3001</code>) with file, line, column, and message. Every example below is checked by the test suite for its exact error code and source line.</p>`
+  add('errors', 'Errors & Diagnostics', 'Errors & diagnostics', 'What the compiler reports for the mistakes people make most often, and the full list of Stage 0 error codes.', [
+    section('err-intro', 'Reading a diagnostic',
+      `<p>Every Stage 0 diagnostic has a stable error code, from <code>CH0002</code> to <code>CH3001</code>, followed by the file, line, column and a message. Each example below shows the exact code and line the compiler reports.</p>`
       + compBar()),
-    section('err-lex-parse', 'Lexical & syntax mistakes',
+    section('err-lex-parse', 'Lexical and syntax errors',
       ex('errors/ch1001-unknown-escape')
       + ex('errors/ch1002-unterminated-str')
       + ex('errors/ch1003-bad-char')
       + ex('errors/ch1103-block-comment')
       + ex('errors/ch1104-missing-end')),
-    section('err-program', 'Program structure & binding mistakes',
+    section('err-program', 'Program structure and bindings',
       ex('errors/ch2001-no-main')
       + ex('errors/ch2003-dup-node')
       + ex('errors/ch2201-undefined-name')
       + ex('errors/ch2212-immut-assign')),
-    section('err-types', 'Type, literal & operator mistakes',
+    section('err-types', 'Types, literals and operators',
       ex('errors/ch2210-lit-overflow')
       + ex('errors/ch2210-negative-literal')
       + ex('errors/ch2220-neg-pow')
       + ex('errors/ch2223-cond-not-bool')
       + ex('errors/ch2221-void-expr')),
-    section('err-runtime-data', 'Builtins, records, collections & arena limit',
+    section('err-runtime-data', 'Builtins, records, collections and the arena limit',
       ex('errors/ch2226-extra-input')
       + ex('errors/ch2255-take-out-param-node')
       + ex('errors/ch2227-exit-input')
       + ex('errors/ch2241-record-mut')
       + ex('errors/ch2250-hetero-array')
       + ex('errors/ch3001-arena-full')),
-    section('err-catalog', 'Complete Stage 0 diagnostic code table',
+    section('err-catalog', 'All Stage 0 diagnostic codes',
       table(['Code', 'Phase', 'Meaning'], [
         [`${C('CH0002')}–${C('CH0005')}`, 'CLI / Backend', 'Missing file, invalid flags/target, or unsupported native emit condition'],
         [`${C('CH1001')}–${C('CH1003')}`, 'Lexer', 'Invalid number literal or unknown escape (<code>CH1001</code>), unterminated string/escape (<code>CH1002</code>), or unexpected/unclosed char token (<code>CH1003</code>)'],

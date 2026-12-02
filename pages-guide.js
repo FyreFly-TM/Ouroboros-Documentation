@@ -1,24 +1,24 @@
-/* Language Guide pages: concept -> minimal -> richer -> edge cases -> interactions. */
+/* Language Guide pages. Each page has a concept, a minimal example, richer examples, edge cases, and interactions. */
 (() => {
   const {add, section, compBar, ex, table, note, related, C} = window.OURO_DOC_HELPERS;
 
   add('nodes', 'Language Guide', 'Nodes & programs', 'Every program starts at node main and composes named computation units with explicit In and Out ports.', [
     section('concept', 'Concept',
-      `<p>In Ouroboros, a <code>node</code> is the unit of reusable behavior (similar to a function or procedure in C++, C#, or Python, except inputs and outputs are declared on <code>In[...]</code> and <code>Out[...]</code> ports and wired with arrows). Execution begins at <code>node main</code>, which has no ports.</p>`
+      `<p>A <code>node</code> is the unit of reusable behavior in Ouroboros. It plays the role of a function in C++, C#, or Python, but its inputs and outputs are declared as <code>In[...]</code> and <code>Out[...]</code> ports and connected with arrows. Execution begins at <code>node main</code>, which has no ports.</p>`
       + compBar()),
     section('minimal', 'Minimal example',
       `<p>The smallest runnable program defines <code>node main</code> and ends it with <code>end</code>.</p>`
       + ex('guide/nodes-minimal')),
     section('richer', 'Ports and multi-file modules',
-      `<p>Helper nodes accept inputs via <code>In[...]</code> and write results to <code>Out[...]</code>. Input ports are read-only inside the body; output ports are mutable locals that must be assigned before the node finishes.</p>`
+      `<p>A helper node reads its inputs from <code>In[...]</code> and writes results to <code>Out[...]</code>. Input ports are read-only inside the body. Output ports are mutable locals, and each one must be assigned before the node finishes.</p>`
       + ex('guide/nodes-ports')
-      + `<p>Chimera automatically loads every sibling <code>*.nod</code> file in the same directory as the entry <code>.ouro</code> file into the same program.</p>`
+      + `<p>Chimera also loads every <code>*.nod</code> file that sits in the same directory as the entry <code>.ouro</code> file, so nodes can be split across files.</p>`
       + ex('guide/nodes-multifile')),
     section('edge-cases', 'Edge cases',
       `<p>Every <code>Out[...]</code> port must be assigned before control leaves the node. Leaving an output unassigned produces <code>CH2214</code> at compile time. Duplicate node names fail with <code>CH2003</code>, and giving <code>node main</code> ports fails with <code>CH1115</code>.</p>`
       + ex('guide/nodes-unset-out')),
     section('interactions', 'Interactions with other features',
-      `<p>Nodes work with all wiring arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>), can serve as single-step targets of guards (<code>-[ c -&gt; Helper ]-</code>) and loops (<code>0..n ~&gt; Helper</code>), and can return multiple streams via <code>&gt;~</code> scatter-out.</p>`
+      `<p>Every wiring arrow (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) works with nodes. A node can be the target of a guard arm (<code>-[ c -&gt; Helper ]-</code>) or a loop (<code>0..n ~&gt; Helper</code>), and a node with several outputs can fill several lists at once through <code>&gt;~</code>.</p>`
       + related([['wiring', 'Wiring & Arrows'], ['bindings', 'Variables & Bindings'], ['tokens-keywords/kw-node', 'node keyword']]))
   ]);
 
@@ -29,13 +29,13 @@
         [`${C('x := 10')}`, 'Declare mutable binding (type inferred as <code>Int64</code>)', 'Yes (with <code>=</code>)'],
         [`${C('x =: 10')}`, 'Declare immutable binding', 'No (<code>CH2212</code>)'],
         [`${C('Int64 n := 10')}`, 'Explicit type + mutable declare', 'Yes (same type)'],
-        [`${C('x = 20')}`, 'Reassign existing mutable binding', '—']
+        [`${C('x = 20')}`, 'Reassign existing mutable binding', 'n/a']
       ])
       + compBar()),
     section('minimal', 'Minimal example',
       ex('guide/bindings-mut-immut')),
     section('richer', 'Top-level bindings and explicit width types',
-      `<p>Variables and wires can live at top level outside any <code>node</code>. Top-level bindings initialize before execution and top-level wires run after <code>node main</code> completes.</p>`
+      `<p>Bindings and wires can also sit at top level, outside any <code>node</code>. Top-level bindings are initialized before <code>node main</code> runs, and top-level wires run after it finishes.</p>`
       + ex('guide/bindings-toplevel')
       + `<p>Annotating a narrower integer type like <code>Int8</code> pins the binding&#39;s width so overflow wraps modulo 2<sup>8</sup> rather than widening.</p>`
       + ex('guide/bindings-typed-wrap')),
@@ -43,7 +43,7 @@
       `<p>Assigning to an immutable <code>=:</code> variable produces <code>CH2212</code>. Redeclaring a variable in the same scope with <code>:=</code> triggers <code>CH2203</code>, and assigning with <code>=</code> before declaring triggers <code>CH2211</code>.</p>`
       + ex('guide/bindings-rebind-immut')),
     section('interactions', 'Interactions with other features',
-      `<p>Mutable bindings can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | true &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>. Note that <code>In[...]</code> ports and loop variables behave as immutable within their scope.</p>`
+      `<p>Mutable bindings can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | true &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>. <code>In[...]</code> ports and loop variables are immutable inside their scope.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
   ]);
 
@@ -59,9 +59,9 @@
       + `<p>Mixed numeric arithmetic promotes narrower types up to the wider numeric type (or <code>Float64</code> when combining floats and integers).</p>`
       + ex('guide/types-promotion')),
     section('edge-cases', 'Edge cases',
-      `<p>Types are sticky: once <code>slot := 10</code> locks in <code>Int32</code>, assigning a <code>string</code> or <code>Float64</code> later is a compile-time error.</p>`
+      `<p>Types are sticky. Once <code>doorArmed := false</code> makes the binding a <code>bool</code>, assigning a <code>string</code> to it later is a compile-time error (<code>CH2213</code>).</p>`
       + ex('guide/types-sticky-mismatch')
-      + `<p>A negative literal is range-checked as one value, so <code>Int8 x := -200</code> and <code>UInt8 x := -1</code> fail with <code>CH2210</code> just like <code>Int8 x := 200</code>, while the exact minimum of every signed width (<code>-128</code>, <code>-32768</code>, <code>-2147483648</code>, <code>-9223372036854775808</code>) fits.</p>`
+      + `<p>A negative literal is range-checked as one value, so <code>Int8 x := -200</code> and <code>UInt8 x := -1</code> fail with <code>CH2210</code>, as <code>Int8 x := 200</code> does, while the exact minimum of every signed width (<code>-128</code>, <code>-32768</code>, <code>-2147483648</code>, <code>-9223372036854775808</code>) fits.</p>`
       + ex('guide/types-signed-minimums')
       + ex('errors/ch2210-negative-literal')
       + note('Parenthesised negatives are expressions', '<code>-(200)</code> and <code>0 - 200</code> are arithmetic on <code>200</code>, not literals: they are not range-checked and wrap at the declared width.', true)),
@@ -72,12 +72,12 @@
 
   add('operators', 'Language Guide', 'Operators & precedence', 'Exact operator precedence, integer wrapping, division by zero, strings, logic, and bitwise rules.', [
     section('concept', 'Concept',
-      `<p>Ouroboros shares familiar arithmetic (<code>+ - * / % **</code>), comparison (<code>== != &lt; &gt; &lt;= &gt;=</code>), logic (<code>and or not</code>), and bitwise (<code>&amp; | ^ &lt;&lt; &gt;&gt;</code>) operators, with three critical precedence differences verified in <code>Parser.cs</code>.</p>`
-      + table(['Lowest → Highest', 'Operators', 'Watch out'], [
+      `<p>The arithmetic (<code>+ - * / % **</code>), comparison (<code>== != &lt; &gt; &lt;= &gt;=</code>), logic (<code>and or not</code>), and bitwise (<code>&amp; | ^ &lt;&lt; &gt;&gt;</code>) operators look familiar, but three precedence rules differ from C++, C#, and Python. The table lists every level, loosest first.</p>`
+      + table(['Level', 'Operators', 'Watch out'], [
         ['1', `${C('or')}`, 'Short-circuit boolean OR'],
         ['2', `${C('and')}`, 'Short-circuit boolean AND'],
         ['3', `${C('not')}`, 'Prefix boolean negation'],
-        ['4–6', `${C('|')} &lt; ${C('^')} &lt; ${C('&')}`, 'Bitwise OR / XOR / AND sit <em>below</em> comparisons!'],
+        ['4–6', `${C('|')} &lt; ${C('^')} &lt; ${C('&')}`, 'Bitwise OR, XOR and AND bind <em>looser</em> than comparisons'],
         ['7', `${C('== != < > <= >=')}`, 'Non-chaining comparisons'],
         ['8', `${C('+ -')}`, 'Addition, subtraction, string concatenation'],
         ['9', `${C('* / % << >>')}`, 'Shifts share precedence with <code>* / %</code> (tighter than <code>+ -</code>)'],
@@ -93,10 +93,10 @@
       + ex('guide/operators-zero-div')
       + `<p>Strings support <code>+</code> concatenation and ordinal comparisons (<code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code>). Logical operators require <code>bool</code>.</p>`
       + ex('guide/operators-strings-logic')
-      + `<p>Always wrap bitwise sub-expressions in parentheses before comparing with <code>==</code> or <code>!=</code>.</p>`
+      + `<p>Wrap a bitwise sub-expression in parentheses before you compare it with <code>==</code> or <code>!=</code>.</p>`
       + ex('guide/operators-bitwise')),
     section('edge-cases', 'Edge cases',
-      `<p>Negative integer exponents fail compile time with <code>CH2220</code>. Remainder keeps the dividend&#39;s sign (<code>-7 % 3 == -1</code>), matching C/C#/x86 rather than Python.</p>`),
+      `<p>A negative integer exponent is a compile error (<code>CH2220</code>). Remainder keeps the dividend&#39;s sign (<code>-7 % 3 == -1</code>), matching C/C#/x86 rather than Python.</p>`),
     section('interactions', 'Interactions with other features',
       `<p><code>..</code> is a range expression wired to <code>~&gt;</code> rather than an arithmetic operator, and <code>++</code> / <code>--</code> are standalone statements, not expression operators.</p>`
       + related([['tokens-operators', 'Operator Reference'], ['types', 'Types'], ['guards', 'Guards']]))
@@ -104,14 +104,14 @@
 
   add('wiring', 'Language Guide', 'Wiring & arrows', 'Moving values into and out of nodes with ->, -<, <-, and >-.', [
     section('concept', 'Concept',
-      `<p>Instead of nested function-call syntax, Ouroboros connects producers and consumers with four dataflow arrows: <code>-&gt;</code> (single feed-in), <code>-&lt;</code> (fork-in), <code>&lt;-</code> (single take-out), and <code>&gt;-</code> (fork-out).</p>`
+      `<p>Ouroboros has no function-call syntax. Producers and consumers are connected with four arrows: <code>-&gt;</code> (single feed-in), <code>-&lt;</code> (fork-in), <code>&lt;-</code> (single take-out), and <code>&gt;-</code> (fork-out).</p>`
       + compBar()),
     section('minimal', 'Single feed-in and fork-in',
       ex('guide/wiring-single-fork')),
     section('richer', 'Single take-out, fork-out, and zero-arg node caching',
       `<p><code>&lt;-</code> reads a single output from a zero-input node; <code>&gt;-</code> unpacks multiple outputs into already-declared variables.</p>`
       + ex('guide/wiring-take-forkout')
-      + `<p>When you read a zero-argument node multiple times with <code>&lt;-</code> or <code>&gt;-</code>, Chimera runs it lazily once and reuses its cached output ports for subsequent reads (both in the interpreter and in <code>Lowering.cs</code>).</p>`
+      + `<p>If you read a zero-argument node several times with <code>&lt;-</code> or <code>&gt;-</code>, Chimera runs it once, on the first read, and later reads reuse its outputs. The interpreter and native builds behave the same way.</p>`
       + ex('guide/wiring-zeroarg-cache')),
     section('edge-cases', 'Edge cases',
       `<p>Supplying more values than a node&#39;s <code>In[...]</code> ports fails with <code>CH2226</code>; supplying fewer leaves the remaining ports unbound. Feeding outputs from a zero-output node like <code>Print</code> into a variable also fails.</p>`
@@ -133,12 +133,12 @@
     section('richer', 'Statement guards, Exit termination, and multi-condition grading',
       `<p>Statement guards evaluate conditions top-to-bottom and run the first matching branch, or the optional bare fallback arm before <code>]-</code>.</p>`
       + ex('guide/guards-statement')
-      + `<p>Combining a guard with <code>Exit</code> implements early termination on invalid state.</p>`
+      + `<p>A guard arm that targets <code>Exit</code> stops the program as soon as the state is invalid.</p>`
       + ex('guide/guards-exit-halt')
-      + `<p>Chained assignment guards classify ranges cleanly without nested <code>if / else if</code> pyramids.</p>`
+      + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
       + ex('guide/guards-multi-assign')),
     section('edge-cases', 'Edge cases',
-      `<p>Every condition must have type <code>bool</code> (<code>CH2223</code>). Assignment guards require the target variable to already exist (declare with <code>:=</code> first, or hit <code>CH2211</code>), and there is no <code>_</code> wildcard — write <code>| true &lt;- fallback</code> in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`),
+      `<p>Every condition must have type <code>bool</code> (<code>CH2223</code>). Assignment guards require the target variable to already exist (declare with <code>:=</code> first, or hit <code>CH2211</code>), and there is no <code>_</code> wildcard. Write <code>| true &lt;- fallback</code> in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`),
     section('interactions', 'Interactions with other features',
       `<p>Statement guards can run inside helper nodes invoked from <code>~[cond]~&gt;</code> or <code>a..b ~&gt;</code> loops, and can assign values back into <code>Out[...]</code> ports.</p>`
       + related([['tokens-punctuation/punct-guardopen', '-[ punctuation'], ['stdlib-exit', 'Exit'], ['loops', 'Loops']]))
@@ -146,7 +146,7 @@
 
   add('loops', 'Language Guide', 'Loops & iterations', 'While loops (~[cond]~>), half-open ranges (a..b ~>), ++/--, and nested helpers.', [
     section('concept', 'Concept',
-      `<p>Ouroboros provides two core loop constructs plus collection iteration: condition-controlled while loops (<code>~[cond]~&gt; singleTarget</code>) and half-open integer range loops (<code>start..end ~&gt; target</code>). Neither opens an <code>end</code> block — loops drive a single statement or helper node.</p>`
+      `<p>Ouroboros has two loop forms, plus iteration over collections: the while loop (<code>~[cond]~&gt; singleTarget</code>) and the half-open integer range loop (<code>start..end ~&gt; target</code>). Neither opens an <code>end</code> block. A loop drives one statement or one helper node.</p>`
       + compBar()),
     section('minimal', 'While loop',
       ex('guide/loops-while')),
@@ -158,7 +158,7 @@
       + `<p>To run multi-step bodies or nested loops, have the outer range feed a helper <code>node</code> that runs an inner loop.</p>`
       + ex('guide/loops-nested')),
     section('edge-cases', 'Edge cases',
-      `<p>The while condition must be <code>bool</code> (<code>CH2223</code>). Attempting to append <code>end</code> after <code>~[cond]~&gt;</code> is a parse error, and <code>++</code>/<code>--</code> cannot be used inside expressions or on <code>=:</code> variables.</p>`),
+      `<p>The while condition must be <code>bool</code> (<code>CH2223</code>). Writing <code>end</code> after <code>~[cond]~&gt;</code> is a parse error, and <code>++</code>/<code>--</code> cannot be used inside expressions or on <code>=:</code> variables.</p>`),
     section('interactions', 'Interactions with other features',
       `<p>For collection-driven loops (<code>xs ~&gt;</code>, <code>[as, bs] ~&lt;</code>, <code>xs &lt;~</code>, <code>&gt;~</code>), see the Collections guide.</p>`
       + related([['collections', 'Collections & Lists'], ['guards', 'Guards'], ['optimization', 'Optimization: ranges vs arrays']]))
@@ -166,7 +166,7 @@
 
   add('structs', 'Language Guide', 'Structs & records', 'Mutable struct node, immutable record node, value-copy semantics, and field access.', [
     section('concept', 'Concept',
-      `<p>Custom composite types come in two flavors: <code>struct node Name</code> (mutable fields) and <code>record node Name</code> (immutable fields). Both declare fields inside <code>In[...]</code>, construct via <code>Name(v1, v2)</code>, and read fields with <code>.field</code>.</p>`
+      `<p>There are two kinds of composite type: <code>struct node Name</code> (mutable fields) and <code>record node Name</code> (immutable fields). Both declare fields inside <code>In[...]</code>, construct via <code>Name(v1, v2)</code>, and read fields with <code>.field</code>.</p>`
       + compBar()),
     section('minimal', 'Mutable struct node',
       ex('guide/structs-mut')),
@@ -179,13 +179,13 @@
       `<p>Mutating any field on a <code>record node</code> instance is rejected at compile time with <code>CH2241</code>.</p>`
       + ex('guide/structs-record-err')),
     section('interactions', 'Interactions with other features',
-      `<p>Note that in native codegen (<code>Lowering.cs</code>), every <code>s.field = val</code> copies the struct header/fields to the arena — see the Optimization Guide when updating many fields in a hot loop.</p>`
+      `<p>In native builds, every <code>s.field = val</code> copies the whole struct into the arena. If you update many fields in a hot loop, read the Optimization Guide first.</p>`
       + related([['optimization', 'Optimization Guide'], ['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record']]))
   ]);
 
   add('collections', 'Language Guide', 'Arrays & lists', 'Fixed-literal arrays, growable T List[], zip (~<), append (<~), scatter (>~), and copy rules.', [
     section('concept', 'Concept',
-      `<p>Ouroboros provides uniform-type arrays (<code>[10, 20, 30]</code>, <code>Int32[]</code>) and growable lists (<code>Int32 List[]</code>). Elements are zero-indexed with <code>xs[i]</code> and support declarative pipeline wires: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
+      `<p>Ouroboros has arrays, whose elements all share one type (<code>[10, 20, 30]</code>, <code>Int32[]</code>), and growable lists (<code>Int32 List[]</code>). Elements are indexed from zero with <code>xs[i]</code>. Four wires work on collections: <code>xs ~&gt;</code> (for-each), <code>[as, bs] ~&lt;</code> (zip), <code>xs &lt;~</code> (append), and <code>&gt;~</code> (scatter).</p>`
       + compBar()),
     section('minimal', 'Arrays and indexing',
       ex('guide/collections-arrays')),
@@ -195,16 +195,16 @@
       + `<p><code>&gt;~</code> scatters multi-output producer streams into multiple lists, and <code>~&lt;</code> zips multiple collections element-by-element into a multi-input node.</p>`
       + ex('guide/collections-zip-scatter')),
     section('edge-cases', 'Edge cases',
-      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Watch list aliasing: copying <code>b := a</code> shares backing storage until one grows away from the tail.</p>`
+      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Lists can alias: after <code>b := a</code>, both share backing storage until one of them grows away from the tail.</p>`
       + ex('guide/collections-copy-err')),
     section('interactions', 'Interactions with other features',
-      `<p>See <code>Print</code> in the Standard Library Reference for how arrays and lists format automatically when wired to <code>Print</code>.</p>`
+      `<p>The <code>Print</code> reference shows how arrays and lists are formatted when you wire them to <code>Print</code>.</p>`
       + related([['stdlib-print', 'Print Reference'], ['loops', 'Loops'], ['optimization', 'Optimization: List aliasing']]))
   ]);
 
   add('comments', 'Language Guide', 'Comments', 'Single-line // comments and why block comments are rejected.', [
     section('concept', 'Concept',
-      `<p>Ouroboros supports <code>//</code> single-line comments anywhere whitespace is allowed, from <code>//</code> to the end of the line. Block comments (<code>/* ... */</code>) are intentionally absent in Stage 0 and fail with <code>CH1103</code>.</p>`
+      `<p>Ouroboros supports <code>//</code> single-line comments anywhere whitespace is allowed, from <code>//</code> to the end of the line. There are no block comments: <code>/* ... */</code> fails with <code>CH1103</code>.</p>`
       + compBar()),
     section('minimal', 'Line comments',
       ex('guide/comments-line')),
@@ -213,7 +213,7 @@
     section('edge-cases', 'Edge cases',
       `<p><code>//</code> inside a string literal like <code>"https://example.com"</code> is part of the string, not a comment. Putting <code>/* ... */</code> anywhere outside strings triggers a compile error.</p>`),
     section('interactions', 'Interactions with other features',
-      `<p>Comment each guard arm or wiring step with concise intent rather than obvious syntax restatement.</p>`
+      `<p>A comment on a guard arm or a wiring step helps most when it says why the step is there, not what the syntax does.</p>`
       + related([['tokens-punctuation/punct-comment', '// token'], ['errors', 'Errors (CH1103)']]))
   ]);
 })();

@@ -35,7 +35,7 @@
       'Defines a mutable value-type record when paired with <code>node</code> (<code>struct node Name</code>). Fields are declared with <code>In[...]</code> and reassigned with <code>instance.field = value</code>.',
       'struct node TypeName\n  In[Type1 field1, Type2 field2]\nend',
       ex('tokens-kw/struct-min'), ex('tokens-kw/struct-real'),
-      '<p>Writing <code>struct Foo</code> without <code>node</code> is invalid. Remember that struct assignment copies by value, so mutating a copy leaves the original unchanged.</p>',
+      '<p>Writing <code>struct Foo</code> without <code>node</code> is invalid. Struct assignment copies by value, so mutating a copy leaves the original unchanged.</p>',
       [['tokens-keywords/kw-record', 'record'], ['tokens-keywords/kw-in', 'In'], ['tokens-operators/op-dot', '.'], ['structs', 'Structs Guide']]],
 
     ['kw-record', 'record', 'Keyword',
@@ -56,7 +56,7 @@
       'Creates a growable dynamic list type (<code>T List</code>) or an empty typed list literal (<code>T List[]</code>). Elements can be appended with <code>&lt;~</code> and scattered with <code>&gt;~</code>.',
       'Int32 List[]\nstring List xs := string List[]',
       ex('tokens-kw/list-min'), ex('tokens-kw/list-real'),
-      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> and pushing to both shares backing buffer until capacity or tail diverges.</p>',
+      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> and pushing to both shares the backing buffer until capacity runs out or the tails diverge.</p>',
       [['tokens-operators/op-itertake', '<~'], ['tokens-operators/op-iterforkout', '>~'], ['tokens-literals/lit-emptycoll', 'T List[]'], ['collections', 'Collections Guide']]],
 
     ['kw-print', 'Print', 'Builtin sink',
@@ -91,7 +91,7 @@
       'Logical negation of a <code>bool</code> expression (<code>!</code> is a prefix alias). Binds tighter than <code>and</code> and <code>or</code>, and looser than comparisons.',
       'not flag\n!flag\nnot (a == b)',
       ex('tokens-kw/not-min'), ex('tokens-kw/not-real'),
-      '<p>Remember <code>not a == b</code> parses as <code>not (a == b)</code>, and applying <code>not</code> or <code>!</code> to an integer fails type checking (<code>CH2223</code>).</p>',
+      '<p><code>not a == b</code> parses as <code>not (a == b)</code>, and applying <code>not</code> or <code>!</code> to an integer fails type checking (<code>CH2223</code>).</p>',
       [['tokens-keywords/kw-and', 'and'], ['tokens-keywords/kw-or', 'or'], ['tokens-operators/op-bang', '!'], ['operators', 'Operators Guide']]],
 
     ['kw-true', 'true', 'Boolean literal keyword',
@@ -154,7 +154,7 @@
       'Unsigned 16-bit integer (<code>0</code> to <code>65535</code>).',
       'UInt16 flags := 65535',
       ex('tokens-kw/uint16-min'), ex('tokens-kw/uint16-real'),
-      '<p>Mixing signed <code>Int16</code> with <code>UInt16</code> promotes to a common width only per spec promotion rules.</p>',
+      '<p>Mixing <code>Int16</code> and <code>UInt16</code> follows the promotion rules in the Types guide.</p>',
       [['tokens-keywords/kw-uint8', 'UInt8'], ['tokens-keywords/kw-uint32', 'UInt32'], ['types', 'Types Guide']]],
 
     ['kw-uint32', 'UInt32', 'Type keyword',
@@ -168,7 +168,7 @@
       'Unsigned 64-bit integer (<code>0</code> to <code>18446744073709551615</code>).',
       'UInt64 hash := 18446744073709551615',
       ex('tokens-kw/uint64-min'), ex('tokens-kw/uint64-real'),
-      '<p>Be careful when subtracting two <code>UInt64</code> values when the second is larger: unsigned subtraction wraps around.</p>',
+      '<p>Subtracting a larger <code>UInt64</code> from a smaller one wraps around.</p>',
       [['tokens-keywords/kw-int64', 'Int64'], ['tokens-keywords/kw-uint32', 'UInt32'], ['types', 'Types Guide']]],
 
     ['kw-float32', 'Float32', 'Type keyword',
@@ -212,14 +212,14 @@
       'Declares a new immutable (read-only) variable. Once initialized, it cannot be reassigned or mutated.',
       'name =: expr\nType name =: expr',
       ex('tokens-op/eqcolon-min'), ex('tokens-op/eqcolon-real'),
-      '<p>Reassigning a <code>=:</code> variable later triggers <code>CH2212</code>. It still respects block scope rather than making global constants magically writable.</p>',
+      '<p>Reassigning a <code>=:</code> variable later triggers <code>CH2212</code>.</p>',
       [['tokens-operators/op-coloneq', ':='], ['tokens-operators/op-assign', '='], ['bindings', 'Bindings Guide']]],
 
     ['op-assign', '=', 'Assignment operator',
       'Reassigns an existing mutable variable or updates a field on a mutable <code>struct node</code>.',
       'name = newExpr\npoint.x = newX',
       ex('tokens-op/assign-min'), ex('tokens-op/assign-real'),
-      '<p>Using <code>=</code> on an undeclared name fails with <code>CH2211</code>; use <code>:=</code> to declare first. Using <code>=</code> inside an expression as equality fails — equality is <code>==</code>.</p>',
+      '<p>Using <code>=</code> on an undeclared name fails with <code>CH2211</code>; use <code>:=</code> to declare first. Using <code>=</code> as equality inside an expression fails; equality is <code>==</code>.</p>',
       [['tokens-operators/op-coloneq', ':='], ['tokens-operators/op-eq', '=='], ['bindings', 'Bindings Guide']]],
 
     ['op-arrow', '->', 'Wiring operator',
@@ -240,7 +240,7 @@
       'Fork-in wire: sends a bracketed list of 2 or more expressions into a multi-input node or sequentially into <code>Print</code>. Can also feed a single-out node in a binding.',
       '[expr1, expr2] -< TargetNode\nres := [a, b] -< Combine',
       ex('tokens-op/forkin-min'), ex('tokens-op/forkin-real'),
-      '<p>Passing a variable holding an array instead of a literal bracket list <code>[a, b]</code> unpacks poorly if you expected <code>~&lt;</code> zip iteration.</p>',
+      '<p>To walk two collections element by element, use the zip feed <code>~&lt;</code> instead of <code>-&lt;</code>.</p>',
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-iterforkin', '~<'], ['wiring', 'Wiring Guide']]],
 
     ['op-forkout', '>-', 'Wiring operator',
@@ -254,7 +254,7 @@
       'Iteration feed wire: runs a single target statement or node once per step from a while loop <code>~[cond]~&gt;</code>, half-open range <code>a..b ~&gt;</code>, or collection <code>xs ~&gt;</code>.',
       '~[cond]~> Step\n0..n ~> Worker\nitems ~> Handler',
       ex('tokens-op/iterfeed-min'), ex('tokens-op/iterfeed-real'),
-      '<p>Remember ranges are half-open (<code>0..3</code> runs <code>0, 1, 2</code>), and while loops only accept one target statement (no <code>end</code> block).</p>',
+      '<p>Ranges are half-open (<code>0..3</code> runs <code>0, 1, 2</code>), and while loops only accept one target statement (no <code>end</code> block).</p>',
       [['tokens-operators/op-dotdot', '..'], ['tokens-punctuation/punct-whileopen', '~['], ['loops', 'Loops Guide']]],
 
     ['op-itertake', '<~', 'Iteration append operator',
@@ -282,14 +282,14 @@
       'Adds two numeric values (with width/float promotion) or concatenates two <code>string</code> values.',
       'a + b',
       ex('tokens-op/plus-min'), ex('tokens-op/plus-real'),
-      '<p>Concatenating a <code>string</code> and an <code>Int32</code> directly fails — Ouroboros does not implicitly stringify numbers in <code>+</code>.</p>',
+      '<p>Concatenating a <code>string</code> and an <code>Int32</code> directly fails. Ouroboros does not convert numbers to strings in <code>+</code>.</p>',
       [['tokens-operators/op-minus', '-'], ['tokens-keywords/kw-string', 'string'], ['operators', 'Operators Guide']]],
 
     ['op-minus', '-', 'Arithmetic / unary operator',
-      'Binary subtraction between matching numeric types, or unary negation when prefixed to a number. Note that unary <code>-</code> binds tighter than <code>**</code>.',
+      'Binary subtraction between matching numeric types, or unary negation when prefixed to a number. Unary <code>-</code> binds tighter than <code>**</code>.',
       'a - b\n-value',
       ex('tokens-op/minus-min'), ex('tokens-op/minus-real'),
-      '<p>Subtracting unsigned values below zero wraps modulo 2<sup>N</sup>. Also note <code>-2 ** 2</code> parses as <code>(-2) ** 2 == 4</code>; write <code>-(2 ** 2)</code> for <code>-4</code>.</p>',
+      '<p>Subtracting unsigned values below zero wraps modulo 2<sup>N</sup>. <code>-2 ** 2</code> parses as <code>(-2) ** 2 == 4</code>; write <code>-(2 ** 2)</code> for <code>-4</code>.</p>',
       [['tokens-operators/op-plus', '+'], ['tokens-operators/op-pow', '**'], ['operators', 'Operators Guide']]],
 
     ['op-star', '*', 'Arithmetic operator',
@@ -384,7 +384,7 @@
       [['tokens-operators/op-neq', '!='], ['tokens-keywords/kw-not', 'not'], ['operators', 'Operators Guide']]],
 
     ['op-amp', '&', 'Bitwise operator',
-      'Bitwise AND on integer operands. Note: binds looser than comparisons (<code>==</code>, <code>&lt;</code>) in Stage 0&#39;s precedence table.',
+      'Bitwise AND on integer operands. It binds looser than comparisons (<code>==</code>, <code>&lt;</code>) in Stage 0&#39;s precedence table.',
       '(mask & bit) != 0',
       ex('tokens-op/amp-min'), ex('tokens-op/amp-real'),
       '<p>Writing <code>mask &amp; 1 == 1</code> parses as <code>mask &amp; (1 == 1)</code> and fails type checking; wrap <code>(mask &amp; 1)</code> in parentheses.</p>',
@@ -394,7 +394,7 @@
       'Bitwise exclusive OR (XOR) on integer operands. Binds between <code>&amp;</code> and <code>|</code>.',
       'a ^ b',
       ex('tokens-op/caret-min'), ex('tokens-op/caret-real'),
-      '<p><code>^</code> is XOR, NOT exponentiation. Exponentiation is <code>**</code>.</p>',
+      '<p><code>^</code> is XOR, not exponentiation. Exponentiation is <code>**</code>.</p>',
       [['tokens-operators/op-amp', '&'], ['tokens-operators/op-pow', '**'], ['operators', 'Operators Guide']]],
 
     ['op-pipe', '|', 'Bitwise / guard separator',
@@ -438,7 +438,7 @@
       'Opens a grouped sub-expression or constructs a <code>struct node</code> / <code>record node</code> instance: <code>TypeName(arg1, arg2)</code>.',
       '(a + b) * c\nPoint(3, 4)',
       ex('tokens-punct/lparen-min'), ex('tokens-punct/lparen-real'),
-      '<p>Parentheses are NOT used to call ordinary nodes — use arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) instead.</p>',
+      '<p>Parentheses do not call ordinary nodes. Use arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) instead.</p>',
       [['tokens-punctuation/punct-rparen', ')'], ['tokens-keywords/kw-struct', 'struct'], ['operators', 'Operators Guide']]],
 
     ['punct-rparen', ')', 'Punctuation',
@@ -566,7 +566,7 @@
   const renderGroup = items => items.map(([anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks]) =>
     tokEntry(anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks));
 
-  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 28 keywords and contextual identifiers in Chimera Stage 0, each with verified Ouroboros, C++, C#, and Python examples.', [
+  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 28 keywords and contextual identifiers in Chimera Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
     section('kw-intro', 'Overview',
       `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Print</code>, and <code>Exit</code> use PascalCase.</p>`
       + compBar()),
@@ -575,7 +575,7 @@
 
   add('tokens-operators', 'Token Reference', 'Operators', 'All 33 binding, wiring, iteration, arithmetic, comparison, and bitwise operators in Ouroboros.', [
     section('op-intro', 'Overview',
-      `<p>Notice three high-surprise rules compared to C++, C#, and Python: <code>^</code> is XOR (not power; use <code>**</code>), shifts <code>&lt;&lt;</code>/<code>&gt;&gt;</code> bind tighter than <code>+</code>/<code>-</code>, and bitwise <code>&amp;</code>/<code>^</code>/<code>|</code> bind looser than comparisons.</p>`
+      `<p>Three rules differ from C++, C#, and Python: <code>^</code> is XOR (not power; use <code>**</code>), shifts <code>&lt;&lt;</code>/<code>&gt;&gt;</code> bind tighter than <code>+</code>/<code>-</code>, and bitwise <code>&amp;</code>/<code>^</code>/<code>|</code> bind looser than comparisons.</p>`
       + compBar()),
     section('op-entries', 'Operator entries', renderGroup(OP).join(''))
   ]);
@@ -589,7 +589,7 @@
 
   add('tokens-literals', 'Token Reference', 'Literals', 'All 7 literal forms: integers, floats, strings, characters, booleans, arrays, and typed empty collections.', [
     section('lit-intro', 'Overview',
-      `<p>Every literal has a clear default type (<code>Int32</code>, <code>Float64</code>, <code>string</code>, <code>char</code>, <code>bool</code>) or explicit typed-empty form (<code>T[]</code>, <code>T List[]</code>).</p>`
+      `<p>Every literal has a default type (<code>Int64</code>, <code>Float64</code>, <code>string</code>, <code>char</code>, <code>bool</code>) or explicit typed-empty form (<code>T[]</code>, <code>T List[]</code>).</p>`
       + compBar()),
     section('lit-entries', 'Literal entries', renderGroup(LIT).join(''))
   ]);
