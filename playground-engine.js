@@ -5,9 +5,11 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
   const WORKER_FILE = 'playground-worker.js';
   /* index.html carries this meta tag only when the bundle ships beside it. Its value versions every Playground request
      so a new release never mixes with cached files. URLs stay relative for sites under a subpath. */
+  const VERSION_FORMAT = /^[0-9a-f]{12}$/;
+  const INDEX_VERSION_TAG = /<meta\s+name="ouro-playground-version"\s+content="([0-9a-f]{12})"/;
   const versionMeta = document.querySelector('meta[name="ouro-playground-version"]');
-  const VERSION = versionMeta ? versionMeta.content : '';
-  const versioned = file => `${file}?v=${encodeURIComponent(VERSION)}`;
+  let version = versionMeta && VERSION_FORMAT.test(versionMeta.content) ? versionMeta.content : '';
+  const versioned = file => `${file}?v=${encodeURIComponent(version)}`;
 
   /* Every failure has a stable code that readers can quote. The code and a short detail (never a token) also go to the console. */
   const MESSAGES = {
@@ -79,9 +81,9 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         } catch (error) {
           if (error instanceof bundleApi.BundleLockedError) {
             // A bundle whose fingerprint differs from index.html belongs to another publish, so the token is not necessarily wrong.
-            const stale = VERSION && await bundleApi.fingerprint(bundle) !== VERSION;
+            const stale = await bundleApi.fingerprint(bundle) !== version;
             if (stale) bundle = null;
-            return failure(stale ? 'PG-OLD' : 'PG-DEC', `bundle ${VERSION || 'unversioned'}`);
+            return failure(stale ? 'PG-OLD' : 'PG-DEC', `bundle ${version}`);
           }
           bundle = null;
           return failure('PG-BAD', errorName(error));
@@ -157,11 +159,36 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
     return engine;
   }
 
+  /* A browser can pair an index.html cached before the Playground was published with scripts that are already new.
+     The published index.html is then read once without the cache; only a current page that lacks the tag means this copy has no Playground. */
+  async function readVersionFromServer() {
+    let response;
+    try {
+      response = await fetch(`index.html?fresh=${Date.now()}`, {credentials: 'omit', cache: 'no-store'});
+    } catch (error) {
+      return failure('PG-NET', `index.html: ${errorName(error)}`);
+    }
+    if (!response.ok) return failure(`PG-NET-${response.status}`, `index.html: HTTP ${response.status}`);
+    let html;
+    try {
+      html = await response.text();
+    } catch (error) {
+      return failure('PG-NET', `index.html: ${errorName(error)}`);
+    }
+    const tag = INDEX_VERSION_TAG.exec(html);
+    if (!tag) return failure('PG-VER', 'index.html has no version tag, also when fetched without the cache');
+    version = tag[1];
+    return {ok: true};
+  }
+
   async function detect() {
     if (location.protocol === 'file:') return failure('PG-FILE');
-    if (!VERSION) return failure('PG-VER');
     if (window.isSecureContext === false) return failure('PG-SEC');
     if (!window.OURO_PLAYGROUND_BUNDLE || typeof Worker !== 'function' || typeof WebAssembly !== 'object' || !(window.crypto && crypto.subtle)) return failure('PG-ENV');
+    if (!version) {
+      const found = await readVersionFromServer();
+      if (!found.ok) return found;
+    }
     return {ok: true, engine: browserEngine()};
   }
 
