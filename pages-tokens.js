@@ -95,8 +95,8 @@
       [['tokens-keywords/kw-and', 'and'], ['tokens-keywords/kw-or', 'or'], ['tokens-operators/op-bang', '!'], ['operators', 'Operators Guide']]],
 
     ['kw-true', 'true', 'Boolean literal keyword',
-      'The positive <code>bool</code> literal. Also used as the explicit fallback condition in expression-assignment guards (<code>| true &lt;- val</code>).',
-      'flag =: true\nx -[ c <- a | true <- b ]',
+      'The positive <code>bool</code> literal. Also valid as an explicit always-true condition in an assignment guard (<code>| true &lt;- val</code>, the same as the conditionless fallback <code>| &lt;- val</code>).',
+      'flag =: true\nx -[ c <- a | <- b ]',
       ex('tokens-kw/true-min'), ex('tokens-kw/true-real'),
       '<p>Writing capitalized <code>True</code> (Python) treats it as an undefined identifier (<code>CH2201</code>).</p>',
       [['tokens-keywords/kw-false', 'false'], ['tokens-keywords/kw-bool', 'bool'], ['guards', 'Guards Guide']]],
@@ -231,7 +231,7 @@
 
     ['op-arrowfrom', '<-', 'Wiring operator',
       'Single take-out wire: binds or reads the single output from a zero-input node, or assigns an arm value inside an assignment guard <code>x -[ c &lt;- val ]</code>.',
-      'name <- SourceNode\nx -[ cond <- a | true <- b ]',
+      'name <- SourceNode\nx -[ cond <- a | <- b ]',
       ex('tokens-op/arrowfrom-min'), ex('tokens-op/arrowfrom-real'),
       '<p>In both the interpreter and native builds, <code>&lt;-</code> requires the source node to have zero <code>In[...]</code> ports (otherwise <code>CH2255</code>); pass arguments with <code>arg -&gt; Node</code> or <code>[a, b] -&lt; Node</code> instead.</p>',
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-forkout', '>-'], ['wiring', 'Wiring Guide'], ['guards', 'Guards Guide']]],
@@ -457,7 +457,7 @@
 
     ['punct-rbracket', ']', 'Punctuation',
       'Closes port lists, array/list literals, wire lists, and guards opened with <code>-[</code>.',
-      'Out[total]\nx -[ cond <- a | true <- b ]',
+      'Out[total]\nx -[ cond <- a | <- b ]',
       ex('tokens-punct/rbracket-min'), ex('tokens-punct/rbracket-real'),
       '<p>Both <code>]</code> and <code>]-</code> close any guard block opened with <code>-[</code> (by convention, assignment guards use <code>]</code> and statement guards use <code>]-</code>).</p>',
       [['tokens-punctuation/punct-lbracket', '['], ['tokens-punctuation/punct-guardclose', ']-'], ['guards', 'Guards Guide']]],
@@ -470,10 +470,10 @@
       [['tokens-punctuation/punct-lbracket', '['], ['wiring', 'Wiring Guide']]],
 
     ['punct-guardopen', '-[', 'Guard delimiter',
-      'Begins either a statement guard (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) or a variable-assignment guard (<code>Dest -[ cond &lt;- val1 | true &lt;- val2 ]</code>).',
-      '-[ cond -> Action | Fallback ]-\nx -[ cond <- val1 | true <- val2 ]',
+      'Begins either a statement guard (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) or a variable-assignment guard (<code>Dest -[ cond &lt;- val1 | &lt;- val2 ]</code>).',
+      '-[ cond -> Action | Fallback ]-\nx -[ cond <- val1 | <- val2 ]',
       ex('tokens-punct/guardopen-min'), ex('tokens-punct/guardopen-real'),
-      '<p>Every condition must be <code>bool</code> (<code>CH2223</code>). Writing <code>Dest -[</code> without any <code>&lt;-</code> arm is rejected (<code>CH2256</code>), and targeting <code>Print</code> or a node with <code>In[...]</code> in a guard arm is rejected (<code>CH2255</code>). There is no <code>_</code> wildcard; use bare <code>| Fallback ]-</code> or <code>| true &lt;- val</code>.</p>',
+      '<p>Every condition must be <code>bool</code> (<code>CH2223</code>). Writing <code>Dest -[</code> without any <code>&lt;-</code> arm is rejected (<code>CH2256</code>), and targeting <code>Print</code> or a node with <code>In[...]</code> in a guard arm is rejected (<code>CH2255</code>). There is no <code>_</code> wildcard; use bare <code>| Fallback ]-</code> or <code>| &lt;- val</code>.</p>',
       [['tokens-punctuation/punct-guardclose', ']-'], ['tokens-punctuation/punct-guardpipe', '|'], ['guards', 'Guards Guide']]],
 
     ['punct-guardclose', ']-', 'Guard delimiter',
@@ -487,7 +487,7 @@
       'Separates branch arms inside a statement guard or variable-assignment guard.',
       '-[ c1 -> N1 | c2 -> N2 | Default ]-',
       ex('tokens-punct/guardpipe-min'), ex('tokens-punct/guardpipe-real'),
-      '<p>In a variable-assignment guard, the fallback arm still needs an explicit condition (<code>| true &lt;- fallback</code>).</p>',
+      '<p>The fallback arm has no condition (<code>| &lt;- fallback</code> in an assignment guard, a bare node name in a statement guard) and must be the last arm (<code>CH1128</code>); <code>| true &lt;- fallback</code> stays valid.</p>',
       [['tokens-punctuation/punct-guardopen', '-['], ['tokens-punctuation/punct-guardclose', ']-'], ['guards', 'Guards Guide']]],
 
     ['punct-whileopen', '~[', 'Loop delimiter',

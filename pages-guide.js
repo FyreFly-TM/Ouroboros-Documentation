@@ -45,7 +45,7 @@
       `<p>Assigning to an immutable <code>=:</code> variable produces <code>CH2212</code>. Redeclaring a variable in the same scope with <code>:=</code> triggers <code>CH2003</code>, and assigning with <code>=</code> before declaring triggers <code>CH2211</code>.</p>`
       + ex('guide/bindings-rebind-immut')),
     section('interactions', 'Interactions with other features',
-      `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | true &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
+      `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
   ]);
 
@@ -128,7 +128,7 @@
 
   add('guards', 'Language Guide', 'Conditionals & guards', 'Branch with statement guards (-[ ... ]-) and variable-assignment guards (x -[ ... ]).', [
     section('concept', 'Concept',
-      `<p>Ouroboros replaces <code>if / else</code> with two guard forms: <strong>statement guards</strong> (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) for routing execution to zero-input nodes or <code>Exit</code>, and <strong>assignment guards</strong> (<code>Dest -[ cond &lt;- expr | true &lt;- fallback ]</code>) for assigning a value into an already-declared mutable variable. Both <code>]</code> and <code>]-</code> close either form; guard arms do not support inline feed wires (put argument wiring inside a zero-input helper node or compute the value with an assignment guard first).</p>`
+      `<p>Ouroboros replaces <code>if / else</code> with two guard forms: <strong>statement guards</strong> (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) for routing execution to zero-input nodes or <code>Exit</code>, and <strong>assignment guards</strong> (<code>Dest -[ cond &lt;- expr | &lt;- fallback ]</code>) for assigning a value into an already-declared mutable variable. Both <code>]</code> and <code>]-</code> close either form; guard arms do not support inline feed wires (put argument wiring inside a zero-input helper node or compute the value with an assignment guard first).</p>`
       + compBar()),
     section('minimal', 'Assignment guard',
       ex('guide/guards-inline')),
@@ -138,15 +138,19 @@
       + `<p>A guard arm that targets <code>Exit</code> stops the program as soon as the state is invalid.</p>`
       + ex('guide/guards-exit-halt')
       + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
-      + ex('guide/guards-multi-assign')),
+      + ex('guide/guards-multi-assign')
+      + `<p>An arm with no condition is the fallback arm: it runs when no earlier arm holds. In an assignment guard write it as <code>&lt;- value</code>; in a statement guard write the bare node name. It must be the last arm. <code>true &lt;- value</code> means the same thing and stays valid.</p>`
+      + ex('guide/guards-fallback')),
     section('edge-cases', 'Edge cases & compile errors',
       note('Dest -[ vs cond -> ZeroArgNode — three strict guard compile errors',
         '<ul>'
         + '<li><strong>Non-<code>bool</code> condition (<code>CH2223</code>):</strong> every guard condition must evaluate to <code>bool</code>. Integers, strings, and other values are rejected instead of silently failing to match.</li>'
         + '<li><strong>Unused <code>Dest -[</code> destination (<code>CH2256</code>):</strong> a name before <code>-[</code> is an assignment destination (validated as declared <code>CH2211</code> and mutable <code>CH2212</code>), not a switch subject. At least one arm must use <code>&lt;-</code>; omit the destination for a statement guard.</li>'
+        + '<li><strong>Fallback arm not last (<code>CH1128</code>):</strong> an arm with no condition (<code>&lt;- value</code> or a bare node name) always holds, so any arm after it could never run. It is rejected unless it is the last arm.</li>'
         + '<li><strong>Arm target requires inputs (<code>CH2255</code>):</strong> <code>cond -&gt; Target</code> and bare else <code>Target</code> invoke <code>Target</code> with zero inputs. Targeting <code>Print</code> or any user node declaring <code>In[...]</code> is rejected; use a zero-input helper node or compute a value with <code>Dest -[ cond &lt;- expr ]</code> and wire it on the next line.</li>'
         + '</ul>')
-      + `<p>There is no <code>_</code> wildcard: write <code>| true &lt;- fallback</code> in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`
+      + `<p>There is no <code>_</code> wildcard: write <code>| &lt;- fallback</code> (or <code>| true &lt;- fallback</code>) in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`
+      + ex('errors/ch1128-guard-fallback-not-last')
       + ex('errors/ch2223-guard-non-bool')
       + ex('errors/ch2256-guard-unused-dest')
       + ex('errors/ch2255-guard-target-needs-in')),

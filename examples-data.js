@@ -2287,5 +2287,24 @@ window.OURO_EXAMPLES = {
                                             "cpp":  "// Omit the destination variable when branching to a void action:\nif (isLow) warn();\n",
                                             "cs":  "// Omit the destination variable when branching to a void action:\nif (isLow) Warn();\n",
                                             "py":  "# Omit the destination variable when branching to an action:\nif is_low: warn()\n"
-                                        }
+                                        },
+    "guide/guards-fallback":  {
+                                "title":  "Fallback arm without a condition in an assignment guard",
+                                "ouro":  "node main\n    isBreaking := false\n    msg := \"\"\n    msg -[ isBreaking \u003c- \"Brake locked\\n\" | \u003c- \"Brake unlocked\\n\" ]\n    msg -\u003e Print\nend\n",
+                                "output":  "Brake unlocked\n",
+                                "exit":  0,
+                                "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main() {\n    bool isBreaking = false;\n    std::string msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n    std::cout \u003c\u003c msg;\n}\n",
+                                "cs":  "bool isBreaking = false;\nstring msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\nSystem.Console.Write(msg);\n",
+                                "py":  "is_breaking = False\nmsg = \"Brake locked\\n\" if is_breaking else \"Brake unlocked\\n\"\nprint(msg, end=\"\")\n"
+                            },
+    "errors/ch1128-guard-fallback-not-last":  {
+                                "title":  "CH1128: a fallback arm must be the last arm of a guard",
+                                "ouro":  "node main\n    msg := \"\"\n    msg -[ \u003c- \"Brake unlocked\\n\" | true \u003c- \"Brake locked\\n\" ]\n    msg -\u003e Print\nend\n",
+                                "errorCode":  "CH1128",
+                                "errorLine":  3,
+                                "output":  "3:12: chimera: error CH1128: a fallback arm (no condition) must be the last arm of the guard\n",
+                                "cpp":  "// else must come last in an if / else if chain:\nstd::string msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
+                                "cs":  "// else must come last in an if / else if chain:\nstring msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
+                                "py":  "# else must come last in an if / elif chain:\nmsg = \"Brake locked\\n\" if is_breaking else \"Brake unlocked\\n\"\n"
+                            }
 };

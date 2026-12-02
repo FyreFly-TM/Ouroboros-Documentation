@@ -88,6 +88,7 @@
       + ex('errors/ch2220-neg-pow')
       + ex('errors/ch2223-cond-not-bool')
       + ex('errors/ch2223-guard-non-bool')
+      + ex('errors/ch1128-guard-fallback-not-last')
       + ex('errors/ch2221-void-expr')),
     section('err-runtime-data', 'Builtins, guards, records, collections and the arena limit',
       ex('errors/ch2226-extra-input')
@@ -102,7 +103,7 @@
       table(['Code', 'Phase', 'Meaning'], [
         [`${C('CH0002')}–${C('CH0005')}`, 'CLI / Backend', 'Missing file, invalid flags/target, or unsupported native emit condition'],
         [`${C('CH1001')}–${C('CH1003')}`, 'Lexer', 'Invalid number literal or unknown escape (<code>CH1001</code>), unterminated string/escape (<code>CH1002</code>), or unexpected/unclosed char token (<code>CH1003</code>)'],
-        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>&lt;-</code> arm without destination (<code>CH1123</code>), or max nesting (<code>CH1150</code>)'],
+        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>&lt;-</code> arm without destination (<code>CH1123</code>), fallback guard arm that is not last (<code>CH1128</code>), or max nesting (<code>CH1150</code>)'],
         [`${C('CH2001')}`, 'Semantic', 'Missing <code>node main</code> entry point'],
         [`${C('CH2003')}`, 'Semantic', 'Duplicate node, struct, record, port, or binding declaration'],
         [`${C('CH2005')}`, 'Semantic', 'Unknown node or type name'],
