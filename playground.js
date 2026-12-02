@@ -67,7 +67,7 @@
     }
 
     function showSignin(message = '') {
-      show('<form class="pg-signin" data-pg="signin" autocomplete="off"><label for="pg-token">Access token</label><div class="pg-row"><input id="pg-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your access token" aria-describedby="pg-signin-note"><button class="button" type="submit">Unlock</button></div><p class="pg-note" id="pg-signin-note">You need an access token to run code here. Ask the site owner for one.</p><p class="pg-error" id="pg-signin-error" role="alert"></p></form>');
+      show('<form class="pg-signin" data-pg="signin" autocomplete="off"><label for="pg-token">Access token</label><div class="pg-row"><input id="pg-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your access token" aria-describedby="pg-signin-note"><button class="button" type="submit">Unlock</button></div><p class="pg-note" id="pg-signin-note">You need an access token to run code here. Ask the site owner for one.</p><p class="pg-error" id="pg-signin-error" role="alert"></p></form>');
       app.querySelector('#pg-signin-error').textContent = message;
       app.querySelector('#pg-token').focus({preventScroll: true});
     }
@@ -103,7 +103,7 @@
     function showWorkspace() {
       const initial = session.get(SOURCE_KEY) ?? DEFAULT_SOURCE;
       show(`<div class="pg-toolbar"><label class="pg-field"><span>Load an example</span><select id="pg-example" aria-label="Load an example from the handbook"><option value="">Choose an example…</option><option value="__hello__">Hello world (default program)</option>${exampleOptions()}</select></label><div class="pg-actions"><button class="button" type="button" id="pg-run" data-pg="run">Run <kbd>Ctrl</kbd><kbd>Enter</kbd></button><button class="button secondary" type="button" data-pg="signout">Sign out</button></div></div>`
-        + '<div class="pg-editor"><div class="pg-gutter" aria-hidden="true"></div><div class="pg-code"><pre class="pg-highlight" aria-hidden="true"><code data-language="ouro"></code></pre><textarea id="pg-source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Ouroboros source code"></textarea></div></div>'
+        + '<div class="pg-editor"><div class="pg-gutter" aria-hidden="true"></div><div class="pg-code"><pre class="pg-highlight" aria-hidden="true"><code data-language="ouro"></code></pre><textarea id="pg-source" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Ouroboros source code"></textarea></div></div>'
         + `<div class="pg-meta"><span id="pg-count"></span><span>${fmt(limits.timeoutSeconds)} s time limit · ${fmt(Math.round(limits.maxOutputBytes / 1024))} KiB output · runs in this browser</span><span>Tab indents · Esc then Tab leaves the editor</span></div>`
         + '<div id="pg-result" aria-live="polite"><p class="pg-idle">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or choose Run. Output and compiler diagnostics appear here.</p></div>');
       editor = {

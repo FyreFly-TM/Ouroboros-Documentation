@@ -5,7 +5,7 @@
   add('api', 'Standard Library Reference', 'Standard library index', 'A searchable index of the builtins in Chimera Stage 0.', [
     section('api-intro', 'Builtins in Stage 0',
       `<p>Stage 0 has two builtins, <code>Print</code> and <code>Exit</code>. You feed <code>Print</code> with an arrow (<code>-&gt;</code> or <code>-&lt;</code>) and write <code>Exit</code> as a bare statement. Neither uses C-style call syntax.</p>`
-      + `<div class="api-search"><input id="api-filter" type="search" placeholder="Filter builtins (e.g. Print, Exit, I/O)..." aria-label="Filter standard library"><div id="api-count" class="api-count"></div></div>`
+      + `<div class="api-search"><input id="api-filter" class="api-filter" type="search" placeholder="Filter builtins (e.g. Print, Exit, I/O)..." aria-label="Filter standard library"><div id="api-count" class="api-count"></div></div>`
       + `<div id="api-list"></div>`),
     section('api-pages', 'Detailed entries',
       table(['Builtin', 'Form', 'Behavior', 'Entry'], [

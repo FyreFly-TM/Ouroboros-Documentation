@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta name="ouro-playground-version" content="7d99113ef417">
+  <meta name="ouro-playground-version" content="f304325389ce">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Ouroboros language handbook: nodes, arrows, types, operators, and Chimera bootstrap compilation.">
   <meta name="keywords" content="Ouroboros, Chimera, programming language, bootstrap, nodes, arrows">
   <meta name="theme-color" content="#0e1311">
   <link rel="icon" type="image/png" href="logo-64.png">
   <title>Ouroboros language documentation</title>
-  <link rel="stylesheet" href="styles.css?v=7d99113ef417">
-  <script defer src="examples-data.js?v=7d99113ef417"></script>
-  <script defer src="content.js?v=7d99113ef417"></script>
-  <script defer src="playground-bundle.js?v=7d99113ef417"></script>
-  <script defer src="playground-engine.js?v=7d99113ef417"></script>
-  <script defer src="playground.js?v=7d99113ef417"></script>
-  <script defer src="pages-tokens.js?v=7d99113ef417"></script>
-  <script defer src="pages-guide.js?v=7d99113ef417"></script>
-  <script defer src="pages-stdlib.js?v=7d99113ef417"></script>
-  <script defer src="pages-cookbook.js?v=7d99113ef417"></script>
-  <script defer src="reference.js?v=7d99113ef417"></script>
-  <script defer src="app.js?v=7d99113ef417"></script>
+  <link rel="stylesheet" href="styles.css?v=f304325389ce">
+  <script defer src="examples-data.js?v=f304325389ce"></script>
+  <script defer src="content.js?v=f304325389ce"></script>
+  <script defer src="playground-bundle.js?v=f304325389ce"></script>
+  <script defer src="playground-engine.js?v=f304325389ce"></script>
+  <script defer src="playground.js?v=f304325389ce"></script>
+  <script defer src="pages-tokens.js?v=f304325389ce"></script>
+  <script defer src="pages-guide.js?v=f304325389ce"></script>
+  <script defer src="pages-stdlib.js?v=f304325389ce"></script>
+  <script defer src="pages-cookbook.js?v=f304325389ce"></script>
+  <script defer src="reference.js?v=f304325389ce"></script>
+  <script defer src="app.js?v=f304325389ce"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,9 +30,10 @@
       <span class="version">CHIMERA STAGE 0</span>
       <button id="search-open" class="search-trigger" aria-label="Search documentation"><span aria-hidden="true">⌕</span><span>Search documentation</span><kbd>Ctrl K</kbd></button>
       <button id="theme-toggle" class="icon-button" aria-label="Switch to light theme">☼</button>
-      <button id="menu-toggle" class="icon-button mobile-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <button id="menu-toggle" class="icon-button mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
     </div>
   </header>
+  <div id="scrim" class="scrim" aria-hidden="true"></div>
   <div class="layout">
     <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
       <input id="nav-filter" class="nav-filter" type="search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off">

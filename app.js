@@ -78,9 +78,20 @@
   function setTheme(theme) { document.documentElement.dataset.theme = theme; $('theme-toggle').textContent = theme === 'dark' ? '☼' : '☾'; $('theme-toggle').setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`); store.set('ouro-docs-theme', theme); }
   setTheme(store.get('ouro-docs-theme', 'dark') === 'light' ? 'light' : 'dark');
   $('theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-  function closeMenu() { $('sidebar').classList.remove('open'); $('menu-toggle').setAttribute('aria-expanded', 'false'); }
-  $('menu-toggle').addEventListener('click', () => { const open = $('sidebar').classList.toggle('open'); $('menu-toggle').setAttribute('aria-expanded', String(open)); });
+  const drawerQuery = window.matchMedia('(max-width: 760px)');
+  function setMenu(open) {
+    $('sidebar').classList.toggle('open', open);
+    $('scrim').classList.toggle('open', open);
+    document.body.classList.toggle('nav-open', open);
+    $('main').inert = open;
+    $('menu-toggle').setAttribute('aria-expanded', String(open));
+    $('menu-toggle').setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  }
+  const closeMenu = () => setMenu(false);
+  $('menu-toggle').addEventListener('click', () => setMenu(!$('sidebar').classList.contains('open')));
+  $('scrim').addEventListener('click', closeMenu);
   $('navigation').addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  drawerQuery.addEventListener('change', e => { if (!e.matches) closeMenu(); });
   window.addEventListener('scroll', () => $('to-top').classList.toggle('visible', window.scrollY > 600), {passive: true});
   $('to-top').addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
 
@@ -214,7 +225,7 @@
     $('search-results').innerHTML = ranked.map(e => { let at = query ? e.text.toLowerCase().indexOf(terms[0]) : -1; let text = e.text.slice(Math.max(0, at - 35), Math.max(0, at - 35) + 145); return `<a class="search-result" href="#${e.route}"><strong>${esc(e.title)}</strong><small>${esc(e.group)} · ${esc(text)}${e.text.length > 145 ? '…' : ''}</small></a>`; }).join('') || '<div class="search-empty">No results. Try a shorter term or a builtin name.</div>';
     resultIndex = -1; if (ranked.length) selectResult(0);
   }
-  function openSearch() { search(); $('search-dialog').showModal(); $('search-input').focus(); }
+  function openSearch() { closeMenu(); search(); $('search-dialog').showModal(); $('search-input').focus(); }
   $('search-open').addEventListener('click', openSearch);
   $('search-close').addEventListener('click', () => $('search-dialog').close());
   $('search-input').addEventListener('input', search);
@@ -224,9 +235,9 @@
   document.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || $('search-dialog').open;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('search-dialog').open) openSearch(); return; }
-    if (e.key === 'Escape') closeMenu();
+    if (e.key === 'Escape' && $('sidebar').classList.contains('open')) { closeMenu(); $('menu-toggle').focus(); }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); $('sidebar').classList.add('open'); $('nav-filter').focus(); }
+    if (e.key === '/') { e.preventDefault(); if (drawerQuery.matches) setMenu(true); $('nav-filter').focus(); }
     if (e.key === '[' || e.key === ']') { const link = $('page-navigation').querySelector(`a[data-rel="${e.key === '[' ? 'prev' : 'next'}"]`); if (link) location.hash = link.getAttribute('href'); }
   });
   window.addEventListener('hashchange', render);
