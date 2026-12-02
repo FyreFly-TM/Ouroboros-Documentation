@@ -29,10 +29,12 @@
   }
 
   /* The form of a token that keys the bundle, matching AccessToken.Normalize in the publisher: invisible format characters are
-     removed, Unicode is normalized to NFKC (this never changes a valid token, which is printable ASCII), and edge whitespace is trimmed. */
-  const EDGE_WHITESPACE = /^[\t\n\v\f\r \u0085\u1680\u2028\u2029]+|[\t\n\v\f\r \u0085\u1680\u2028\u2029]+$/g;
+     removed, Unicode is normalized to NFKC, and all whitespace is removed. A valid token is printable ASCII without whitespace
+     (the publisher refuses anything else), so none of this changes a valid token. Whitespace inside the text comes from copying a
+     token that was wrapped across lines: a browser turns each pasted line break in a one-line field into a space. */
+  const WHITESPACE = /[\t\n\v\f\r \u0085\u1680\u2028\u2029]+/g;
   function normalizeToken(text) {
-    return String(text ?? '').replace(/\p{Cf}/gu, '').normalize('NFKC').replace(EDGE_WHITESPACE, '');
+    return String(text ?? '').replace(/\p{Cf}/gu, '').normalize('NFKC').replace(WHITESPACE, '');
   }
 
   async function deriveKey(token, bytes) {
