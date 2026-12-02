@@ -121,11 +121,12 @@ window.OURO_DOCS = (() => {
       `<p>Chimera Stage 0 is written in C# and produces x86_64 programs for Windows and Linux. To build it you need the .NET SDK version named in <code>global.json</code>. Nothing else is required: no NuGet packages, no LLVM, and no external assembler or linker.</p>`
       + table(['Platform', 'Native output'], [
         ['Windows (x86_64)', 'PE executable (<code>.exe</code>), written directly by Chimera'],
-        ['Linux (x86_64)', 'ELF executable, written directly by Chimera']
+        ['Linux (x86_64)', 'ELF executable (no extension, marked executable), written directly by Chimera']
       ])
-      + note('Two ways to run a program', '<code>chimera run file.ouro</code> runs it on the Stage 0 interpreter. <code>chimera build file.ouro -o out.exe</code> compiles it to a native x86_64 executable.') + compBar()),
+      + note('Two ways to run a program', '<code>chimera run file.ouro</code> runs it on the Stage 0 interpreter. <code>chimera build file.ouro -o out</code> compiles it to a native x86_64 executable for the system it runs on: a PE <code>.exe</code> on Windows, an ELF file on Linux. Name the output <code>out.exe</code> on Windows.') + compBar()),
     section('hello', 'Your first program',
       code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build\\s0\n\n# Run a program on the interpreter\nbuild\\s0\\chimera.exe run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\nbuild\\s0\\chimera.exe build hello.ouro -o hello.exe\n.\\hello.exe`, 'Terminal (Windows)', 'shell')
+      + code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build/s0\n\n# Run a program on the interpreter\n./build/s0/chimera run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\n./build/s0/chimera build hello.ouro -o hello\n./hello`, 'Terminal (Linux)', 'shell')
       + ex('quickstart/welcome-banner')),
     section('compose', 'Top-level composition wires',
       `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes.</p>`
