@@ -36,8 +36,8 @@ window.OURO_EXAMPLES = {
                                          "py":  "def build_banner():\n    return \"Build pipeline active\\n\"\nprint(build_banner(), end=\"\")\n"
                                      },
     "quickstart/multi-file-nod":  {
-                                      "title":  "Sibling .nod module auto-loading",
-                                      "ouro":  "node main\n    totalWithTax := [1200, 8] -\u003c AddTax\n    [\"Total: \", totalWithTax, \"\\n\"] -\u003c Print\nend\n",
+                                      "title":  "Sibling .nod module with Import",
+                                      "ouro":  "Import \"tax_math.nod\"\nnode main\n    totalWithTax := [1200, 8] -\u003c AddTax\n    [\"Total: \", totalWithTax, \"\\n\"] -\u003c Print\nend\n",
                                       "nod":  {
                                                   "tax_math.nod":  "node AddTax In[subtotal, taxPct] Out[grossCents]\n    grossCents := subtotal + (subtotal * taxPct) / 100\nend\n"
                                               },
@@ -1489,7 +1489,7 @@ window.OURO_EXAMPLES = {
                           },
     "guide/nodes-multifile":  {
                                   "title":  "Sibling .nod file module",
-                                  "ouro":  "node main\n    ratio := [45, 15] -\u003c GearRatio\n    [\"Ratio: \", ratio, \":1\\n\"] -\u003c Print\nend\n",
+                                  "ouro":  "Import \"gearbox.nod\"\nnode main\n    ratio := [45, 15] -\u003c GearRatio\n    [\"Ratio: \", ratio, \":1\\n\"] -\u003c Print\nend\n",
                                   "nod":  {
                                               "gearbox.nod":  "node GearRatio In[teethIn, teethOut] Out[ratio]\n    ratio := teethIn / teethOut\nend\n"
                                           },
@@ -1540,7 +1540,7 @@ window.OURO_EXAMPLES = {
                                         "ouro":  "node main\n    serialCode =: \"A9\"\n    serialCode = \"B1\"\nend\n",
                                         "errorCode":  "CH2212",
                                         "errorLine":  3,
-                                        "output":  "3:5: chimera: error CH2212: cannot assign to immutable \u0027serialCode\u0027\n",
+                                        "output":  "main.ouro:3:5: error CH2212: cannot assign to immutable \u0027serialCode\u0027 (string)\n   |\n 3 |     serialCode = \"B1\"\n   |     ^^^^^^^^^^ immutable\n   |\n reason: \u0027serialCode\u0027 was declared with \u0027=:\u0027, which makes it immutable, so it can never be assigned\n         again.\n   help: declare it with \u0027:=\u0027 to make it mutable: serialCode := ...\n\n1 error\n",
                                         "cpp":  "// C++: error: assignment of read-only variable \u0027serialCode\u0027\nconst std::string serialCode = \"A9\";\n",
                                         "cs":  "// C#: error CS0131: The left-hand side of an assignment must be a variable\nconst string serialCode = \"A9\";\n",
                                         "py":  "# Python: Final warns in static type checkers\nfrom typing import Final\nserial_code: Final[str] = \"A9\"\n"
@@ -1577,7 +1577,7 @@ window.OURO_EXAMPLES = {
                                         "ouro":  "node main\n    doorArmed := false\n    doorArmed = \"yes\"\nend\n",
                                         "errorCode":  "CH2213",
                                         "errorLine":  3,
-                                        "output":  "3:5: chimera: error CH2213: type mismatch assigning string to \u0027doorArmed\u0027 (bool)\n",
+                                        "output":  "main.ouro:3:5: error CH2213: cannot store \"yes\" (string) into \u0027doorArmed\u0027 (bool)\n   |\n 3 |     doorArmed = \"yes\"\n   |     ^^^^^^^^^ string\n   |\n reason: \u0027doorArmed\u0027 has type bool, and a string value does not convert to it.\n   help: store a bool value, or keep the string value in a separate binding\n\n1 error\n",
                                         "cpp":  "// C++: error: cannot assign \u0027const char*\u0027 to \u0027bool\u0027\nbool doorArmed = false;\n",
                                         "cs":  "// C#: error CS0029: Cannot implicitly convert type \u0027string\u0027 to \u0027bool\u0027\nbool doorArmed = false;\n",
                                         "py":  "# Python allows dynamic rebinding; mypy flags type mismatch\ndoor_armed: bool = False\n"
@@ -1641,7 +1641,7 @@ window.OURO_EXAMPLES = {
                                    "ouro":  "node SumPair In[x1, x2] Out[sum]\n    sum := x1 + x2\nend\n\nnode main\n    total := [10, 20] -\u003e SumPair\nend\n",
                                    "errorCode":  "CH2216",
                                    "errorLine":  6,
-                                   "output":  "6:14: chimera: error CH2216: \u0027-\u003e\u0027 feeds a single value; use \u0027-\u003c\u0027 for multiple inputs\n",
+                                   "output":  "main.ouro:6:14: error CH2216: \u0027-\u003e\u0027 feeds a single value; use \u0027-\u003c\u0027 for multiple inputs\n   |\n 6 |     total := [10, 20] -\u003e SumPair\n   |              ^\n   |\n reason: \u0027-\u003e\u0027 carries exactly one value, but the left side supplies 2 values.\n   help: use \u0027-\u003c\u0027 for several values: [a, b] -\u003c Print\n\n1 error\n",
                                    "cpp":  "// Use \u0027-\u003c\u0027 when feeding multiple bracketed inputs\n",
                                    "cs":  "// Use \u0027-\u003c\u0027 when feeding multiple bracketed inputs\n",
                                    "py":  "# Use \u0027-\u003c\u0027 when feeding multiple bracketed inputs\n"
@@ -1750,7 +1750,7 @@ window.OURO_EXAMPLES = {
                                      "ouro":  "record node PinCode\n    Int32 digits\nend\n\nnode main\n    pin := 1234 -\u003e PinCode\n    pin.digits = 5678\nend\n",
                                      "errorCode":  "CH2241",
                                      "errorLine":  7,
-                                     "output":  "7:5: chimera: error CH2241: fields of record \u0027PinCode\u0027 are immutable\n",
+                                     "output":  "main.ouro:7:5: error CH2241: cannot mutate field \u0027digits\u0027 on immutable record \u0027PinCode\u0027\n   |\n 7 |     pin.digits = 5678\n   |     ^^^\n   |\n reason: \u0027PinCode\u0027 is a record node: its fields are fixed when the record is built and can never be\n         assigned.\n   help: declare \u0027PinCode\u0027 as a struct node to allow field assignment: struct node PinCode ... end\n\n1 error\n",
                                      "cpp":  "// C++: const member cannot be assigned\n",
                                      "cs":  "// C#: readonly record struct property cannot be reassigned\n",
                                      "py":  "# Python: @dataclass(frozen=True) raises FrozenInstanceError\n"
@@ -1787,7 +1787,7 @@ window.OURO_EXAMPLES = {
                                        "ouro":  "node EmitTag Out[tag]\n    tag := \"OK\"\nend\n\nnode main\n    nums := [1, 2]\n    nums \u003c~ EmitTag\nend\n",
                                        "errorCode":  "CH2213",
                                        "errorLine":  7,
-                                       "output":  "7:5: chimera: error CH2213: type mismatch storing string into \u0027nums\u0027 (Int64[])\n",
+                                       "output":  "main.ouro:7:5: error CH2213: cannot store a string value in an element of \u0027nums\u0027 (Int64)\n   |\n 7 |     nums \u003c~ EmitTag\n   |     ^^^^ string\n   |\n reason: Every element of \u0027nums\u0027 must be Int64, but this one is string.\n   help: make every element Int64, or declare the elements as string\n\n1 error\n",
                                        "cpp":  "// C++: std::vector\u003clong long\u003e rejects std::string\n",
                                        "cs":  "// C#: long[] rejects string\n",
                                        "py":  "# Python: mypy List[int] rejects str\n"
@@ -1875,7 +1875,7 @@ window.OURO_EXAMPLES = {
                                },
     "cookbook/gradebook-module":  {
                                       "title":  "Gradebook combining .nod module, arrays, and zip ~\u003c",
-                                      "ouro":  "node ShowStudent In[studentName, curved]\n    [studentName, \": \", curved, \"\\n\"] -\u003c Print\nend\n\nnode main\n    names := [\"Maya\", \"Owen\", \"Nora\"]\n    c1 := 82 -\u003e ApplyCurve\n    c2 := 91 -\u003e ApplyCurve\n    c3 := 98 -\u003e ApplyCurve\n    curvedScores := [c1, c2, c3]\n    [names, curvedScores] ~\u003c ShowStudent\nend\n",
+                                      "ouro":  "Import \"curve.nod\"\nnode ShowStudent In[studentName, curved]\n    [studentName, \": \", curved, \"\\n\"] -\u003c Print\nend\n\nnode main\n    names := [\"Maya\", \"Owen\", \"Nora\"]\n    c1 := 82 -\u003e ApplyCurve\n    c2 := 91 -\u003e ApplyCurve\n    c3 := 98 -\u003e ApplyCurve\n    curvedScores := [c1, c2, c3]\n    [names, curvedScores] ~\u003c ShowStudent\nend\n",
                                       "nod":  {
                                                   "curve.nod":  "node ApplyCurve In[rawScore] Out[curved]\n    boosted := rawScore + 5\n    curved := 0\n    curved -[ boosted \u003e 100 \u003c- 100 | true \u003c- boosted ]\nend\n"
                                               },
@@ -2016,7 +2016,7 @@ window.OURO_EXAMPLES = {
                                            "ouro":  "node main\n    msg := \"open quote\nend\n",
                                            "errorCode":  "CH1002",
                                            "errorLine":  2,
-                                           "output":  "2:12: chimera: error CH1002: unterminated string literal\n",
+                                           "output":  "main.ouro:2:12: error CH1002: unterminated string literal\n   |\n 2 |     msg := \"open quote\n   |            ^^^^^^^^^^^ string starts here\n   |\n reason: The string that starts here has no closing \u0027\"\u0027 before the end of the line.\n   help: close it with a second quote: \"text\"\n\n1 error\n",
                                            "cpp":  "// C++: error: missing terminating \" character\n",
                                            "cs":  "// C#: error CS1010: Newline in constant\n",
                                            "py":  "# Python: SyntaxError: unterminated string literal\n"
@@ -2026,7 +2026,7 @@ window.OURO_EXAMPLES = {
                                    "ouro":  "node main\n    c := \u0027\u0027\nend\n",
                                    "errorCode":  "CH1003",
                                    "errorLine":  2,
-                                   "output":  "2:10: chimera: error CH1003: unterminated char literal\n",
+                                   "output":  "main.ouro:2:10: error CH1003: unterminated char literal\n   |\n 2 |     c := \u0027\u0027\n   |          ^^ char starts here\n   |\n reason: A char literal holds one character between single quotes, and this one is not closed.\n   help: close it with a second quote: \u0027a\u0027\n\n1 error\n",
                                    "cpp":  "// C++: error: empty character constant\n",
                                    "cs":  "// C#: error CS1011: Empty character literal\n",
                                    "py":  "# Python has no separate char literal\n"
@@ -2036,7 +2036,7 @@ window.OURO_EXAMPLES = {
                                       "ouro":  "node main\n    v := 1\n",
                                       "errorCode":  "CH1104",
                                       "errorLine":  3,
-                                      "output":  "3:1: chimera: error CH1104: expected \u0027end\u0027\n",
+                                      "output":  "main.ouro:3:1: error CH1104: expected \u0027end\u0027\n   |\n 3 | \n   | ^\n   |\n reason: The body of node \u0027main\u0027 ends at the end of the file, but every node body is closed by\n         \u0027end\u0027.\n   help: add \u0027end\u0027 after the last statement of \u0027main\u0027\n\n1 error\n",
                                       "cpp":  "// C++: error: expected \u0027}\u0027 at end of input\n",
                                       "cs":  "// C#: error CS1513: } expected\n",
                                       "py":  "# Python relies on indentation\n"
@@ -2046,7 +2046,7 @@ window.OURO_EXAMPLES = {
                                         "ouro":  "node main\n    /* not valid */\n    x := 1\nend\n",
                                         "errorCode":  "CH1103",
                                         "errorLine":  2,
-                                        "output":  "2:5: chimera: error CH1103: expected statement in node body\n2:6: chimera: error CH1103: expected statement in node body\n2:19: chimera: error CH1114: expected expression\n2:20: chimera: error CH1114: expected expression\n2:8: chimera: error CH1103: expected statement in node body\n2:19: chimera: error CH1114: expected expression\n2:20: chimera: error CH1114: expected expression\n2:12: chimera: error CH1103: expected statement in node body\n2:18: chimera: error CH1103: expected statement in node body\n2:19: chimera: error CH1103: expected statement in node body\n",
+                                        "output":  "main.ouro:2:5: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |     ^^\n   |\n reason: Found \u0027/\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\nmain.ouro:2:6: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |      ^\n   |\n reason: Found \u0027*\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\nmain.ouro:2:19: error CH1114: expected expression\n   |\n 2 |     /* not valid */\n   |                   ^\n   |\n reason: A value is required here, but found \u0027/\u0027.\n   help: write a literal, a binding name or an operation: 1 or count + 1\n\nmain.ouro:2:20: error CH1114: expected expression\n   |\n 2 |     /* not valid */\n   |                    ^\n   |\n reason: A value is required here, but found the end of the line.\n   help: write a literal, a binding name or an operation: 1 or count + 1\n\nmain.ouro:2:8: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |        ^^^\n   |\n reason: Found \u0027not\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\nmain.ouro:2:19: error CH1114: expected expression\n   |\n 2 |     /* not valid */\n   |                   ^\n   |\n reason: A value is required here, but found \u0027/\u0027.\n   help: write a literal, a binding name or an operation: 1 or count + 1\n\nmain.ouro:2:20: error CH1114: expected expression\n   |\n 2 |     /* not valid */\n   |                    ^\n   |\n reason: A value is required here, but found the end of the line.\n   help: write a literal, a binding name or an operation: 1 or count + 1\n\nmain.ouro:2:12: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |            ^^^^^\n   |\n reason: Found \u0027valid\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\nmain.ouro:2:18: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |                  ^^\n   |\n reason: Found \u0027*\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\nmain.ouro:2:19: error CH1103: expected statement in node body\n   |\n 2 |     /* not valid */\n   |                   ^\n   |\n reason: Found \u0027/\u0027, which cannot start a statement.\n   help: write a statement such as: x := 1; comments start with // because /* */ is not supported\n\n10 errors\n",
                                         "cpp":  "// Use // single-line comments in Ouroboros\n",
                                         "cs":  "// Use // single-line comments in Ouroboros\n",
                                         "py":  "# Use // single-line comments in Ouroboros\n"
@@ -2056,7 +2056,7 @@ window.OURO_EXAMPLES = {
                                   "ouro":  "node Helper Out[v]\n    v := 5\nend\n",
                                   "errorCode":  "CH2001",
                                   "errorLine":  1,
-                                  "output":  "1:1: chimera: error CH2001: program requires node main\n",
+                                  "output":  "main.ouro:1:1: error CH2001: program requires node main\n   |\n 1 | node Helper Out[v]\n   | ^^^^\n   |\n reason: Execution starts at a node named \u0027main\u0027, and no file of the program declares one.\n   help: add an entry node to the .ouro file:\n           node main\n               [\"Hello\\n\"] -\u003c Print\n           end\n\n1 error\n",
                                   "cpp":  "// C++ linker error: undefined reference to main\n",
                                   "cs":  "// C#: error CS5001: Program does not contain a static \u0027Main\u0027 method\n",
                                   "py":  "# Python runs top-level statements directly\n"
@@ -2066,7 +2066,7 @@ window.OURO_EXAMPLES = {
                                    "ouro":  "node Ping\nend\n\nnode Ping\nend\n\nnode main\nend\n",
                                    "errorCode":  "CH2003",
                                    "errorLine":  4,
-                                   "output":  "4:1: chimera: error CH2003: duplicate node \u0027Ping\u0027\n",
+                                   "output":  "main.ouro:4:1: error CH2003: duplicate node \u0027Ping\u0027\n   |\n 4 | node Ping\n   | ^^^^\n   |\n reason: Node names are unique in a program, and another node called \u0027Ping\u0027 is declared in the same\n         file.\n   help: rename one of the two nodes, for example \u0027Ping2\u0027\n\n1 error\n",
                                    "cpp":  "// C++: error: redefinition of \u0027void ping()\u0027\n",
                                    "cs":  "// C#: error CS0111: Type already defines a member called \u0027Ping\u0027\n",
                                    "py":  "# Python silently overwrites the earlier def\n"
@@ -2076,7 +2076,7 @@ window.OURO_EXAMPLES = {
                                          "ouro":  "node main\n    mysteryVal -\u003e Print\nend\n",
                                          "errorCode":  "CH2201",
                                          "errorLine":  2,
-                                         "output":  "2:5: chimera: error CH2201: undefined name \u0027mysteryVal\u0027\n",
+                                         "output":  "main.ouro:2:5: error CH2201: undefined name \u0027mysteryVal\u0027\n   |\n 2 |     mysteryVal -\u003e Print\n   |     ^^^^^^^^^^ not declared\n   |\n reason: \u0027mysteryVal\u0027 is not declared as a binding, input port or file-scope constant before this\n         use.\n   help: declare it first: mysteryVal := 0\n\n1 error\n",
                                          "cpp":  "// C++: error: \u0027mysteryVal\u0027 was not declared in this scope\n",
                                          "cs":  "// C#: error CS0103: The name \u0027mysteryVal\u0027 does not exist in the current context\n",
                                          "py":  "# Python: NameError: name \u0027mystery_val\u0027 is not defined\n"
@@ -2086,7 +2086,7 @@ window.OURO_EXAMPLES = {
                                   "ouro":  "node main\n    inv := 2 ** -3\nend\n",
                                   "errorCode":  "CH2220",
                                   "errorLine":  2,
-                                  "output":  "2:14: chimera: error CH2220: integer exponent cannot be negative\n",
+                                  "output":  "main.ouro:2:14: error CH2220: integer exponent cannot be negative\n   |\n 2 |     inv := 2 ** -3\n   |              ^^\n   |\n reason: An integer raised to a negative power has no integer result.\n   help: use a non-negative exponent, or a float base: 2.0 ** -1\n\n1 error\n",
                                   "cpp":  "// Use float base/exponent: std::pow(2.0, -3.0)\n",
                                   "cs":  "// Use double: System.Math.Pow(2.0, -3.0)\n",
                                   "py":  "# Python returns 0.125; Ouroboros keeps ** closed over integers\n"
@@ -2096,7 +2096,7 @@ window.OURO_EXAMPLES = {
                                        "ouro":  "node main\n    Int8 small := 200\nend\n",
                                        "errorCode":  "CH2210",
                                        "errorLine":  2,
-                                       "output":  "2:10: chimera: error CH2210: value does not fit type \u0027Int8\u0027\n",
+                                       "output":  "main.ouro:2:10: error CH2210: value 200 does not fit \u0027small\u0027 (Int8)\n   |\n 2 |     Int8 small := 200\n   |          ^^^^^ out of range for Int8\n   |\n reason: Int8 holds -128 to 127, so 200 is out of range.\n   help: use a value from -128 to 127, or declare a wider type such as Int16\n\n1 error\n",
                                        "cpp":  "// C++ -Woverflow warns/truncates\n",
                                        "cs":  "// C#: error CS0031: Constant value \u0027200\u0027 cannot be converted to a \u0027sbyte\u0027\n",
                                        "py":  "# Python ints have arbitrary precision\n"
@@ -2106,7 +2106,7 @@ window.OURO_EXAMPLES = {
                                        "ouro":  "node main\n    taxCap =: 500\n    taxCap = 600\nend\n",
                                        "errorCode":  "CH2212",
                                        "errorLine":  3,
-                                       "output":  "3:5: chimera: error CH2212: cannot assign to immutable \u0027taxCap\u0027\n",
+                                       "output":  "main.ouro:3:5: error CH2212: cannot assign to immutable \u0027taxCap\u0027 (Int64)\n   |\n 3 |     taxCap = 600\n   |     ^^^^^^ immutable\n   |\n reason: \u0027taxCap\u0027 was declared with \u0027=:\u0027, which makes it immutable, so it can never be assigned\n         again.\n   help: declare it with \u0027:=\u0027 to make it mutable: taxCap := ...\n\n1 error\n",
                                        "cpp":  "// C++: const long long taxCap = 500;\n",
                                        "cs":  "// C#: const long taxCap = 500;\n",
                                        "py":  "# Python: typing.Final\n"
@@ -2116,7 +2116,7 @@ window.OURO_EXAMPLES = {
                                         "ouro":  "ticks := 3\n\nnode TickDown\n    ticks--\nend\n\nnode main\n    ~[ ticks ]~\u003e TickDown\nend\n",
                                         "errorCode":  "CH2223",
                                         "errorLine":  8,
-                                        "output":  "8:5: chimera: error CH2223: while condition must be bool\n",
+                                        "output":  "main.ouro:8:5: error CH2223: while condition must be bool, got Int64\n   |\n 8 |     ~[ ticks ]~\u003e TickDown\n   |     ^^ Int64\n   |\n reason: The condition between \u0027~[\u0027 and \u0027]~\u003e\u0027 decides whether the loop runs again, so it must be a\n         bool, but it has type Int64.\n   help: compare the value to get a bool: ~[ count \u003e 0 ]~\u003e Step\n\n1 error\n",
                                         "cpp":  "// Ouroboros requires explicit bool comparison like ticks \u003e 0\n",
                                         "cs":  "// C#: error CS0029: Cannot implicitly convert type \u0027long\u0027 to \u0027bool\u0027\n",
                                         "py":  "# Python treats non-zero int as truthy; Ouroboros requires bool\n"
@@ -2126,7 +2126,7 @@ window.OURO_EXAMPLES = {
                                     "ouro":  "node LogDone In[x]\n    x -\u003e Print\nend\n\nnode main\n    val := 1 -\u003e LogDone\nend\n",
                                     "errorCode":  "CH2221",
                                     "errorLine":  6,
-                                    "output":  "6:12: chimera: error CH2221: wire used as a value requires exactly one output from the target node\n",
+                                    "output":  "main.ouro:6:12: error CH2221: wire used as a value requires exactly one output from the target node\n   |\n 6 |     val := 1 -\u003e LogDone\n   |            ^\n   |\n reason: A wire used as a value yields the output of \u0027LogDone\u0027, which must have exactly one, but\n         \u0027LogDone\u0027 declares 0 outputs.\n   help: give \u0027LogDone\u0027 an output: node LogDone Out[result]\n\n1 error\n",
                                     "cpp":  "// C++: error: void value not ignored as it ought to be\n",
                                     "cs":  "// C#: error CS0815: Cannot assign void to an implicitly-typed variable\n",
                                     "py":  "# Python functions without return yield None\n"
@@ -2136,7 +2136,7 @@ window.OURO_EXAMPLES = {
                                      "ouro":  "node main\n    0 -\u003e Exit\nend\n",
                                      "errorCode":  "CH2227",
                                      "errorLine":  2,
-                                     "output":  "2:5: chimera: error CH2227: \u0027Exit\u0027 takes no input; write it alone on a line\n",
+                                     "output":  "main.ouro:2:5: error CH2227: \u0027Exit\u0027 takes no input; write it alone on a line\n   |\n 2 |     0 -\u003e Exit\n   |     ^\n   |\n reason: \u0027Exit\u0027 stops the program and accepts no value, so nothing may be wired into it.\n   help: write it alone on its own line: Exit\n\n1 error\n",
                                      "cpp":  "// C++ std::exit(0) takes a status; Ouroboros Exit takes no input and exits 1\n",
                                      "cs":  "// C# Environment.Exit(0) takes a status; Ouroboros Exit takes none\n",
                                      "py":  "# Python sys.exit(0) takes a status; Ouroboros Exit takes none\n"
@@ -2146,7 +2146,7 @@ window.OURO_EXAMPLES = {
                                      "ouro":  "record node SensorId\n    Int64 chipNum\nend\n\nnode main\n    sid := 77 -\u003e SensorId\n    sid.chipNum = 88\nend\n",
                                      "errorCode":  "CH2241",
                                      "errorLine":  7,
-                                     "output":  "7:5: chimera: error CH2241: fields of record \u0027SensorId\u0027 are immutable\n",
+                                     "output":  "main.ouro:7:5: error CH2241: cannot mutate field \u0027chipNum\u0027 on immutable record \u0027SensorId\u0027\n   |\n 7 |     sid.chipNum = 88\n   |     ^^^\n   |\n reason: \u0027SensorId\u0027 is a record node: its fields are fixed when the record is built and can never be\n         assigned.\n   help: declare \u0027SensorId\u0027 as a struct node to allow field assignment: struct node SensorId ... end\n\n1 error\n",
                                      "cpp":  "// Change \u0027record node\u0027 to \u0027struct node\u0027 when mutation is needed\n",
                                      "cs":  "// Change \u0027record node\u0027 to \u0027struct node\u0027 when mutation is needed\n",
                                      "py":  "# Change \u0027record node\u0027 to \u0027struct node\u0027 when mutation is needed\n"
@@ -2156,7 +2156,7 @@ window.OURO_EXAMPLES = {
                                        "ouro":  "node main\n    mixed := [10, \"ten\"]\nend\n",
                                        "errorCode":  "CH2250",
                                        "errorLine":  2,
-                                       "output":  "2:19: chimera: error CH2250: array elements must share one type: expected Int64, found string\n",
+                                       "output":  "main.ouro:2:19: error CH2250: array elements must share one type: expected Int64, found string\n   |\n 2 |     mixed := [10, \"ten\"]\n   |                   ^^^^^ string\n   |\n reason: An array holds one element type, and the first element fixed it as Int64, but this element\n         is string.\n   help: make every element the same type: [1, 2, 3] or [\"a\", \"b\"]\n\n1 error\n",
                                        "cpp":  "// C++: std::vector elements must share one type\n",
                                        "cs":  "// C#: array elements must share one type\n",
                                        "py":  "# Python lists allow mixed types; Ouroboros arrays are homogeneous\n"
@@ -2176,7 +2176,7 @@ window.OURO_EXAMPLES = {
                                       "ouro":  "node Square In[n] Out[sq]\n    sq := n * n\nend\n\nnode main\n    result := [3, 4] -\u003c Square\n    result -\u003e Print\nend\n",
                                       "errorCode":  "CH2226",
                                       "errorLine":  6,
-                                      "output":  "6:15: chimera: error CH2226: \u0027Square\u0027 has 1 In port(s) but 2 value(s) were supplied\n",
+                                      "output":  "main.ouro:6:15: error CH2226: \u0027Square\u0027 has 1 In port but 2 values were supplied\n   |\n 6 |     result := [3, 4] -\u003c Square\n   |               ^\n   |\n reason: A call supplies one value per In port at most, and \u0027Square\u0027 declares 1 port.\n   help: supply at most 1 value(s), or add ports: node Square In[a, b]\n\n1 error\n",
                                       "cpp":  "// C++: error: too many arguments to function \u0027square\u0027\nlong long square(long long n) { return n * n; }\nint main() { auto result = square(3, 4); }\n",
                                       "cs":  "// C#: error CS1501: No overload for method \u0027Square\u0027 takes 2 arguments\nstatic long Square(long n) =\u003e n * n;\nvar result = Square(3, 4);\n",
                                       "py":  "# Python: TypeError: square() takes 1 positional argument but 2 were given\ndef square(n): return n * n\nresult = square(3, 4)\n"
@@ -2186,7 +2186,7 @@ window.OURO_EXAMPLES = {
                                               "ouro":  "node Counter In[start] Out[value]\n    value := 10\nend\n\nnode main\n    total := 0\n    total \u003c- Counter\nend\n",
                                               "errorCode":  "CH2255",
                                               "errorLine":  7,
-                                              "output":  "7:5: chimera: error CH2255: \u0027\u003c-\u0027 runs \u0027Counter\u0027 without inputs, but it declares In[...]; feed it with \u0027-\u003e\u0027 or \u0027-\u003c\u0027\n",
+                                              "output":  "main.ouro:7:5: error CH2255: \u0027\u003c-\u0027 runs \u0027Counter\u0027 without inputs, but it declares In[...]; feed it with \u0027-\u003e\u0027 or \u0027-\u003c\u0027\n   |\n 7 |     total \u003c- Counter\n   |     ^^^^^\n   |\n reason: \u0027\u003c-\u0027 runs \u0027Counter\u0027 once with nothing wired in, but \u0027Counter\u0027 declares In ports it must be\n         fed.\n   help: feed it values with a wire: value -\u003e Counter\n\n1 error\n",
                                               "cpp":  "// C++: a function with a parameter cannot be called with none\nlong long counter(long long start) { return 10; }\nint main() { long long total = counter(); }  // error: too few arguments\n",
                                               "cs":  "// C#: error CS7036: There is no argument given that corresponds to the required parameter \u0027start\u0027\nstatic long Counter(long start) =\u003e 10;\nlong total = Counter();\n",
                                               "py":  "# Python: TypeError: counter() missing 1 required positional argument: \u0027start\u0027\ndef counter(start): return 10\ntotal = counter()\n"
@@ -2196,7 +2196,7 @@ window.OURO_EXAMPLES = {
                                          "ouro":  "node main\n    \"C:\\data\" -\u003e Print\nend\n",
                                          "errorCode":  "CH1001",
                                          "errorLine":  2,
-                                         "output":  "2:8: chimera: error CH1001: unknown escape \u0027\\d\u0027\n",
+                                         "output":  "main.ouro:2:8: error CH1001: unknown escape \u0027\\d\u0027\n   |\n 2 |     \"C:\\data\" -\u003e Print\n   |        ^\n   |\n reason: \u0027\\d\u0027 is not an escape sequence; strings and chars accept \\n, \\r, \\t, \\\\, \\\" and \\\u0027.\n   help: write a literal backslash as \\\\, for example: \"C:\\\\temp\"\n\n1 error\n",
                                          "cpp":  "// C++: warning: unknown escape sequence \u0027\\d\u0027 (the compiler keeps the \u0027d\u0027)\n#include \u003ciostream\u003e\nint main() { std::cout \u003c\u003c \"C:\\data\"; }\n",
                                          "cs":  "// C#: error CS1009: Unrecognized escape sequence\nSystem.Console.Write(\"C:\\data\");\n",
                                          "py":  "# Python: SyntaxWarning: invalid escape sequence \u0027\\d\u0027 (the backslash is kept)\nprint(\"C:\\data\", end=\"\")\n"
@@ -2206,7 +2206,7 @@ window.OURO_EXAMPLES = {
                                            "ouro":  "node main\n    UInt8 channel := -1\n    channel -\u003e Print\nend\n",
                                            "errorCode":  "CH2210",
                                            "errorLine":  2,
-                                           "output":  "2:11: chimera: error CH2210: value does not fit type \u0027UInt8\u0027\n",
+                                           "output":  "main.ouro:2:11: error CH2210: value -1 does not fit \u0027channel\u0027 (UInt8)\n   |\n 2 |     UInt8 channel := -1\n   |           ^^^^^^^ out of range for UInt8\n   |\n reason: UInt8 holds 0 to 255, so -1 is out of range.\n   help: unsigned types cannot hold negative values; use a signed type such as Int64\n\n1 error\n",
                                            "cpp":  "// C++: unsigned char channel = -1; compiles and silently becomes 255\nunsigned char channel = static_cast\u003cunsigned char\u003e(-1);\n",
                                            "cs":  "// C#: error CS0031: Constant value \u0027-1\u0027 cannot be converted to a \u0027byte\u0027\nbyte channel = -1;\n",
                                            "py":  "# Python ints have arbitrary precision, so no range check applies\nchannel = -1\n"
@@ -2225,7 +2225,7 @@ window.OURO_EXAMPLES = {
                                           "ouro":  "node Greeting In[name] Out[text]\n    text := \"Hello, \" + name\nend\n\nnode main\n    text := [\"Ada\", \"Lovelace\"] -\u003c Greeting\n    text -\u003e Print\nend\n",
                                           "errorCode":  "CH2226",
                                           "errorLine":  6,
-                                          "output":  "6:13: chimera: error CH2226: \u0027Greeting\u0027 has 1 In port(s) but 2 value(s) were supplied\n",
+                                          "output":  "main.ouro:6:13: error CH2226: \u0027Greeting\u0027 has 1 In port but 2 values were supplied\n   |\n 6 |     text := [\"Ada\", \"Lovelace\"] -\u003c Greeting\n   |             ^\n   |\n reason: A call supplies one value per In port at most, and \u0027Greeting\u0027 declares 1 port.\n   help: supply at most 1 value(s), or add ports: node Greeting In[a, b]\n\n1 error\n",
                                           "cpp":  "// C++: error: too many arguments to function \u0027greeting\u0027\nstd::string greeting(std::string name) { return \"Hello, \" + name; }\nauto text = greeting(\"Ada\", \"Lovelace\");\n",
                                           "cs":  "// C#: error CS1501: No overload for method \u0027Greeting\u0027 takes 2 arguments\nstatic string Greeting(string name) =\u003e \"Hello, \" + name;\nvar text = Greeting(\"Ada\", \"Lovelace\");\n",
                                           "py":  "# Python: TypeError: greeting() takes 1 positional argument but 2 were given\ndef greeting(name): return \"Hello, \" + name\ntext = greeting(\"Ada\", \"Lovelace\")\n"
@@ -2235,7 +2235,7 @@ window.OURO_EXAMPLES = {
                                             "ouro":  "node Dimensions In[scale] Out[width, height]\n    width := 640\n    height := 480\nend\n\nnode main\n    w := 0\n    h := 0\n    Dimensions \u003e- [w, h]\nend\n",
                                             "errorCode":  "CH2255",
                                             "errorLine":  9,
-                                            "output":  "9:5: chimera: error CH2255: \u0027\u003e-\u0027 runs \u0027Dimensions\u0027 without inputs, but it declares In[...]; feed it with \u0027-\u003e\u0027 or \u0027-\u003c\u0027\n",
+                                            "output":  "main.ouro:9:5: error CH2255: \u0027\u003e-\u0027 runs \u0027Dimensions\u0027 without inputs, but it declares In[...]; feed it with \u0027-\u003e\u0027 or \u0027-\u003c\u0027\n   |\n 9 |     Dimensions \u003e- [w, h]\n   |     ^^^^^^^^^^\n   |\n reason: \u0027\u003e-\u0027 runs \u0027Dimensions\u0027 once with nothing wired in, but \u0027Dimensions\u0027 declares In ports it\n         must be fed.\n   help: feed it values with a wire: value -\u003e Dimensions\n\n1 error\n",
                                             "cpp":  "// C++: a function with a parameter cannot be called with none\nstd::pair\u003cint, int\u003e dimensions(int scale) { return {640, 480}; }\nauto [w, h] = dimensions();  // error: too few arguments\n",
                                             "cs":  "// C#: error CS7036: There is no argument given that corresponds to the required parameter \u0027scale\u0027\nstatic (int, int) Dimensions(int scale) =\u003e (640, 480);\nvar (w, h) = Dimensions();\n",
                                             "py":  "# Python: TypeError: dimensions() missing 1 required positional argument: \u0027scale\u0027\ndef dimensions(scale): return (640, 480)\nw, h = dimensions()\n"
@@ -2263,7 +2263,7 @@ window.OURO_EXAMPLES = {
                                          "ouro":  "node Alert\n    \"alert\\n\" -\u003e Print\nend\n\nnode main\n    count := 3\n    -[ count -\u003e Alert ]-\nend\n",
                                          "errorCode":  "CH2223",
                                          "errorLine":  7,
-                                         "output":  "7:8: chimera: error CH2223: guard condition must be bool\n",
+                                         "output":  "main.ouro:7:8: error CH2223: guard condition must be bool, got Int64\n   |\n 7 |     -[ count -\u003e Alert ]-\n   |        ^^^^^ Int64\n   |\n reason: A guard arm runs only when its condition holds, so the condition must be a bool, but it has\n         type Int64.\n   help: compare the value to get a bool: -[ count \u003e 0 -\u003e Go ]-\n\n1 error\n",
                                          "cpp":  "// C++ converts non-zero integers to true implicitly\nif (count) alert();\n",
                                          "cs":  "// C#: error CS0029: Cannot implicitly convert type \u0027long\u0027 to \u0027bool\u0027\nif (count) Alert();\n",
                                          "py":  "# Python treats non-zero integers as truthy\nif count: alert()\n"
@@ -2273,7 +2273,7 @@ window.OURO_EXAMPLES = {
                                                 "ouro":  "node main\n    isReady := true\n    -[ isReady -\u003e Print ]-\nend\n",
                                                 "errorCode":  "CH2255",
                                                 "errorLine":  3,
-                                                "output":  "3:8: chimera: error CH2255: guard arm runs \u0027Print\u0027 without inputs, but it requires input; use \u0027-\u003e\u0027 or \u0027-\u003c\u0027 as a statement\n",
+                                                "output":  "main.ouro:3:8: error CH2255: guard arm runs \u0027Print\u0027 without inputs, but it requires input; use \u0027-\u003e\u0027 or \u0027-\u003c\u0027 as a statement\n   |\n 3 |     -[ isReady -\u003e Print ]-\n   |        ^^^^^^^\n   |\n reason: A guard arm runs its node with no inputs, and \u0027Print\u0027 needs something to print.\n   help: print from a statement instead: -[ ready -\u003e Go ]- and [\"hi\\n\"] -\u003c Print\n\n1 error\n",
                                                 "cpp":  "// Wrap the print in a zero-arg helper node, or route to a helper that takes no inputs\nvoid announceReady() { std::cout \u003c\u003c \"ready\\n\"; }\nif (isReady) announceReady();\n",
                                                 "cs":  "// A zero-parameter helper matches statement-guard arms in Ouroboros\nstatic void AnnounceReady() =\u003e System.Console.Write(\"ready\\n\");\nif (isReady) AnnounceReady();\n",
                                                 "py":  "# Wrap side effects that need arguments in a zero-input helper node\ndef announce_ready(): print(\"ready\")\nif is_ready: announce_ready()\n"
@@ -2283,7 +2283,7 @@ window.OURO_EXAMPLES = {
                                             "ouro":  "node Warn\n    \"low fuel\\n\" -\u003e Print\nend\n\nnode main\n    isLow := true\n    isLow -[ isLow -\u003e Warn ]\nend\n",
                                             "errorCode":  "CH2256",
                                             "errorLine":  7,
-                                            "output":  "7:5: chimera: error CH2256: guard destination \u0027isLow\u0027 before \u0027-[\u0027 requires at least one \u0027\u003c-\u0027 arm; omit \u0027isLow\u0027 for a statement guard\n",
+                                            "output":  "main.ouro:7:5: error CH2256: guard destination \u0027isLow\u0027 before \u0027-[\u0027 requires at least one \u0027\u003c-\u0027 arm; omit \u0027isLow\u0027 for a statement guard\n   |\n 7 |     isLow -[ isLow -\u003e Warn ]\n   |     ^^^^^\n   |\n reason: \u0027isLow\u0027 before \u0027-[\u0027 is the binding that \u0027\u003c-\u0027 arms assign to, and this guard has no \u0027\u003c-\u0027\n         arm.\n   help: drop \u0027isLow\u0027 for a statement guard, or add an assign arm: isLow -[ ready \u003c- 1 ]\n\n1 error\n",
                                             "cpp":  "// Omit the destination variable when branching to a void action:\nif (isLow) warn();\n",
                                             "cs":  "// Omit the destination variable when branching to a void action:\nif (isLow) Warn();\n",
                                             "py":  "# Omit the destination variable when branching to an action:\nif is_low: warn()\n"
@@ -2302,7 +2302,7 @@ window.OURO_EXAMPLES = {
                                 "ouro":  "node main\n    msg := \"\"\n    msg -[ \u003c- \"Brake unlocked\\n\" | true \u003c- \"Brake locked\\n\" ]\n    msg -\u003e Print\nend\n",
                                 "errorCode":  "CH1128",
                                 "errorLine":  3,
-                                "output":  "3:12: chimera: error CH1128: a fallback arm (no condition) must be the last arm of the guard\n",
+                                "output":  "main.ouro:3:12: error CH1128: a fallback arm (no condition) must be the last arm of the guard\n   |\n 3 |     msg -[ \u003c- \"Brake unlocked\\n\" | true \u003c- \"Brake locked\\n\" ]\n   |            ^^\n   |\n reason: A fallback arm always holds, so any arm after it could never run.\n   help: move the fallback arm to the end of the guard: -[ ready -\u003e Go | Stop ]-\n\n1 error\n",
                                 "cpp":  "// else must come last in an if / else if chain:\nstd::string msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
                                 "cs":  "// else must come last in an if / else if chain:\nstring msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
                                 "py":  "# else must come last in an if / elif chain:\nmsg = \"Brake locked\\n\" if is_breaking else \"Brake unlocked\\n\"\n"
@@ -2312,7 +2312,7 @@ window.OURO_EXAMPLES = {
                                                "ouro":  "node main\n    count := 3\n    label := \"3\"\n    (count == label) -\u003e Print\nend\n",
                                                "errorCode":  "CH2208",
                                                "errorLine":  4,
-                                               "output":  "4:12: chimera: error CH2208: operator \u0027==\u0027 cannot compare a number with a string; both operands must have the same type\n",
+                                               "output":  "main.ouro:4:12: error CH2208: operator \u0027==\u0027 cannot compare a number (Int64) with a string (string)\n   |\n 4 |     (count == label) -\u003e Print\n   |            ^^\n   |\n reason: Both operands of \u0027==\u0027 must belong to the same family (number, bool, char or string), but\n         the left is number and the right is string.\n   help: compare like with like: count == 1\n\n1 error\n",
                                                "cpp":  "// does not compile: no operator== for int and std::string\nbool same = (count == label);\n",
                                                "cs":  "// CS0019: operator \u0027==\u0027 cannot be applied to int and string\nbool same = count == label;\n",
                                                "py":  "# compiles, always False; Ouroboros rejects it\nsame = count == label\n"
@@ -2322,7 +2322,7 @@ window.OURO_EXAMPLES = {
                                       "ouro":  "node main\n    ready := true\n    -[ ]-\nend\n",
                                       "errorCode":  "CH1129",
                                       "errorLine":  3,
-                                      "output":  "3:5: chimera: error CH1129: a guard needs at least one arm between \u0027-[\u0027 and \u0027]-\u0027\n",
+                                      "output":  "main.ouro:3:5: error CH1129: a guard needs at least one arm between \u0027-[\u0027 and \u0027]-\u0027\n   |\n 3 |     -[ ]-\n   |     ^^\n   |\n reason: A guard with no arms would never do anything.\n   help: add an arm: -[ ready -\u003e Go ]-\n\n1 error\n",
                                       "cpp":  "// an if needs a condition:\nif () { }  // error\n",
                                       "cs":  "// an if needs a condition:\nif () { }  // error\n",
                                       "py":  "# a bare \u0027if:\u0027 is a syntax error\nif:\n    pass\n"
@@ -2332,7 +2332,7 @@ window.OURO_EXAMPLES = {
                                               "ouro":  "node Stop\n    Exit\nend\n\nnode main\n    ready := false\n    -[ ready -\u003e Stop | ]-\nend\n",
                                               "errorCode":  "CH1133",
                                               "errorLine":  7,
-                                              "output":  "7:22: chimera: error CH1133: \u0027|\u0027 must be followed by another guard arm; remove the trailing \u0027|\u0027\n",
+                                              "output":  "main.ouro:7:22: error CH1133: \u0027|\u0027 must be followed by another guard arm; remove the trailing \u0027|\u0027\n   |\n 7 |     -[ ready -\u003e Stop | ]-\n   |                      ^\n   |\n reason: \u0027|\u0027 separates guard arms, and nothing follows this one.\n   help: delete the \u0027|\u0027 or add the arm that follows it\n\n1 error\n",
                                               "cpp":  "// a dangling else-if is a syntax error:\nif (ready) { stop(); } else if { }  // error\n",
                                               "cs":  "// a dangling else-if is a syntax error:\nif (ready) { Stop(); } else if { }  // error\n",
                                               "py":  "# a dangling elif is a syntax error:\nif ready:\n    stop()\nelif:\n    pass\n"
@@ -2342,7 +2342,7 @@ window.OURO_EXAMPLES = {
                                                        "ouro":  "node main\nend\n\ntotal := 1\ntotal = 2\n",
                                                        "errorCode":  "CH1134",
                                                        "errorLine":  5,
-                                                       "output":  "5:1: chimera: error CH1134: \u0027=\u0027 at file scope is not allowed after \u0027node main\u0027; file-scope bindings are set up before \u0027main\u0027 runs, so write it above \u0027node main\u0027 or inside a node body\n",
+                                                       "output":  "main.ouro:5:1: error CH1134: \u0027=\u0027 at file scope is not allowed after \u0027node main\u0027\n   |\n 5 | total = 2\n   | ^^^^^\n   |\n reason: File-scope bindings are set up before \u0027main\u0027 runs, so an assignment written after \u0027node\n         main\u0027 could never take effect there.\n   help: write it above \u0027node main\u0027, or move it inside a node body\n\n1 error\n",
                                                        "cpp":  "// globals are set up before main runs:\nint total = 1;\nint main() { return 0; }\n",
                                                        "cs":  "// static fields are initialized before Main runs:\nstatic int total = 1;\nstatic void Main() { }\n",
                                                        "py":  "# module-level statements run top to bottom before main():\ntotal = 1\ntotal = 2\n"
@@ -2352,7 +2352,7 @@ window.OURO_EXAMPLES = {
                                                 "ouro":  "node Self In[Int64 n] Out[r]\n    -[ n \u003c= 0 -\u003e Exit ]-\n    sub := n - 1\n    next := sub -\u003e Self\n    r := next\nend\n\nnode main\n    res := 3 -\u003e Self\n    res -\u003e Print\nend\n",
                                                 "errorCode":  "CH2257",
                                                 "errorLine":  1,
-                                                "output":  "1:27: chimera: error CH2257: node \u0027Self\u0027 calls itself, so output \u0027r\u0027 needs an explicit type; write Out[Type r]\n",
+                                                "output":  "main.ouro:1:27: error CH2257: node \u0027Self\u0027 calls itself, so output \u0027r\u0027 needs an explicit type; write Out[Type r]\n   |\n 1 | node Self In[Int64 n] Out[r]\n   |                           ^\n   |\n reason: The type of \u0027r\u0027 would depend on itself through the call cycle, so it cannot be inferred.\n   help: declare the type on the port: node Self Out[Int64 r]\n\n1 error\n",
                                                 "cpp":  "// a recursive function must name its return type:\nauto f(int n) { return n \u003e 0 ? f(n - 1) : 0; }  // error\n",
                                                 "cs":  "// a recursive lambda must name its return type:\nvar f = (int n) =\u003e n \u003e 0 ? f(n - 1) : 0;  // error\n",
                                                 "py":  "# Python needs no return type, Ouroboros does:\ndef f(n):\n    return f(n - 1) if n \u003e 0 else 0\n"

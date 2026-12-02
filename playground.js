@@ -5,6 +5,7 @@
 
   const TOKEN_KEY = 'ouro-playground-token';
   const SOURCE_KEY = 'ouro-playground-source';
+  const FILES_KEY = 'ouro-playground-files';
   const DEFAULT_SOURCE = '// Edit this program, then press Ctrl+Enter to run it\nnode main\n    "Hello from the playground\\n" -> Print\nend\n';
   const CATEGORY_LABELS = {
     overview: 'Overview', quickstart: 'Getting started', 'tokens-kw': 'Keywords', 'tokens-op': 'Operators',
@@ -25,7 +26,6 @@
     const examples = window.OURO_EXAMPLES || {};
     const groups = new Map();
     Object.entries(examples).forEach(([id, item]) => {
-      if (item.nod) return;
       const category = id.split('/')[0];
       if (!groups.has(category)) groups.set(category, []);
       groups.get(category).push([id, item]);
@@ -52,9 +52,32 @@
     let busy = false;
     let errorLines = new Set();
     let editor = null;
+    let siblings = readSiblings();
 
     const alive = () => app.isConnected;
     const show = html => { editor = null; app.innerHTML = html; };
+
+    function readSiblings() {
+      try {
+        const saved = JSON.parse(session.get(FILES_KEY) || '{}');
+        return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+      } catch { return {}; }
+    }
+
+    function setSiblings(files) {
+      siblings = files;
+      session.set(FILES_KEY, JSON.stringify(files));
+      renderSiblings();
+    }
+
+    function renderSiblings() {
+      if (!editor) return;
+      const names = Object.keys(siblings).sort();
+      editor.files.hidden = names.length === 0;
+      editor.files.innerHTML = names.length
+        ? `<summary>Imported .nod files (${names.length})</summary>${names.map(name => `<p class="pg-file-name">${esc(name)}</p><pre class="pg-file"><code>${esc(siblings[name])}</code></pre>`).join('')}`
+        : '';
+    }
 
     function showChecking() {
       show('<p class="pg-checking" role="status">Loading the Playground…</p>');
@@ -104,6 +127,7 @@
       const initial = session.get(SOURCE_KEY) ?? DEFAULT_SOURCE;
       show(`<div class="pg-toolbar"><label class="pg-field"><span>Load an example</span><select id="pg-example" aria-label="Load an example from the handbook"><option value="">Choose an example…</option><option value="__hello__">Hello world (default program)</option>${exampleOptions()}</select></label><div class="pg-actions"><button class="button" type="button" id="pg-run" data-pg="run">Run <kbd>Ctrl</kbd><kbd>Enter</kbd></button><button class="button secondary" type="button" data-pg="signout">Sign out</button></div></div>`
         + '<div class="pg-editor"><div class="pg-gutter" aria-hidden="true"></div><div class="pg-code"><pre class="pg-highlight" aria-hidden="true"><code data-language="ouro"></code></pre><textarea id="pg-source" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Ouroboros source code"></textarea></div></div>'
+        + '<details class="pg-files" id="pg-files" hidden></details>'
         + `<div class="pg-meta"><span id="pg-count"></span><span>${fmt(limits.timeoutSeconds)} s time limit · ${fmt(Math.round(limits.maxOutputBytes / 1024))} KiB output · runs in this browser</span><span>Tab indents · Esc then Tab leaves the editor</span></div>`
         + '<div id="pg-result" aria-live="polite"><p class="pg-idle">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or choose Run. Output and compiler diagnostics appear here.</p></div>');
       editor = {
@@ -111,6 +135,7 @@
         code: app.querySelector('.pg-highlight code'),
         highlightPane: app.querySelector('.pg-highlight'),
         gutter: app.querySelector('.pg-gutter'),
+        files: app.querySelector('#pg-files'),
         count: app.querySelector('#pg-count'),
         run: app.querySelector('#pg-run'),
         result: app.querySelector('#pg-result'),
@@ -121,6 +146,7 @@
       editor.area.addEventListener('scroll', syncScroll);
       editor.area.addEventListener('keydown', editorKeys);
       refreshEditor();
+      renderSiblings();
     }
 
     function syncScroll() {
@@ -196,11 +222,14 @@
 
     function loadExample(id) {
       let text = DEFAULT_SOURCE;
+      let files = {};
       if (id !== '__hello__') {
         const item = (window.OURO_EXAMPLES || {})[id];
         if (!item) return;
         text = item.ouro.endsWith('\n') ? item.ouro : `${item.ouro}\n`;
+        files = item.nod ? {...item.nod} : {};
       }
+      setSiblings(files);
       editor.area.focus();
       editor.area.select();
       if (!document.execCommand('insertText', false, text)) {
@@ -240,17 +269,22 @@
       if (r.outputTruncated) pills.push(['warn', `Output cut at ${fmt(Math.round(limits.maxOutputBytes / 1024))} KiB`]);
       pills.push(['', `${fmt(r.durationMs)} ms`]);
 
-      const diagnostics = r.diagnostics.length
+      const inEntry = d => !d.file || d.file === 'main.ouro';
+      const nav = r.diagnostics.length
         ? `<div class="pg-diags" role="list" aria-label="Compiler diagnostics">${r.diagnostics.map(d => {
-          const where = d.line ? `line ${d.line}${d.column ? `:${d.column}` : ''}` : 'no location';
-          const attrs = d.line ? ` data-pg="jump" data-line="${d.line}" data-column="${d.column || 1}"` : ' disabled';
-          return `<button type="button" class="pg-diag ${esc(d.severity)}" role="listitem"${attrs}><span class="pg-diag-code">${esc(d.code)}</span><span class="pg-diag-loc">${where}</span><span class="pg-diag-msg">${esc(d.message)}</span></button>`;
+          const where = `${d.file ? `${d.file}:` : ''}${d.line ? `${d.line}${d.column ? `:${d.column}` : ''}` : ''}` || 'no location';
+          const attrs = d.line && inEntry(d) ? ` data-pg="jump" data-line="${d.line}" data-column="${d.column || 1}"` : ' disabled';
+          return `<button type="button" class="pg-diag ${esc(d.severity)}" role="listitem"${attrs}><span class="pg-diag-code">${esc(d.code)}</span><span class="pg-diag-loc">${esc(where)}</span><span class="pg-diag-msg">${esc(d.message)}</span></button>`;
         }).join('')}</div>`
         : '';
-      const stderrExtra = r.stderr.split('\n').filter(line => line.trim() && !/chimera: (error|warning) CH\d{4}/.test(line)).join('\n');
-      const noStdout = r.stdout === '' ? '(no stdout)' : r.stdout;
+      const rendered = r.diagnostics.length ? r.stderr : '';
+      const compilerText = rendered
+        ? `<div class="ex-out pg-compiler${failed ? ' is-err' : ''}"><div class="ex-out-label"><span>Compiler output</span></div><pre class="pg-diagtext" tabindex="0">${esc(rendered)}</pre></div>`
+        : '';
+      const stderrExtra = rendered ? '' : r.stderr.split('\n').filter(line => line.trim()).join('\n');      const noStdout = r.stdout === '' ? '(no stdout)' : r.stdout;
       return `<div class="pg-pills">${pills.map(([kind, text]) => `<span class="pg-pill ${kind}">${esc(text)}</span>`).join('')}</div>`
-        + diagnostics
+        + nav
+        + compilerText
         + `<div class="ex-out${r.exitCode === 0 && !failed ? '' : ' is-err'}"><div class="ex-out-label"><span>Output (stdout)</span><span>exit ${r.exitCode}</span></div><pre>${esc(noStdout)}</pre></div>`
         + (stderrExtra ? `<div class="ex-out is-err"><div class="ex-out-label"><span>Error output (stderr)</span></div><pre>${esc(stderrExtra)}</pre></div>` : '');
     }
@@ -264,7 +298,7 @@
       editor.result.innerHTML = '<p class="pg-idle" role="status">Running…</p>';
       let outcome;
       try {
-        outcome = await engine.run(text);
+        outcome = await engine.run(text, siblings);
       } catch (error) {
         console.error(`Ouroboros Playground PG-ERR: ${(error && error.name) || 'Error'}`);
         outcome = {problem: 'The Playground stopped working. Reload the page to start it again.', code: 'PG-ERR'};
@@ -273,7 +307,7 @@
       if (!alive() || !editor) return;
       editor.run.disabled = false;
       if (outcome.result) {
-        errorLines = new Set(outcome.result.diagnostics.filter(d => d.severity === 'error' && d.line).map(d => d.line));
+        errorLines = new Set(outcome.result.diagnostics.filter(d => d.severity === 'error' && d.line && (!d.file || d.file === 'main.ouro')).map(d => d.line));
         editor.gutter.innerHTML = lineNumbers(editor.area.value, errorLines);
         editor.result.innerHTML = resultHtml(outcome.result);
       } else if (outcome.signOut) {

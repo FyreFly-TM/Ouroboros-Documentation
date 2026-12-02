@@ -7,7 +7,7 @@
       'Declares a named computation unit (node) or begins a <code>struct node</code> / <code>record node</code> definition. Execution starts at <code>node main</code>.',
       'node Name\n  In[param1, param2]\n  Out[result]\n  // body\nend',
       ex('tokens-kw/node-min'), ex('tokens-kw/node-real'),
-      '<p>Omitting <code>end</code> triggers <code>CH1104</code>; declaring two nodes with the same name triggers <code>CH2003</code>. Nodes in sibling <code>.nod</code> files share one namespace with the <code>.ouro</code> file. A node that calls itself, directly or through other nodes, must type every <code>Out</code> port (<code>CH2257</code>).</p>',
+      '<p>Omitting <code>end</code> triggers <code>CH1104</code>; declaring two nodes with the same name triggers <code>CH2003</code>. Imported <code>.nod</code> files (<code>Import "File.nod"</code>) are compiled first and cannot call nodes of the <code>.ouro</code> file (<code>CH2006</code>); a <code>.nod</code> file may hold only <code>Import</code> lines and node declarations (<code>CH1135</code> otherwise) and never <code>main</code> (<code>CH1136</code>). A node that calls itself, directly or through other nodes, must type every <code>Out</code> port (<code>CH2257</code>).</p>',
       [['tokens-keywords/kw-end', 'end'], ['tokens-keywords/kw-main', 'main'], ['tokens-keywords/kw-in', 'In'], ['tokens-keywords/kw-out', 'Out'], ['nodes', 'Nodes Guide']]],
 
     ['kw-end', 'end', 'Keyword',

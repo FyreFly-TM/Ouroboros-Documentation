@@ -106,7 +106,7 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         }
         return {ok: true};
       },
-      async run(source) {
+      async run(source, files = {}) {
         if (!key) return {signOut: 'Enter your access token again.'};
         const slot = warm || spawn();
         warm = null;
@@ -117,12 +117,13 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
           const started = failure(ready.code, ready.detail);
           return {problem: started.message, code: started.code};
         }
+        const siblingNames = Object.keys(files).sort();
         const started = performance.now();
         const outcome = await new Promise(resolve => {
           const timer = setTimeout(() => resolve({type: 'timeout'}), engine.limits.timeoutSeconds * 1000);
           slot.worker.onmessage = ({data}) => { clearTimeout(timer); resolve(data); };
           slot.worker.onerror = event => { clearTimeout(timer); resolve({type: 'crashed', reason: 'crash', message: event.message}); };
-          slot.worker.postMessage({type: 'run', names: ['main.ouro'], contents: [source], maxOutputBytes: engine.limits.maxOutputBytes});
+          slot.worker.postMessage({type: 'run', names: ['main.ouro', ...siblingNames], contents: [source, ...siblingNames.map(name => files[name])], maxOutputBytes: engine.limits.maxOutputBytes});
         });
         slot.worker.terminate();
         if (key) warm = spawn();

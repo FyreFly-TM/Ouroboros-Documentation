@@ -132,7 +132,7 @@ window.OURO_DOCS = (() => {
       `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes. A <code>=</code> at top level must appear above <code>node main</code> (<code>CH1134</code> otherwise).</p>`
       + ex('quickstart/top-level-compose')),
     section('multi-file', 'Multi-file .nod modules',
-      `<p>When you pass a <code>.ouro</code> file to Chimera, it also loads every <code>*.nod</code> file in the same directory into the same program. Helper nodes can live in their own files, and every node of the program (in the <code>.ouro</code> file or any <code>.nod</code> file) can call every other one.</p>`
+      `<p>Helper nodes can live in their own <code>.nod</code> files. A <code>.ouro</code> file names the files it uses with <code>Import "File.nod"</code> lines at the very top, before any node (<code>CH1137</code> otherwise). The path is quoted and relative to the file that contains the line. Only imported files are compiled: a <code>.nod</code> file that is not imported is ignored, even in the same folder, and calling one of its nodes is <code>CH2005</code>. A <code>.nod</code> file may import other <code>.nod</code> files, and each file is loaded once, even when several files import it. A missing file is <code>CH2007</code> and a path that is not a relative <code>.nod</code> path is <code>CH2008</code>. The imported files are compiled first, together, so they can call each other, and the <code>.ouro</code> file can call any of them; a <code>.nod</code> node can never call a node of the <code>.ouro</code> file (<code>CH2006</code>), because <code>.nod</code> files are not meant to call <code>.ouro</code> nodes. A <code>.nod</code> file holds only <code>Import</code> lines and nodes: <code>node</code>, <code>struct node</code> and <code>record node</code> declarations, plus comments. A binding, wire, <code>Exit</code> or any other statement at file scope in a <code>.nod</code> file is <code>CH1135</code>, and a node named <code>main</code> there is <code>CH1136</code>: <code>main</code> belongs to the <code>.ouro</code> file.</p>`
       + ex('quickstart/multi-file-nod')
       + related([['nodes', 'Nodes & Programs'], ['tokens-keywords', 'Keywords'], ['errors', 'Errors & diagnostics']]))
   ]);
@@ -162,7 +162,7 @@ window.OURO_DOCS = (() => {
     ['node / end', 'node Name … end', OK, 'nodes'],
     ['main entry', 'node main', OK, 'nodes'],
     ['In / Out ports', 'In[a] / In[T a] Out[b]', OK, 'nodes'],
-    ['Sibling .nod modules', '*.nod next to .ouro', OK, 'nodes'],
+    ['Imported .nod modules', 'Import "File.nod" at the top of a file', OK, 'nodes'],
     ['Mutable declare', 'x := value', OK, 'bindings'],
     ['Immutable declare', 'x =: value', OK, 'bindings'],
     ['Reassign', 'x = value', OK, 'bindings'],

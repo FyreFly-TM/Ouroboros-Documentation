@@ -1,6 +1,6 @@
 /* Patterns & Cookbook, Optimization Guide, and Errors & Diagnostics pages. */
 (() => {
-  const {add, section, compBar, ex, optPair, table, note, related, C} = window.OURO_DOC_HELPERS;
+  const {add, section, compBar, ex, optPair, table, note, related, code, li, C} = window.OURO_DOC_HELPERS;
 
   add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Six short programs that combine structs, records, guards, loops, multi-file .nod modules, and collections.', [
     section('cb-intro', 'Combining Ouroboros features',
@@ -16,7 +16,7 @@
       `<p>Breaks a cent amount into quarters, dimes and nickels with three <code>~[ ... ]~&gt;</code> while loops. Whatever is left over is paid in pennies.</p>`
       + ex('cookbook/coin-dispense')),
     section('cb-gradebook', '4. Multi-file gradebook module (.nod, zip ~<)',
-      `<p>Splits grading helpers into a sibling <code>.nod</code> file and zips student names with scores via <code>~&lt;</code>.</p>`
+      `<p>Splits grading helpers into a <code>.nod</code> file that the program imports with <code>Import "curve.nod"</code> and zips student names with scores via <code>~&lt;</code>.</p>`
       + ex('cookbook/gradebook-module')),
     section('cb-rle', '5. Run-length encoder (array, top-level state)',
       `<p>Walks an array with <code>~&gt;</code>, keeps the current run in top-level bindings, and prints each run as a count and a value.</p>`
@@ -69,7 +69,16 @@
 
   add('errors', 'Errors & Diagnostics', 'Errors & diagnostics', 'What the compiler reports for the mistakes people make most often, and the full list of Stage 0 error codes.', [
     section('err-intro', 'Reading a diagnostic',
-      `<p>Every Stage 0 diagnostic has a stable error code, from <code>CH0002</code> to <code>CH3001</code>, followed by the file, line, column and a message. Each example below shows the exact code and line the compiler reports.</p>`
+      `<p>Every Stage 0 diagnostic has a stable error code, from <code>CH0002</code> to <code>CH3001</code>, and is printed the same way by <code>chimera run</code>, <code>chimera build</code> and the Playground:</p>`
+      + code(["main.ouro:5:5: error CH2213: cannot feed 'label' (string) into port 'n' (Int64) of node 'Square'", "   |", " 5 |     label -> Square", "   |     ^^^^^ string", "   |", " reason: Port 'n' of node 'Square' is declared Int64, but the wire carries string.", "   help: pass an Int64 value, or declare the port as string: In[string n]", "", "1 error"].join("\n"), "Diagnostic", "text")
+      + li([
+        "<strong>Header</strong>: the file that holds the mistake (<code>main.ouro</code>, or an imported file such as <code>geometry.nod</code> or <code>lib/shapes.nod</code>), the line and column, the code and a one-line summary that names the variable or value with its type.",
+        "<strong>Source line</strong>: the line of the mistake, with <code>^</code> under the exact characters and, where it helps, the type of that value.",
+        "<strong>reason</strong>: why the compiler rejects this case, using its names and types.",
+        "<strong>help</strong>: the fix, written as code where there is one.",
+        "<strong>Count line</strong>: <code>1 error</code>, <code>2 errors</code> or <code>1 error, 1 warning</code> after the last diagnostic."
+      ])
+      + `<p>Command-line errors (<code>CH0002</code>..<code>CH0005</code>) and the failures of a built native program (<code>CH2220</code>, <code>CH3001</code>) have no position, so they show only the header, reason and help. Syntax errors name the token that was expected instead of a type. Each example below shows the exact text the compiler prints.</p>`
       + compBar()),
     section('err-lex-parse', 'Lexical and syntax errors',
       ex('errors/ch1001-unknown-escape')
@@ -100,13 +109,17 @@
       + ex('errors/ch2250-hetero-array')
       + ex('errors/ch3001-arena-full')),
     section('err-catalog', 'All Stage 0 diagnostic codes',
-      table(['Code', 'Phase', 'Meaning'], [
+      `<p>Every code below is printed with a reason and a fix. The message also names the type of the variable or value involved for the semantic codes (<code>CH2201</code> onwards, where a value exists); lexical, syntax, import and command-line codes have no value to type, so they name the expected token, file or option instead.</p>`
+      + table(['Code', 'Phase', 'Meaning'], [
         [`${C('CH0002')}–${C('CH0005')}`, 'CLI / Backend', 'Missing file, invalid flags/target, or unsupported native emit condition'],
         [`${C('CH1001')}–${C('CH1003')}`, 'Lexer', 'Invalid number literal or unknown escape (<code>CH1001</code>), unterminated string/escape (<code>CH1002</code>), or unexpected/unclosed char token (<code>CH1003</code>)'],
-        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>&lt;-</code> arm without destination (<code>CH1123</code>), fallback guard arm that is not last (<code>CH1128</code>), empty guard (<code>CH1129</code>), trailing <code>|</code> in a guard (<code>CH1133</code>), file-scope <code>=</code> after <code>node main</code> (<code>CH1134</code>), or max nesting (<code>CH1150</code>)'],
+        [`${C('CH1101')}–${C('CH1150')}`, 'Parser', 'Syntax error, missing <code>end</code> (<code>CH1104</code>), <code>&lt;-</code> arm without destination (<code>CH1123</code>), fallback guard arm that is not last (<code>CH1128</code>), empty guard (<code>CH1129</code>), trailing <code>|</code> in a guard (<code>CH1133</code>), file-scope <code>=</code> after <code>node main</code> (<code>CH1134</code>), non-node content in a <code>.nod</code> file (<code>CH1135</code>), <code>main</code> in a <code>.nod</code> file (<code>CH1136</code>), an <code>Import</code> after code (<code>CH1137</code>), a malformed <code>Import</code> line (<code>CH1138</code>), or max nesting (<code>CH1150</code>)'],
         [`${C('CH2001')}`, 'Semantic', 'Missing <code>node main</code> entry point'],
         [`${C('CH2003')}`, 'Semantic', 'Duplicate node, struct, record, port, or binding declaration'],
         [`${C('CH2005')}`, 'Semantic', 'Unknown node or type name'],
+        [`${C('CH2006')}`, 'Semantic', 'A <code>.nod</code> file uses a node or type of the <code>.ouro</code> file (<code>.nod</code> files are compiled first)'],
+        [`${C('CH2007')}`, 'Semantic', 'An <code>Import "File.nod"</code> names a file that does not exist'],
+        [`${C('CH2008')}`, 'Semantic', 'An <code>Import</code> path that is not a relative <code>.nod</code> path (other extension, drive letter, leading <code>/</code>, <code>\\</code> or <code>:</code>)'],
         [`${C('CH2101')}`, 'Semantic (warning)', 'Node <code>Out[...]</code> port was never bound in the node body'],
         [`${C('CH2201')}`, 'Semantic', 'Undefined variable or symbol name'],
         [`${C('CH2202')}–${C('CH2209')}`, 'Semantic', 'Operator type mismatch (strings, bitwise, negation, ordering a string against a non-string <code>CH2207</code>, comparing different kinds <code>CH2208</code>, logic)'],

@@ -109,6 +109,7 @@ select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .pg-code textarea::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
 .pg-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;margin:8px 2px 0;font-size:11px;color:var(--muted)}
 .pg-meta .over{color:#e08a8a;font-weight:700}
+.pg-files{margin:10px 2px 0;border:1px solid var(--border,#2a3345);border-radius:8px;padding:8px 12px;font-size:13px}.pg-files>summary{cursor:pointer;font-weight:600}.pg-files[hidden]{display:none}.pg-file-name{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--muted)}.pg-file{margin:0;padding:10px 12px;overflow-x:auto;border-radius:6px;background:rgba(127,127,127,.12);font-size:12.5px;line-height:1.5}
 .pg-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
 .pg-pill{max-width:100%;padding:0 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;line-height:22px;color:var(--muted);overflow-wrap:anywhere}
 .pg-pill.ok{color:var(--accent);border-color:var(--accent)}
@@ -123,6 +124,8 @@ select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .pg-diag.warning .pg-diag-code{color:var(--warn)}
 .pg-diag-loc{flex:none;color:var(--muted)}
 .pg-diag-msg{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.pg-diag:disabled{cursor:default;opacity:.85}
+.ex-out pre.pg-diagtext{font-family:"Cascadia Code",Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.5;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:4}
 #pg-result{min-width:0}
 @supports(height:100dvh){.pg-editor{height:min(440px,62dvh)}}
 @media(max-width:760px){.pg-editor{--pg-fs:16px;--pg-lh:24px;height:min(360px,58vh);min-height:240px}.pg-actions{width:100%}.pg-actions .button{flex:1 1 auto;justify-content:center;min-height:44px}.pg-actions .button kbd{display:none}.pg-signin{padding:14px}.pg-row input{font-size:16px;min-height:44px;flex-basis:100%}.pg-row .button{flex:1 1 100%;justify-content:center}.pg-field select{font-size:16px;min-height:44px}.pg-gutter{padding:14px 8px 24px 8px;min-width:2.6em}.pg-meta{flex-direction:column}.pg-pill{line-height:28px;font-size:12px}.pg-diag{min-height:44px;padding:10px 13px;font-size:13px;align-items:center}.pg-diag-msg{flex-basis:100%}.pg-app .ex-out pre{max-height:min(320px,50vh);max-height:min(320px,50dvh);overflow:auto}}
