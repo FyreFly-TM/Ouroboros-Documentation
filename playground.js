@@ -60,8 +60,10 @@
       show('<p class="pg-checking" role="status">Loading the Playground…</p>');
     }
 
-    function showOffline(reason) {
-      show(`<div class="callout warning"><strong>Playground unavailable right now</strong>${esc(reason)}</div><div class="button-row"><button class="button secondary" type="button" data-pg="recheck">Try again</button></div>`);
+    const withCode = outcome => `${outcome.message} (Error code ${outcome.code})`;
+
+    function showOffline(outcome) {
+      show(`<div class="callout warning"><strong>Playground unavailable right now</strong>${esc(outcome.message)}<span class="pg-errcode">Error code ${esc(outcome.code)}</span></div><div class="button-row"><button class="button secondary" type="button" data-pg="recheck">Try again</button></div>`);
     }
 
     function showSignin(message = '') {
@@ -80,11 +82,22 @@
     async function signIn(candidate) {
       showChecking();
       let outcome;
-      try { outcome = await engine.unlock(candidate); } catch { outcome = {ok: false, message: 'Playground unavailable right now. Please try again later.'}; }
+      try {
+        outcome = await engine.unlock(candidate);
+      } catch (error) {
+        console.error(`Ouroboros Playground PG-ERR: ${(error && error.name) || 'Error'}`);
+        outcome = {ok: false, code: 'PG-ERR', message: 'The Playground ran into an unexpected problem. Reload the page and try again.'};
+      }
       if (!alive()) return;
       if (outcome.ok) { token = candidate; limits = engine.limits; session.set(TOKEN_KEY, token); return showWorkspace(); }
-      session.remove(TOKEN_KEY);
-      return showSignin(outcome.message);
+      if (outcome.code === 'PG-DEC') {
+        token = null;
+        session.remove(TOKEN_KEY);
+        return showSignin(withCode(outcome));
+      }
+      // The token itself was not refused, so keep it for the retry button.
+      token = candidate;
+      return showOffline(outcome);
     }
 
     function showWorkspace() {
@@ -252,8 +265,9 @@
       let outcome;
       try {
         outcome = await engine.run(text);
-      } catch {
-        outcome = {problem: 'The Playground stopped working. Reload the page to start it again.'};
+      } catch (error) {
+        console.error(`Ouroboros Playground PG-ERR: ${(error && error.name) || 'Error'}`);
+        outcome = {problem: 'The Playground stopped working. Reload the page to start it again.', code: 'PG-ERR'};
       }
       busy = false;
       if (!alive() || !editor) return;
@@ -265,7 +279,7 @@
       } else if (outcome.signOut) {
         signOut(outcome.signOut);
       } else {
-        editor.result.innerHTML = problem(outcome.problem);
+        editor.result.innerHTML = problem(outcome.code ? `${outcome.problem} (Error code ${outcome.code})` : outcome.problem);
       }
     }
     app.addEventListener('click', event => {
@@ -280,7 +294,7 @@
     app.addEventListener('submit', event => {
       event.preventDefault();
       const input = app.querySelector('#pg-token');
-      const candidate = input ? input.value.trim() : '';
+      const candidate = input ? window.OURO_PLAYGROUND_BUNDLE.normalizeToken(input.value) : '';
       if (!candidate) { app.querySelector('#pg-signin-error').textContent = 'Enter your access token.'; return; }
       signIn(candidate);
     });
@@ -293,7 +307,7 @@
       showChecking();
       const found = await window.OURO_PLAYGROUND_ENGINE.detect();
       if (!alive()) return;
-      if (!found.ok) { engine = null; showOffline(found.reason); return; }
+      if (!found.ok) { engine = null; showOffline(found); return; }
       engine = found.engine;
       if (token) await signIn(token); else showSignin();
     }

@@ -28,9 +28,16 @@
     return {iterations, salt: view.slice(12, 28), nonce: view.slice(28, HEADER_BYTES), header: view.slice(0, HEADER_BYTES), body: view.slice(HEADER_BYTES)};
   }
 
+  /* The form of a token that keys the bundle, matching AccessToken.Normalize in the publisher: invisible format characters are
+     removed, Unicode is normalized to NFKC (this never changes a valid token, which is printable ASCII), and edge whitespace is trimmed. */
+  const EDGE_WHITESPACE = /^[\t\n\v\f\r \u0085\u1680\u2028\u2029]+|[\t\n\v\f\r \u0085\u1680\u2028\u2029]+$/g;
+  function normalizeToken(text) {
+    return String(text ?? '').replace(/\p{Cf}/gu, '').normalize('NFKC').replace(EDGE_WHITESPACE, '');
+  }
+
   async function deriveKey(token, bytes) {
     const {iterations, salt} = parse(bytes);
-    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(token), 'PBKDF2', false, ['deriveKey']);
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalizeToken(token)), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations}, material, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   }
 
@@ -75,11 +82,17 @@
     return files;
   }
 
+  /* The publish version: the first 12 hex digits of the bundle's SHA-256, also written into index.html. */
+  async function fingerprint(bytes) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return Array.from(digest.subarray(0, 6), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
   async function unlock(bytes, token) {
     const key = await deriveKey(token, bytes);
     const files = unpack(await decrypt(bytes, key));
     return {key, files};
   }
 
-  root.OURO_PLAYGROUND_BUNDLE = {BundleLockedError, isBundle, deriveKey, decrypt, unpack, unlock};
+  root.OURO_PLAYGROUND_BUNDLE = {BundleLockedError, isBundle, fingerprint, normalizeToken, deriveKey, decrypt, unpack, unlock};
 })(typeof self !== 'undefined' ? self : globalThis);

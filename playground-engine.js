@@ -9,39 +9,99 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
   const VERSION = versionMeta ? versionMeta.content : '';
   const versioned = file => `${file}?v=${encodeURIComponent(VERSION)}`;
 
+  /* Every failure has a stable code that readers can quote. The code and a short detail (never a token) also go to the console. */
+  const MESSAGES = {
+    'PG-FILE': 'Open the handbook from its website to use the Playground.',
+    'PG-VER': 'The Playground isn\'t available on this copy of the handbook.',
+    'PG-SEC': 'The Playground needs a secure connection. Open this page over https.',
+    'PG-ENV': 'This browser can\'t run the Playground. Try a current version of Chrome, Edge, Firefox or Safari.',
+    'PG-NET': 'The Playground files couldn\'t be downloaded. Check your connection and try again.',
+    'PG-NET-404': 'The Playground files couldn\'t be found on this site. Reload the page, and tell the site owner if it keeps happening.',
+    'PG-NET-HTTP': 'The site couldn\'t send the Playground files right now. Try again in a moment.',
+    'PG-BAD': 'The Playground files on the site are damaged or incomplete. Reload the page, and tell the site owner if it keeps happening.',
+    'PG-OLD': 'This page is out of date. Reload it (Ctrl+F5) and try again.',
+    'PG-DEC': 'That token wasn\'t accepted. Check it and try again.',
+    'PG-WRK': 'The Playground\'s helper script couldn\'t be loaded. Reload the page and try again.',
+    'PG-RT': 'The Playground couldn\'t start in this browser. Reload the page and try again.',
+    'PG-RUN': 'The program stopped unexpectedly. Reload the page and try again.',
+    'PG-ERR': 'The Playground ran into an unexpected problem. Reload the page and try again.'
+  };
+
+  function failure(code, detail = '') {
+    const text = String(detail).slice(0, 200);
+    console.error(`Ouroboros Playground ${code}${text ? `: ${text}` : ''}`);
+    const message = MESSAGES[code] || (code.startsWith('PG-NET-') ? MESSAGES['PG-NET-HTTP'] : MESSAGES['PG-ERR']);
+    return {ok: false, code, message};
+  }
+
   function stoppedResult(fields, started) {
     return {exitCode: -1, stdout: '', stderr: '', diagnostics: [], timedOut: false, outputTruncated: false, memoryLimitExceeded: false, durationMs: Math.round(performance.now() - started), ...fields};
   }
+
+  const errorName = error => (error && error.name) || 'Error';
 
   function browserEngine() {
     const bundleApi = window.OURO_PLAYGROUND_BUNDLE;
     let bundle = null;
     let key = null;
     let warm = null;
+
+    async function download() {
+      let response;
+      try {
+        // no-cache revalidates with the server every time, so a redeploy is picked up even while the old page is cached.
+        response = await fetch(versioned(BUNDLE_FILE), {credentials: 'omit', cache: 'no-cache'});
+      } catch (error) {
+        return failure('PG-NET', errorName(error));
+      }
+      if (!response.ok) return failure(`PG-NET-${response.status}`, `HTTP ${response.status}`);
+      let bytes;
+      try {
+        bytes = new Uint8Array(await response.arrayBuffer());
+      } catch (error) {
+        return failure('PG-NET', errorName(error));
+      }
+      if (!bundleApi.isBundle(bytes)) return failure('PG-BAD', `${bytes.length} bytes that are not a bundle`);
+      return {ok: true, bytes};
+    }
+
     const engine = {
       limits: null,
       async unlock(token) {
         if (!bundle) {
-          let response;
-          try {
-            response = await fetch(versioned(BUNDLE_FILE), {credentials: 'omit'});
-          } catch {
-            return {ok: false, message: 'Playground unavailable right now. Check your connection and try again.'};
-          }
-          if (!response.ok) return {ok: false, message: 'Playground unavailable right now. Please try again later.'};
-          bundle = new Uint8Array(await response.arrayBuffer());
+          const downloaded = await download();
+          if (!downloaded.ok) return downloaded;
+          bundle = downloaded.bytes;
         }
         let unlocked;
         try {
           unlocked = await bundleApi.unlock(bundle, token);
         } catch (error) {
-          if (error instanceof bundleApi.BundleLockedError) return {ok: false, message: 'That token wasn\'t accepted. Check it and try again.'};
-          return {ok: false, message: 'Playground unavailable right now. Please try again later.'};
+          if (error instanceof bundleApi.BundleLockedError) {
+            // A bundle whose fingerprint differs from index.html belongs to another publish, so the token is not necessarily wrong.
+            const stale = VERSION && await bundleApi.fingerprint(bundle) !== VERSION;
+            if (stale) bundle = null;
+            return failure(stale ? 'PG-OLD' : 'PG-DEC', `bundle ${VERSION || 'unversioned'}`);
+          }
+          bundle = null;
+          return failure('PG-BAD', errorName(error));
         }
-        const manifest = JSON.parse(new TextDecoder().decode(unlocked.files.get('playground.json')));
+        let manifest;
+        try {
+          manifest = JSON.parse(new TextDecoder().decode(unlocked.files.get('playground.json')));
+        } catch (error) {
+          bundle = null;
+          return failure('PG-BAD', `manifest: ${errorName(error)}`);
+        }
         key = unlocked.key;
         engine.limits = {timeoutSeconds: manifest.timeoutSeconds, maxSourceBytes: manifest.maxSourceBytes, maxOutputBytes: manifest.maxOutputBytes};
         warm = spawn();
+        const ready = await warm.ready;
+        if (!ready.ok) {
+          const started = failure(ready.code, ready.detail);
+          engine.lock();
+          return started;
+        }
         return {ok: true};
       },
       async run(source) {
@@ -52,7 +112,8 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         if (!ready.ok) {
           slot.worker.terminate();
           warm = spawn();
-          return {problem: 'The Playground could not start. Reload the page and try again.'};
+          const started = failure(ready.code, ready.detail);
+          return {problem: started.message, code: started.code};
         }
         const started = performance.now();
         const outcome = await new Promise(resolve => {
@@ -67,7 +128,8 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         if (outcome.type === 'timeout') return {result: stoppedResult({timedOut: true}, started)};
         if (outcome.reason === 'memory') return {result: stoppedResult({memoryLimitExceeded: true, stderr: 'Out of memory.'}, started)};
         if (outcome.reason === 'stack') return {problem: 'This program is nested too deeply to run in the browser. Reduce the nesting, or run it with chimera run.'};
-        return {problem: 'The program stopped unexpectedly. Reload the page and try again.'};
+        const crashed = failure('PG-RUN', outcome.message || '');
+        return {problem: crashed.message, code: crashed.code};
       },
       lock() {
         key = null;
@@ -78,10 +140,15 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
     };
 
     function spawn() {
-      const worker = new Worker(versioned(WORKER_FILE));
+      let worker;
+      try {
+        worker = new Worker(versioned(WORKER_FILE));
+      } catch (error) {
+        return {worker: {terminate() {}}, ready: Promise.resolve({ok: false, code: 'PG-WRK', detail: errorName(error)})};
+      }
       const ready = new Promise(resolve => {
-        worker.onmessage = ({data}) => resolve(data.type === 'ready' ? {ok: true} : {ok: false, message: data.message});
-        worker.onerror = event => resolve({ok: false, message: event.message || 'the worker script failed to load'});
+        worker.onmessage = ({data}) => resolve(data.type === 'ready' ? {ok: true} : {ok: false, code: 'PG-RT', detail: data.message});
+        worker.onerror = event => resolve({ok: false, code: 'PG-WRK', detail: event.message || 'the worker script failed to load'});
       });
       worker.postMessage({type: 'init', key, bundle});
       return {worker, ready};
@@ -91,15 +158,10 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
   }
 
   async function detect() {
-    if (location.protocol === 'file:') {
-      return {ok: false, reason: 'Open the handbook from its website to use the Playground.'};
-    }
-    if (!VERSION) {
-      return {ok: false, reason: 'Please try again later.'};
-    }
-    if (!window.OURO_PLAYGROUND_BUNDLE || typeof Worker !== 'function' || typeof WebAssembly !== 'object' || !(window.crypto && crypto.subtle)) {
-      return {ok: false, reason: 'This browser cannot run it. Try a current version of Chrome, Edge, Firefox or Safari.'};
-    }
+    if (location.protocol === 'file:') return failure('PG-FILE');
+    if (!VERSION) return failure('PG-VER');
+    if (window.isSecureContext === false) return failure('PG-SEC');
+    if (!window.OURO_PLAYGROUND_BUNDLE || typeof Worker !== 'function' || typeof WebAssembly !== 'object' || !(window.crypto && crypto.subtle)) return failure('PG-ENV');
     return {ok: true, engine: browserEngine()};
   }
 
