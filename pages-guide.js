@@ -14,11 +14,14 @@
       + ex('guide/nodes-ports')
       + `<p>Typed ports check call-site arguments and body output bindings statically (<code>CH2213</code> for type mismatch, <code>CH2210</code> for out-of-range bare literals) and fix the parameter&#39;s sticky type inside the body.</p>`
       + ex('guide/nodes-typed-ports')
-      + `<p>Chimera also loads every <code>*.nod</code> file that sits in the same directory as the entry <code>.ouro</code> file, so nodes can be split across files.</p>`
+      + `<p>Chimera also loads every <code>*.nod</code> file that sits in the same directory as the entry <code>.ouro</code> file, so nodes can be split across files. The <code>.ouro</code> file and its <code>.nod</code> files form one unit with a single shared namespace: <code>.nod</code> nodes are not private, every node can call every other node (a <code>.nod</code> node may call a helper declared in the <code>.ouro</code> file), and node names must be unique across the unit (<code>CH2003</code>). A node of one <code>.ouro</code> file is not visible to a different <code>.ouro</code> file, even in the same directory (<code>CH2005</code>).</p>`
       + ex('guide/nodes-multifile')),
     section('edge-cases', 'Edge cases',
       `<p>Leaving an <code>Out[...]</code> port unset on a path that runs emits a <code>CH2101</code> warning and skips downstream consumers wired from that output. Duplicate node or port names fail with <code>CH2003</code>, and unknown port types fail with <code>CH2005</code> (or <code>CH2252</code> for unknown collection element types).</p>`
-      + ex('guide/nodes-unset-out')),
+      + ex('guide/nodes-unset-out')
+      + `<p>A node that calls itself, or that is part of a cycle of calls (<code>A</code> calls <code>B</code> and <code>B</code> calls <code>A</code>), must declare a type on every <code>Out</code> port, such as <code>Out[Int64 r]</code>. An untyped one is <code>CH2257</code>; the message names the node and the port and suggests <code>Out[Type name]</code>.</p>`
+      + ex('errors/ch2257-recursive-untyped-out')
+      + ex('guide/nodes-recursive-typed')),
     section('interactions', 'Interactions with other features',
       `<p>Every wiring arrow (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>) works with nodes. A zero-input node can be the target of a statement guard arm (<code>-[ c -&gt; Helper ]-</code>), a parameterized node can be driven by a loop (<code>0..n ~&gt; Helper</code>), and a multi-output node can fill several lists at once through <code>&gt;~</code>.</p>`
       + related([['wiring', 'Wiring & Arrows'], ['bindings', 'Variables & Bindings'], ['tokens-keywords/kw-node', 'node keyword']]))
@@ -43,7 +46,9 @@
       + ex('guide/bindings-typed-wrap')),
     section('edge-cases', 'Edge cases',
       `<p>Assigning to an immutable <code>=:</code> variable produces <code>CH2212</code>. Redeclaring a variable in the same scope with <code>:=</code> triggers <code>CH2003</code>, and assigning with <code>=</code> before declaring triggers <code>CH2211</code>.</p>`
-      + ex('guide/bindings-rebind-immut')),
+      + ex('guide/bindings-rebind-immut')
+      + `<p>At top level, a <code>=</code> (or field assignment) is allowed only <em>above</em> <code>node main</code>, because top-level bindings are set up before <code>main</code> runs. Written after <code>node main</code> it is <code>CH1134</code>: put it above <code>node main</code> or inside a node body. Declarations with <code>:=</code> and <code>=:</code> after <code>node main</code> stay valid.</p>`
+      + ex('errors/ch1134-file-scope-assign-after-main')),
     section('interactions', 'Interactions with other features',
       `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
@@ -59,7 +64,9 @@
       `<p>Decimal literals infer <code>Float64</code>; single quotes produce <code>char</code>; double quotes produce <code>string</code>.</p>`
       + ex('guide/types-floats-text')
       + `<p>Mixed numeric arithmetic promotes narrower types up to the wider numeric type: <code>Float64</code> beats <code>Float32</code>, any float beats any integer, and at the same width unsigned beats signed.</p>`
-      + ex('guide/types-promotion')),
+      + ex('guide/types-promotion')
+      + `<p>A declaration may name any type a typed port accepts: a scalar, an array (<code>Int32[] xs := [1, 2]</code>), a list (<code>Int64 List ys := Int64 List[]</code>), or a struct (<code>Point p := [1, 2] -&lt; Point</code>). A non-empty array literal is checked element by element against the element type (<code>CH2210</code> for a bare number that does not fit, <code>CH2213</code> for any other mismatch), and a list has no literal, so <code>Int64 List ys := [1, 2]</code> is <code>CH2213</code>.</p>`
+      + ex('guide/types-typed-collections')),
     section('edge-cases', 'Edge cases',
       `<p>Types are sticky. Once <code>doorArmed := false</code> makes the binding a <code>bool</code>, assigning a <code>string</code> to it later is a compile-time error (<code>CH2213</code>).</p>`
       + ex('guide/types-sticky-mismatch')
@@ -93,8 +100,10 @@
     section('richer', 'Division by zero, strings, logic, and bitwise',
       `<p>Integer <code>/</code> and <code>%</code> by <code>0</code> return <code>0</code> instead of trapping. Float <code>/</code> and <code>%</code> follow IEEE 754: <code>1.5 / 0.0</code> is <code>Infinity</code>, and both <code>0.0 / 0.0</code> and <code>5.5 % 0.0</code> (or <code>% -0.0</code>) are <code>NaN</code>.</p>`
       + ex('guide/operators-zero-div')
-      + `<p>Strings support <code>+</code> concatenation and ordinal comparisons (<code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code>). Logical operators require <code>bool</code>.</p>`
+      + `<p>Strings support <code>+</code> concatenation and ordinal comparisons (<code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code>); a <code>char</code> is ordered by its Unicode scalar value (<code>&#39;Z&#39; &lt; &#39;a&#39;</code> is <code>true</code>). <code>==</code> and <code>!=</code> accept two numbers (after promotion), two <code>bool</code>, two <code>char</code> or two strings; operands of different kinds, such as <code>3 == "3"</code>, are <code>CH2208</code> instead of quietly being <code>false</code>. Logical operators require <code>bool</code>.</p>`
       + ex('guide/operators-strings-logic')
+      + ex('guide/operators-char-order')
+      + ex('errors/ch2208-equality-mixed-types')
       + `<p>Wrap a bitwise sub-expression in parentheses before you compare it with <code>==</code> or <code>!=</code>.</p>`
       + ex('guide/operators-bitwise')),
     section('edge-cases', 'Edge cases',
@@ -150,6 +159,9 @@
         + '<li><strong>Arm target requires inputs (<code>CH2255</code>):</strong> <code>cond -&gt; Target</code> and bare else <code>Target</code> invoke <code>Target</code> with zero inputs. Targeting <code>Print</code> or any user node declaring <code>In[...]</code> is rejected; use a zero-input helper node or compute a value with <code>Dest -[ cond &lt;- expr ]</code> and wire it on the next line.</li>'
         + '</ul>')
       + `<p>There is no <code>_</code> wildcard: write <code>| &lt;- fallback</code> (or <code>| true &lt;- fallback</code>) in assignment guards or <code>| FallbackNode ]-</code> in statement guards.</p>`
+      + `<p>A guard needs at least one arm, and every <code>|</code> must be followed by another arm: <code>-[ ]-</code> is <code>CH1129</code> and a trailing <code>|</code> is <code>CH1133</code>.</p>`
+      + ex('errors/ch1129-guard-empty')
+      + ex('errors/ch1133-guard-trailing-pipe')
       + ex('errors/ch1128-guard-fallback-not-last')
       + ex('errors/ch2223-guard-non-bool')
       + ex('errors/ch2256-guard-unused-dest')

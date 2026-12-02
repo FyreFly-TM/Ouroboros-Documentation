@@ -2306,5 +2306,82 @@ window.OURO_EXAMPLES = {
                                 "cpp":  "// else must come last in an if / else if chain:\nstd::string msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
                                 "cs":  "// else must come last in an if / else if chain:\nstring msg = isBreaking ? \"Brake locked\\n\" : \"Brake unlocked\\n\";\n",
                                 "py":  "# else must come last in an if / elif chain:\nmsg = \"Brake locked\\n\" if is_breaking else \"Brake unlocked\\n\"\n"
-                            }
+                            },
+    "errors/ch2208-equality-mixed-types":  {
+                                               "title":  "CH2208: == and != need operands of the same kind",
+                                               "ouro":  "node main\n    count := 3\n    label := \"3\"\n    (count == label) -\u003e Print\nend\n",
+                                               "errorCode":  "CH2208",
+                                               "errorLine":  4,
+                                               "output":  "4:12: chimera: error CH2208: operator \u0027==\u0027 cannot compare a number with a string; both operands must have the same type\n",
+                                               "cpp":  "// does not compile: no operator== for int and std::string\nbool same = (count == label);\n",
+                                               "cs":  "// CS0019: operator \u0027==\u0027 cannot be applied to int and string\nbool same = count == label;\n",
+                                               "py":  "# compiles, always False; Ouroboros rejects it\nsame = count == label\n"
+                                           },
+    "errors/ch1129-guard-empty":  {
+                                      "title":  "CH1129: a guard needs at least one arm",
+                                      "ouro":  "node main\n    ready := true\n    -[ ]-\nend\n",
+                                      "errorCode":  "CH1129",
+                                      "errorLine":  3,
+                                      "output":  "3:5: chimera: error CH1129: a guard needs at least one arm between \u0027-[\u0027 and \u0027]-\u0027\n",
+                                      "cpp":  "// an if needs a condition:\nif () { }  // error\n",
+                                      "cs":  "// an if needs a condition:\nif () { }  // error\n",
+                                      "py":  "# a bare \u0027if:\u0027 is a syntax error\nif:\n    pass\n"
+                                  },
+    "errors/ch1133-guard-trailing-pipe":  {
+                                              "title":  "CH1133: a | must be followed by another guard arm",
+                                              "ouro":  "node Stop\n    Exit\nend\n\nnode main\n    ready := false\n    -[ ready -\u003e Stop | ]-\nend\n",
+                                              "errorCode":  "CH1133",
+                                              "errorLine":  7,
+                                              "output":  "7:22: chimera: error CH1133: \u0027|\u0027 must be followed by another guard arm; remove the trailing \u0027|\u0027\n",
+                                              "cpp":  "// a dangling else-if is a syntax error:\nif (ready) { stop(); } else if { }  // error\n",
+                                              "cs":  "// a dangling else-if is a syntax error:\nif (ready) { Stop(); } else if { }  // error\n",
+                                              "py":  "# a dangling elif is a syntax error:\nif ready:\n    stop()\nelif:\n    pass\n"
+                                          },
+    "errors/ch1134-file-scope-assign-after-main":  {
+                                                       "title":  "CH1134: file-scope = after node main",
+                                                       "ouro":  "node main\nend\n\ntotal := 1\ntotal = 2\n",
+                                                       "errorCode":  "CH1134",
+                                                       "errorLine":  5,
+                                                       "output":  "5:1: chimera: error CH1134: \u0027=\u0027 at file scope is not allowed after \u0027node main\u0027; file-scope bindings are set up before \u0027main\u0027 runs, so write it above \u0027node main\u0027 or inside a node body\n",
+                                                       "cpp":  "// globals are set up before main runs:\nint total = 1;\nint main() { return 0; }\n",
+                                                       "cs":  "// static fields are initialized before Main runs:\nstatic int total = 1;\nstatic void Main() { }\n",
+                                                       "py":  "# module-level statements run top to bottom before main():\ntotal = 1\ntotal = 2\n"
+                                                   },
+    "errors/ch2257-recursive-untyped-out":  {
+                                                "title":  "CH2257: a recursive node must type its Out ports",
+                                                "ouro":  "node Self In[Int64 n] Out[r]\n    -[ n \u003c= 0 -\u003e Exit ]-\n    sub := n - 1\n    next := sub -\u003e Self\n    r := next\nend\n\nnode main\n    res := 3 -\u003e Self\n    res -\u003e Print\nend\n",
+                                                "errorCode":  "CH2257",
+                                                "errorLine":  1,
+                                                "output":  "1:27: chimera: error CH2257: node \u0027Self\u0027 calls itself, so output \u0027r\u0027 needs an explicit type; write Out[Type r]\n",
+                                                "cpp":  "// a recursive function must name its return type:\nauto f(int n) { return n \u003e 0 ? f(n - 1) : 0; }  // error\n",
+                                                "cs":  "// a recursive lambda must name its return type:\nvar f = (int n) =\u003e n \u003e 0 ? f(n - 1) : 0;  // error\n",
+                                                "py":  "# Python needs no return type, Ouroboros does:\ndef f(n):\n    return f(n - 1) if n \u003e 0 else 0\n"
+                                            },
+    "guide/nodes-recursive-typed":  {
+                                        "title":  "Mutually recursive nodes with typed Out ports",
+                                        "ouro":  "cur := 3\nacc := 0\n\nnode Done\nend\n\nnode Step\n    acc = acc + cur\n    cur = cur - 1\n    sub := cur -\u003e SumDown\n    acc = sub\nend\n\nnode SumDown In[Int64 dummy] Out[Int64 r]\n    -[ cur \u003e 0 -\u003e Step | Done ]-\n    r := acc\nend\n\nnode main\n    ans := 0 -\u003e SumDown\n    ans -\u003e Print\nend\n",
+                                        "output":  "6",
+                                        "exit":  0,
+                                        "cpp":  "long sum_down(long n) { return n == 0 ? 0 : n + sum_down(n - 1); }\n",
+                                        "cs":  "static long SumDown(long n) =\u003e n == 0 ? 0 : n + SumDown(n - 1);\n",
+                                        "py":  "def sum_down(n):\n    return 0 if n == 0 else n + sum_down(n - 1)\n"
+                                    },
+    "guide/types-typed-collections":  {
+                                          "title":  "Typed declarations of arrays, lists, and structs",
+                                          "ouro":  "struct node Point\n    Int32 x\n    Int32 y\nend\n\nnode main\n    Int32[] scores := [90, 85, 70]\n    Int64 List totals := Int64 List[]\n    Point origin := [0, 0] -\u003c Point\n    scores -\u003e Print\n    totals -\u003e Print\n    [origin.x, \" \", origin.y, \"\\n\"] -\u003c Print\nend\n",
+                                          "output":  "Index 0 [90]\nIndex 1 [85]\nIndex 2 [70]\nEmpty list\n0 0\n",
+                                          "exit":  0,
+                                          "cpp":  "std::array\u003cint32_t, 3\u003e scores = {90, 85, 70};\nstd::vector\u003cint64_t\u003e totals;\nPoint origin{0, 0};\n",
+                                          "cs":  "int[] scores = { 90, 85, 70 };\nvar totals = new List\u003clong\u003e();\nvar origin = new Point(0, 0);\n",
+                                          "py":  "scores: list[int] = [90, 85, 70]\ntotals: list[int] = []\norigin = Point(0, 0)\n"
+                                      },
+    "guide/operators-char-order":  {
+                                       "title":  "Ordering chars by Unicode scalar value",
+                                       "ouro":  "node main\n    grade := \u0027B\u0027\n    [(grade \u003e= \u0027A\u0027), \" \", (grade \u003c \u0027a\u0027), \" \", (grade == \u0027B\u0027), \"\\n\"] -\u003c Print\nend\n",
+                                       "output":  "true true true\n",
+                                       "exit":  0,
+                                       "cpp":  "bool ok = grade \u003e= \u0027A\u0027;\nbool upper = grade \u003c \u0027a\u0027;\n",
+                                       "cs":  "bool ok = grade \u003e= \u0027A\u0027;\nbool upper = grade \u003c \u0027a\u0027;\n",
+                                       "py":  "ok = grade \u003e= \u0027A\u0027\nupper = grade \u003c \u0027a\u0027\n"
+                                   }
 };

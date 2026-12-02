@@ -129,10 +129,10 @@ window.OURO_DOCS = (() => {
       + code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build/s0\n\n# Run a program on the interpreter\n./build/s0/chimera run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\n./build/s0/chimera build hello.ouro -o hello\n./hello`, 'Terminal (Linux)', 'shell')
       + ex('quickstart/welcome-banner')),
     section('compose', 'Top-level composition wires',
-      `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes.</p>`
+      `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes. A <code>=</code> at top level must appear above <code>node main</code> (<code>CH1134</code> otherwise).</p>`
       + ex('quickstart/top-level-compose')),
     section('multi-file', 'Multi-file .nod modules',
-      `<p>When you pass a <code>.ouro</code> file to Chimera, it also loads every <code>*.nod</code> file in the same directory into the same program. Helper nodes can live in their own files.</p>`
+      `<p>When you pass a <code>.ouro</code> file to Chimera, it also loads every <code>*.nod</code> file in the same directory into the same program. Helper nodes can live in their own files, and every node of the program (in the <code>.ouro</code> file or any <code>.nod</code> file) can call every other one.</p>`
       + ex('quickstart/multi-file-nod')
       + related([['nodes', 'Nodes & Programs'], ['tokens-keywords', 'Keywords'], ['errors', 'Errors & diagnostics']]))
   ]);
@@ -167,7 +167,7 @@ window.OURO_DOCS = (() => {
     ['Immutable declare', 'x =: value', OK, 'bindings'],
     ['Reassign', 'x = value', OK, 'bindings'],
     ['Top-level bindings', 'x := 1 (outside nodes)', OK, 'bindings'],
-    ['Typed declare', 'Int32 x := 0', OK, 'types'],
+    ['Typed declare', 'Int32 x := 0 / Int32[] xs := [1] / Int64 List ys := ...', OK, 'types'],
     ['Sticky types', 'fixed at first declare', OK, 'types'],
     ['Arithmetic', '+ - * / %', OK, 'operators'],
     ['Exponent', '**', OK, 'operators'],
@@ -176,6 +176,7 @@ window.OURO_DOCS = (() => {
     ['Comparisons', '== != < > <= >=', OK, 'operators'],
     ['String concat', '"a" + "b"', OK, 'operators'],
     ['String order', 'ordinal < > <= >=', OK, 'operators'],
+    ['Char order', 'by Unicode scalar value', OK, 'operators'],
     ['Integer wrap', 'overflow wraps to width', OK, 'types'],
     ['Div/mod by zero', 'integers yield 0; floats follow IEEE (Infinity, NaN)', OK, 'operators'],
     ['Single feed-in', 'x -> Node', OK, 'wiring'],
