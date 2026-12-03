@@ -159,7 +159,7 @@
     const changed = currentPage !== page.id;
     if (changed) {
       currentPage = page.id;
-      document.querySelector('.layout').classList.toggle('is-wide', Boolean(page.wide));
+      document.documentElement.classList.toggle('page-wide', Boolean(page.wide));
       document.title = `${label(page)} | Ouroboros documentation`;
       $('breadcrumb').innerHTML = `<span>Documentation</span><span>›</span><span>${esc(page.group)}</span><span>›</span><span>${esc(label(page))}</span>`;
       const words = plain(page.sections.join(' ')).split(' ').length;

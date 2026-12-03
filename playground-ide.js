@@ -9,8 +9,10 @@
   const SAVE_DELAY_MS = 400;
   const LAYOUT_KEY = 'ouro-playground-layout';
   const COMPACT_WIDTH = 640;
-  const SIDEBAR = {min: 160, max: 560, initial: 240};
-  const PANEL = {min: 96, initial: 230};
+  const SIDEBAR = {min: 160, max: 560, initial: 260};
+  /* Until the reader drags the panel border, the panel takes this share of the editor column. */
+  const PANEL = {min: 96, share: 0.36};
+  const FIT_GAP = 12;
   const EDITOR_MIN = 120;
   const KEY_STEP = 16;
   const NEW_TEXT = {ouro: 'node main\n    \nend\n', nod: ''};
@@ -66,7 +68,7 @@
   }
 
   function loadLayout(local) {
-    const layout = {sidebarWidth: SIDEBAR.initial, panelHeight: PANEL.initial, sidebar: true, panel: true, view: 'output', collapsed: []};
+    const layout = {sidebarWidth: SIDEBAR.initial, panelHeight: null, sidebar: true, panel: true, view: 'output', collapsed: []};
     let data = null;
     try { data = local ? JSON.parse(local.getItem(LAYOUT_KEY)) : null; } catch { return layout; }
     if (!data || typeof data !== 'object') return layout;
@@ -248,8 +250,9 @@
       const sideWidth = clamp(layout.sidebarWidth, SIDEBAR.min, Math.max(SIDEBAR.min, Math.min(SIDEBAR.max, (width || 1000) - 360)));
       root.style.setProperty('--ide-side', `${sideWidth}px`);
       const main = root.querySelector('.ide-main');
-      const room = (main.clientHeight || 500) - el.tabs.offsetHeight - EDITOR_MIN;
-      const panelHeight = clamp(layout.panelHeight, PANEL.min, Math.max(PANEL.min, room));
+      const column = main.clientHeight || 500;
+      const room = column - el.tabs.offsetHeight - EDITOR_MIN;
+      const panelHeight = clamp(layout.panelHeight ?? Math.round(column * PANEL.share), PANEL.min, Math.max(PANEL.min, room));
       root.style.setProperty('--ide-panel', `${panelHeight}px`);
       el.splitV.setAttribute('aria-valuenow', String(Math.round(sideWidth)));
       el.splitV.setAttribute('aria-valuemin', String(SIDEBAR.min));
@@ -303,6 +306,21 @@
       requestAnimationFrame(applyLayout);
     }
 
+    /* Scrolls the page so the whole IDE sits under the sticky top bar. A run's result appears in the panel and the status bar
+       at the bottom of the IDE; when those are below the fold, Run looks as if it did nothing. */
+    function fitInView(forRun) {
+      if (!root.isConnected || root.classList.contains('is-max')) return;
+      const bar = document.querySelector('.topbar');
+      const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      const box = root.getBoundingClientRect();
+      const room = window.innerHeight - top;
+      if (box.top >= top && box.bottom <= window.innerHeight) return;
+      let offset;
+      if (box.height <= room) offset = box.top - top - Math.min(FIT_GAP, (room - box.height) / 2);
+      else offset = forRun ? box.bottom - window.innerHeight : box.top - top;
+      window.scrollTo({top: Math.max(0, window.scrollY + offset), behavior: forRun ? 'smooth' : 'instant'});
+    }
+
     function splitter(handle, axis) {
       const resize = position => {
         if (axis === 'v') {
@@ -334,7 +352,7 @@
         if (!(event.key in grow)) return;
         event.preventDefault();
         if (axis === 'v') layout.sidebarWidth = clamp(layout.sidebarWidth + grow[event.key] * KEY_STEP, SIDEBAR.min, SIDEBAR.max);
-        else layout.panelHeight = Math.max(PANEL.min, layout.panelHeight + grow[event.key] * KEY_STEP);
+        else layout.panelHeight = Math.max(PANEL.min, el.panel.getBoundingClientRect().height + grow[event.key] * KEY_STEP);
         applyLayout();
         saveLayout();
       });
@@ -916,6 +934,7 @@
       groups = [];
       editor.setDiagnostics([]);
       runStarted = performance.now();
+      fitInView(true);
       renderRunButtons();
       renderProblems();
       renderTree();
@@ -1129,6 +1148,7 @@
     applyLayout();
     showActive(false);
     renderStorage();
+    if (!location.hash.includes('/')) requestAnimationFrame(() => fitInView(false));
 
     return {
       /* Writes a pending save now; called before the page goes away. */
