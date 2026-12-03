@@ -159,6 +159,7 @@
     const changed = currentPage !== page.id;
     if (changed) {
       currentPage = page.id;
+      document.querySelector('.layout').classList.toggle('is-wide', Boolean(page.wide));
       document.title = `${label(page)} | Ouroboros documentation`;
       $('breadcrumb').innerHTML = `<span>Documentation</span><span>›</span><span>${esc(page.group)}</span><span>›</span><span>${esc(label(page))}</span>`;
       const words = plain(page.sections.join(' ')).split(' ').length;
@@ -233,7 +234,7 @@
   $('search-dialog').addEventListener('click', e => { if (e.target === $('search-dialog')) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } });
   $('search-input').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); selectResult(resultIndex + (e.key === 'ArrowDown' ? 1 : -1)); } if (e.key === 'Enter') { const result = $('search-results').querySelectorAll('a')[Math.max(0, resultIndex)]; if (result) { e.preventDefault(); result.click(); } } });
   document.addEventListener('keydown', e => {
-    const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || $('search-dialog').open;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || Boolean(document.activeElement?.closest('.ide')) || $('search-dialog').open;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('search-dialog').open) openSearch(); return; }
     if (e.key === 'Escape' && $('sidebar').classList.contains('open')) { closeMenu(); $('menu-toggle').focus(); }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;

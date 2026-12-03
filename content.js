@@ -117,7 +117,7 @@ window.OURO_DOCS = (() => {
   add('quickstart', 'Overview & Getting Started', 'Your first program', 'Open the Playground, then write and run your first Ouroboros program in your browser.', [
     section('open-playground', 'Open the Playground',
       `<p>All you need is a current browser. Open the <a href="#playground">Playground</a> and enter the access token the site owner gave you. The editor opens with a small program in it: press <strong>Run</strong>, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, and the program's output appears under the editor.</p>`
-      + note('Every example runs there', 'Each example in this handbook is in the Playground\'s <strong>Load an example</strong> list. Load one, run it, then change it and run it again. Your files stay in the browser between visits, and a program can span several files: see <a href="#playground/pg-workspace">Files and imports</a>.') + compBar()),
+      + note('Every example runs there', 'Each example in this handbook is in the Playground\'s <strong>Open an example</strong> list. Load one, run it, then change it and run it again. Your files stay in the browser between visits, and a program can span several files: see <a href="#playground/pg-workspace">Files and imports</a>.') + compBar()),
     section('hello', 'Your first program',
       `<p>A program starts at <code>node main</code>. Each line inside it is one statement, and <code>-&gt; Print</code> wires a value into the <code>Print</code> builtin, which writes it to the output. Type this program into the Playground and run it:</p>`
       + ex('quickstart/welcome-banner')),
