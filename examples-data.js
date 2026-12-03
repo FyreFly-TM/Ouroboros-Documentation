@@ -2373,5 +2373,81 @@ window.OURO_EXAMPLES = {
                                        "cpp":  "bool ok = grade \u003e= \u0027A\u0027;\nbool upper = grade \u003c \u0027a\u0027;\n",
                                        "cs":  "bool ok = grade \u003e= \u0027A\u0027;\nbool upper = grade \u003c \u0027a\u0027;\n",
                                        "py":  "ok = grade \u003e= \u0027A\u0027\nupper = grade \u003c \u0027a\u0027\n"
-                                   }
+                                   },
+    "guide/print-wire":  {
+                         "title":  "Printing an expression with a print wire",
+                          "ouro":  "node main\n    score := 93\n    a := 20\n    b := 22\n    -[ 32 \u003e 52 ]-\u003e Print\n    \"\\n\" -\u003e Print\n    -[ score \u003e= 90 ]-\u003e Print\n    \"\\n\" -\u003e Print\n    -[ a + b ]-\u003e Print\n    \"\\n\" -\u003e Print\nend\n",
+                         "output":  "false\ntrue\n42\n",
+                         "exit":  0,
+                         "cpp":  "#include \u003ciostream\u003e\nint main() {\n    long long score = 93, a = 20, b = 22;\n    std::cout \u003c\u003c std::boolalpha \u003c\u003c (32 \u003e 52) \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c (score \u003e= 90) \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c (a + b) \u003c\u003c \"\\n\";\n}\n",
+                         "cs":  "using System;\nlong score = 93, a = 20, b = 22;\nConsole.Write((32 \u003e 52).ToString().ToLower() + \"\\n\");\nConsole.Write((score \u003e= 90).ToString().ToLower() + \"\\n\");\nConsole.Write((a + b) + \"\\n\");\n",
+                         "py":  "score, a, b = 93, 20, 22\nprint(str(32 \u003e 52).lower())\nprint(str(score \u003e= 90).lower())\nprint(a + b)\n"
+                         },
+    "guide/print-wire-guard-assign":  {
+                                      "title":  "Assigning with a guard, then printing the result",
+                                       "ouro":  "node main\n    score := 85\n    grade := \"F\"\n    grade -[ score \u003e= 90 \u003c- \"A\" | score \u003e= 80 \u003c- \"B\" ]-\u003e Print\n    \"\\n\" -\u003e Print\n    grade -[ score \u003e= 95 \u003c- \"A+\" ] -\u003e Print\n    \"\\n\" -\u003e Print\nend\n",
+                                      "output":  "B\nB\n",
+                                      "exit":  0,
+                                      "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main() {\n    long long score = 85;\n    std::string grade = \"F\";\n    if (score \u003e= 90) grade = \"A\"; else if (score \u003e= 80) grade = \"B\";\n    std::cout \u003c\u003c grade \u003c\u003c \"\\n\";\n    if (score \u003e= 95) grade = \"A+\";\n    std::cout \u003c\u003c grade \u003c\u003c \"\\n\";\n}\n",
+                                      "cs":  "using System;\nlong score = 85;\nstring grade = \"F\";\nif (score \u003e= 90) grade = \"A\"; else if (score \u003e= 80) grade = \"B\";\nConsole.Write(grade + \"\\n\");\nif (score \u003e= 95) grade = \"A+\";\nConsole.Write(grade + \"\\n\");\n",
+                                      "py":  "score = 85\ngrade = \"F\"\nif score \u003e= 90:\n    grade = \"A\"\nelif score \u003e= 80:\n    grade = \"B\"\nprint(grade)\nif score \u003e= 95:\n    grade = \"A+\"\nprint(grade)\n"
+                                      },
+    "tokens-punct/printclose-min":  {
+                                    "title":  "Printing a comparison with ]-\u003e",
+                                     "ouro":  "node main\n    -[ 32 \u003e 52 ]-\u003e Print\nend\n",
+                                    "output":  "false",
+                                    "exit":  0,
+                                    "cpp":  "#include \u003ciostream\u003e\nint main() { std::cout \u003c\u003c std::boolalpha \u003c\u003c (32 \u003e 52); }\n",
+                                    "cs":  "System.Console.Write((32 \u003e 52).ToString().ToLower());\n",
+                                    "py":  "print(str(32 \u003e 52).lower(), end=\"\")\n"
+                                    },
+    "tokens-punct/printclose-real":  {
+                                     "title":  "Tank limit report with ]-\u003e",
+                                      "ouro":  "node main\n    tankC := 41\n    limitC := 40\n    -[ tankC \u003e limitC ]-\u003e Print\n    \"\\n\" -\u003e Print\n    -[ tankC - limitC ]-\u003e Print\n    \"\\n\" -\u003e Print\nend\n",
+                                     "output":  "true\n1\n",
+                                     "exit":  0,
+                                     "cpp":  "#include \u003ciostream\u003e\nint main() {\n    long long tankC = 41, limitC = 40;\n    std::cout \u003c\u003c std::boolalpha \u003c\u003c (tankC \u003e limitC) \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c (tankC - limitC) \u003c\u003c \"\\n\";\n}\n",
+                                     "cs":  "using System;\nlong tankC = 41, limitC = 40;\nConsole.Write((tankC \u003e limitC).ToString().ToLower() + \"\\n\");\nConsole.Write((tankC - limitC) + \"\\n\");\n",
+                                     "py":  "tank_c, limit_c = 41, 40\nprint(str(tank_c \u003e limit_c).lower())\nprint(tank_c - limit_c)\n"
+                                     },
+    "errors/ch1139-print-wire-empty":  {
+                                       "title":  "CH1139: a print wire needs an expression",
+                                        "ouro":  "node main\n    -[]-\u003e Print\nend\n",
+                                       "errorCode":  "CH1139",
+                                       "errorLine":  2,
+                                       "output":  "main.ouro:2:5: error CH1139: a print wire needs an expression between \u0027-[\u0027 and \u0027]-\u003e\u0027\n   |\n 2 |     -[]-\u003e Print\n   |     ^^^\n   |\n reason: A print wire evaluates one expression and prints the result, and an empty bracket has\n         nothing to print.\n   help: put the value to print in the bracket: -[ 32 \u003e 52 ]-\u003e Print\n\n1 error\n",
+                                       "cpp":  "// There must be a value to print:\nstd::cout \u003c\u003c std::boolalpha \u003c\u003c (32 \u003e 52);\n",
+                                       "cs":  "// There must be a value to print:\nConsole.Write((32 \u003e 52).ToString().ToLower());\n",
+                                       "py":  "# There must be a value to print:\nprint(str(32 \u003e 52).lower())\n"
+                                       },
+    "errors/ch1145-print-wire-value-on-left":  {
+                                               "title":  "CH1145: a print wire takes no value before -[",
+                                                "ouro":  "node main\n    score := 93\n    score -[ score \u003e= 90 ]-\u003e Print\nend\n",
+                                               "errorCode":  "CH1145",
+                                               "errorLine":  3,
+                                               "output":  "main.ouro:3:5: error CH1145: a print wire takes no value before \u0027-[\u0027\n   |\n 3 |     score -[ score \u003e= 90 ]-\u003e Print\n   |     ^^^^^\n   |\n reason: The bracket of a print wire is the only source of the printed value, so nothing may be\n         written before \u0027-[\u0027.\n   help: move the value into the bracket: -[ score \u003e= 90 ]-\u003e Print\n\n1 error\n",
+                                               "cpp":  "// Print the comparison, not the variable:\nstd::cout \u003c\u003c std::boolalpha \u003c\u003c (score \u003e= 90);\n",
+                                               "cs":  "// Print the comparison, not the variable:\nConsole.Write((score \u003e= 90).ToString().ToLower());\n",
+                                               "py":  "# Print the comparison, not the variable:\nprint(str(score \u003e= 90).lower())\n"
+                                               },
+    "errors/ch1146-print-wire-two-expressions":  {
+                                                 "title":  "CH1146: a print wire holds exactly one expression",
+                                                  "ouro":  "node main\n    a := 1\n    b := 2\n    -[ a, b ]-\u003e Print\nend\n",
+                                                 "errorCode":  "CH1146",
+                                                 "errorLine":  4,
+                                                 "output":  "main.ouro:4:9: error CH1146: a print wire holds exactly one expression\n   |\n 4 |     -[ a, b ]-\u003e Print\n   |         ^\n   |\n reason: The bracket of a print wire ends after one expression, but found \u0027,\u0027; a print wire has no\n         arms, no separators and no second value.\n   help: keep one expression in the bracket and print the others with separate print wires: -[ a + b\n         ]-\u003e Print\n\n1 error\n",
+                                                 "cpp":  "// One expression per print:\nstd::cout \u003c\u003c a \u003c\u003c b;\n",
+                                                 "cs":  "// One expression per print:\nConsole.Write(a); Console.Write(b);\n",
+                                                 "py":  "# One expression per print:\nprint(a, b)\n"
+                                                 },
+    "errors/ch1147-print-wire-target-not-yet":  {
+                                                "title":  "CH1147: only Print can follow ]-\u003e",
+                                                 "ouro":  "node Show In[v]\n    v -\u003e Print\nend\n\nnode main\n    -[ 1 + 2 ]-\u003e Show\nend\n",
+                                                "errorCode":  "CH1147",
+                                                "errorLine":  6,
+                                                "output":  "main.ouro:6:18: error CH1147: \u0027Show\u0027 is not yet implemented as the target of a print wire\n   |\n 6 |     -[ 1 + 2 ]-\u003e Show\n   |                  ^^^^\n   |\n reason: Only Print can follow \u0027]-\u003e\u0027 in stage 0, and \u0027Show\u0027 is a different node.\n   help: end the wire at Print: -[ expression ]-\u003e Print\n\n1 error\n",
+                                                "cpp":  "// Send the value to another function instead:\nshow(1 + 2);\n",
+                                                "cs":  "// Send the value to another function instead:\nShow(1 + 2);\n",
+                                                "py":  "# Send the value to another function instead:\nshow(1 + 2)\n"
+                                                }
 };

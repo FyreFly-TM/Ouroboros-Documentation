@@ -483,6 +483,13 @@
       '<p>Both <code>]-</code> and <code>]</code> are accepted as closing delimiters for any guard block opened with <code>-[</code>.</p>',
       [['tokens-punctuation/punct-guardopen', '-['], ['tokens-punctuation/punct-guardpipe', '|'], ['guards', 'Guards Guide']]],
 
+    ['punct-printclose', ']->', 'Print wire delimiter',
+      'Closes a print wire opened with <code>-[</code>: the bracket holds one expression, and <code>]-&gt; Print</code> prints its value. After an assignment guard, <code>Dest -[ cond &lt;- val ]-&gt; Print</code> assigns and then prints <code>Dest</code>. <code>] -&gt; Print</code> with a space means the same.',
+      '-[ expression ]-> Print\nDest -[ cond <- val ]-> Print',
+      ex('tokens-punct/printclose-min'), ex('tokens-punct/printclose-real'),
+      '<p>Nothing is written before <code>-[</code> except the destination of an assignment guard: <code>5 -[ x ]-&gt; Print</code> and <code>x -[ y ]-&gt; Print</code> are <code>CH1145</code>. An empty bracket is <code>CH1139</code>, a second expression or a <code>|</code> arm is <code>CH1146</code>, and a target other than <code>Print</code> is <code>CH1147</code> (not yet implemented). A value is always printed, so <code>-[ 32 &gt; 52 ]-&gt; Print</code> prints <code>false</code>; it is never skipped.</p>',
+      [['tokens-punctuation/punct-guardopen', '-['], ['tokens-punctuation/punct-guardclose', ']-'], ['wiring', 'Wiring Guide']]],
+
     ['punct-guardpipe', '|', 'Guard arm separator',
       'Separates branch arms inside a statement guard or variable-assignment guard.',
       '-[ c1 -> N1 | c2 -> N2 | Default ]-',

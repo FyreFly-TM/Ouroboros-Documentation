@@ -124,6 +124,14 @@
       + ex('guide/wiring-take-forkout')
       + `<p>If you read a zero-argument node several times with <code>&lt;-</code> or <code>&gt;-</code>, the node runs once, on the first read, and later reads reuse its outputs.</p>`
       + ex('guide/wiring-zeroarg-cache')),
+    section('print-wire', 'Print wire: -[ expression ]-> Print',
+      `<p>A print wire evaluates one expression and always prints the result: <code>-[ 32 &gt; 52 ]-&gt; Print</code> prints <code>false</code>. The bracket takes anything valid on the right of <code>:=</code>, and nothing is written before <code>-[</code>. It never skips: a false comparison prints <code>false</code>.</p>`
+      + ex('guide/print-wire')
+      + `<p>An empty bracket is <code>CH1139</code>, a value before <code>-[</code> is <code>CH1145</code>, a second expression or a <code>|</code> arm is <code>CH1146</code>, and a target other than <code>Print</code> is <code>CH1147</code> (not yet implemented).</p>`
+      + ex('errors/ch1139-print-wire-empty')
+      + ex('errors/ch1145-print-wire-value-on-left')
+      + ex('errors/ch1146-print-wire-two-expressions')
+      + ex('errors/ch1147-print-wire-target-not-yet')),
     section('edge-cases', 'Edge cases',
       `<p>Supplying more values than a node&#39;s <code>In[...]</code> ports fails with <code>CH2226</code>; supplying fewer leaves the remaining ports unbound. Feeding outputs from a zero-output node like <code>Print</code> into a variable also fails.</p>`
       + ex('guide/wiring-extra-inputs-err')
@@ -149,7 +157,9 @@
       + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
       + ex('guide/guards-multi-assign')
       + `<p>An arm with no condition is the fallback arm: it runs when no earlier arm holds. In an assignment guard write it as <code>&lt;- value</code>; in a statement guard write the bare node name. It must be the last arm. <code>true &lt;- value</code> means the same thing and stays valid.</p>`
-      + ex('guide/guards-fallback')),
+      + ex('guide/guards-fallback')
+      + `<p>An assignment guard can end with <code>]-&gt; Print</code> (or <code>] -&gt; Print</code>): the guard assigns as usual, then the final value of the destination is printed. When no arm holds, the destination keeps its old value and that value is printed. With a destination and <code>&lt;-</code> arms it is an assignment guard followed by a print; with nothing before <code>-[</code> it prints the bracket&#39;s expression instead (see the Wiring Guide).</p>`
+      + ex('guide/print-wire-guard-assign')),
     section('edge-cases', 'Edge cases & compile errors',
       note('Dest -[ vs cond -> ZeroArgNode — three strict guard compile errors',
         '<ul>'
