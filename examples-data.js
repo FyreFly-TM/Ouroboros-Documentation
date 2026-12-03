@@ -19,12 +19,12 @@ window.OURO_EXAMPLES = {
                                  },
     "quickstart/welcome-banner":  {
                                       "title":  "Minimal first program",
-                                      "ouro":  "node main\n    \"Chimera ready\\n\" -\u003e Print\nend\n",
-                                      "output":  "Chimera ready\n",
+                                      "ouro":  "node main\n    \"Ouroboros ready\\n\" -\u003e Print\nend\n",
+                                      "output":  "Ouroboros ready\n",
                                       "exit":  0,
-                                      "cpp":  "#include \u003ciostream\u003e\nint main() {\n    std::cout \u003c\u003c \"Chimera ready\\n\";\n}\n",
-                                      "cs":  "using System;\nConsole.Write(\"Chimera ready\\n\");\n",
-                                      "py":  "print(\"Chimera ready\\n\", end=\"\")\n"
+                                      "cpp":  "#include \u003ciostream\u003e\nint main() {\n    std::cout \u003c\u003c \"Ouroboros ready\\n\";\n}\n",
+                                      "cs":  "using System;\nConsole.Write(\"Ouroboros ready\\n\");\n",
+                                      "py":  "print(\"Ouroboros ready\\n\", end=\"\")\n"
                                   },
     "quickstart/top-level-compose":  {
                                          "title":  "Wire after node main",
@@ -1913,7 +1913,7 @@ window.OURO_EXAMPLES = {
                               "py":  "s = \"\"\nfor _ in range(4): s += \"[#\"; s += \"ok]\"\nprint(s)\n"
                           },
     "opt/concat-after":  {
-                             "title":  "After (less memory): streaming chunks to Print avoids StrCat arena growth",
+                             "title":  "After (less memory): streaming chunks to Print avoids building intermediate strings",
                              "ouro":  "node StreamItem In[itemNo]\n    [\"[#\", \"ok]\"] -\u003c Print\nend\n\nnode main\n    0..4 ~\u003e StreamItem\n    \"\\n\" -\u003e Print\nend\n",
                              "output":  "[#ok][#ok][#ok][#ok]\n",
                              "exit":  0,
@@ -2161,16 +2161,6 @@ window.OURO_EXAMPLES = {
                                        "cs":  "// C#: array elements must share one type\n",
                                        "py":  "# Python lists allow mixed types; Ouroboros arrays are homogeneous\n"
                                    },
-    "errors/ch3001-arena-full":  {
-                                     "title":  "CH3001: native memory arena exhausted in loop concatenation",
-                                     "ouro":  "payload := \"0123456789abcdef\"\nstep := 0\n\nnode ExpandStr\n    payload = payload + payload\n    step++\nend\n\nnode main\n    ~[ step \u003c 21 ]~\u003e ExpandStr\n    \"ok\\n\" -\u003e Print\nend\n",
-                                     "output":  "ok\n",
-                                     "exit":  0,
-                                     "nativeErrorCode":  "CH3001",
-                                     "cpp":  "// Stage 0 native backend uses a fixed 256 KiB bump arena (no GC/free)\n",
-                                     "cs":  "// Stage 0 native backend uses a fixed 256 KiB bump arena (no GC/free)\n",
-                                     "py":  "# Stage 0 native backend uses a fixed 256 KiB bump arena (no GC/free)\n"
-                                 },
     "errors/ch2226-extra-input":  {
                                       "title":  "CH2226: more values than In ports",
                                       "ouro":  "node Square In[n] Out[sq]\n    sq := n * n\nend\n\nnode main\n    result := [3, 4] -\u003c Square\n    result -\u003e Print\nend\n",

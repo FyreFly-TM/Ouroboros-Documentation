@@ -358,7 +358,7 @@
   add('playground', 'Playground', 'Playground', 'Write Ouroboros code and run it in your browser.', [
     section('pg-try', 'Try Ouroboros',
       '<div class="pg-app" id="pg-app"><p class="pg-checking">Loading the Playground…</p></div>'),
-    section('pg-systems', 'Systems and native executables',
-      '<p>The Playground runs in any current browser on Windows, Linux or macOS, and runs your program on the interpreter, like <code>chimera run</code>. It does not write executables. To get a native file, build Chimera Stage 0 (see <a href="#quickstart">Installation &amp; first program</a>) and run <code>chimera build</code> on the system you want it for: a PE <code>.exe</code> on Windows, an ELF executable on Linux.</p>')
+    section('pg-systems', 'Where it runs',
+      '<p>The Playground runs in any current browser, on a computer, a phone or a tablet. Your program compiles and runs inside the page; nothing is installed. New to Ouroboros? Start with <a href="#quickstart">Your first program</a>.</p>')
   ], {nav: 'Run Ouroboros code', onRender: mount});
 })();

@@ -130,7 +130,7 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         if (outcome.type === 'result') return {result: {timedOut: false, ...outcome.result}};
         if (outcome.type === 'timeout') return {result: stoppedResult({timedOut: true}, started)};
         if (outcome.reason === 'memory') return {result: stoppedResult({memoryLimitExceeded: true, stderr: 'Out of memory.'}, started)};
-        if (outcome.reason === 'stack') return {problem: 'This program is nested too deeply to run in the browser. Reduce the nesting, or run it with chimera run.'};
+        if (outcome.reason === 'stack') return {problem: 'This program is nested too deeply to run in the browser. Reduce the nesting and run it again.'};
         const crashed = failure('PG-RUN', outcome.message || '');
         return {problem: crashed.message, code: crashed.code};
       },

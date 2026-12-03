@@ -46,7 +46,7 @@
       [['tokens-keywords/kw-struct', 'struct'], ['tokens-operators/op-forkin', '-<'], ['tokens-operators/op-dot', '.'], ['structs', 'Structs Guide']]],
 
     ['kw-main', 'main', 'Contextual entry name',
-      'Entry-point node name expected by Chimera (<code>node main</code>). Program execution starts at <code>node main</code> before any top-level wires run; <code>node main</code> may also declare <code>Out[...]</code> ports that top-level wires read after it finishes.',
+      'Entry-point node name of every program (<code>node main</code>). Program execution starts at <code>node main</code> before any top-level wires run; <code>node main</code> may also declare <code>Out[...]</code> ports that top-level wires read after it finishes.',
       'node main\n  // entry statements\nend',
       ex('tokens-kw/main-min'), ex('tokens-kw/main-real'),
       '<p>Omitting <code>node main</code> triggers <code>CH2001</code>. Top-level wires placed after <code>node main</code> can read <code>main</code>&#39;s outputs (for example <code>main -&gt; Print</code>).</p>',
@@ -233,7 +233,7 @@
       'Single take-out wire: binds or reads the single output from a zero-input node, or assigns an arm value inside an assignment guard <code>x -[ c &lt;- val ]</code>.',
       'name <- SourceNode\nx -[ cond <- a | <- b ]',
       ex('tokens-op/arrowfrom-min'), ex('tokens-op/arrowfrom-real'),
-      '<p>In both the interpreter and native builds, <code>&lt;-</code> requires the source node to have zero <code>In[...]</code> ports (otherwise <code>CH2255</code>); pass arguments with <code>arg -&gt; Node</code> or <code>[a, b] -&lt; Node</code> instead.</p>',
+      '<p><code>&lt;-</code> requires the source node to have zero <code>In[...]</code> ports (otherwise <code>CH2255</code>); pass arguments with <code>arg -&gt; Node</code> or <code>[a, b] -&lt; Node</code> instead.</p>',
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-forkout', '>-'], ['wiring', 'Wiring Guide'], ['guards', 'Guards Guide']]],
 
     ['op-forkin', '-<', 'Wiring operator',
@@ -566,7 +566,7 @@
   const renderGroup = items => items.map(([anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks]) =>
     tokEntry(anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks));
 
-  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 28 keywords and contextual identifiers in Chimera Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
+  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 28 keywords and contextual identifiers in Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
     section('kw-intro', 'Overview',
       `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Print</code>, and <code>Exit</code> use PascalCase.</p>`
       + compBar()),

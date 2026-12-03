@@ -2,7 +2,7 @@
 (() => {
   const {add, section, compBar, ex, table, note, related} = window.OURO_DOC_HELPERS;
 
-  add('api', 'Standard Library Reference', 'Standard library index', 'A searchable index of the builtins in Chimera Stage 0.', [
+  add('api', 'Standard Library Reference', 'Standard library index', 'A searchable index of the builtins in Stage 0.', [
     section('api-intro', 'Builtins in Stage 0',
       `<p>Stage 0 has two builtins, <code>Print</code> and <code>Exit</code>. You feed <code>Print</code> with an arrow (<code>-&gt;</code> or <code>-&lt;</code>) and write <code>Exit</code> as a bare statement. Neither uses C-style call syntax.</p>`
       + `<div class="api-search"><input id="api-filter" class="api-filter" type="search" placeholder="Filter builtins (e.g. Print, Exit, I/O)..." aria-label="Filter standard library"><div id="api-count" class="api-count"></div></div>`
@@ -37,7 +37,7 @@
 
   add('stdlib-exit', 'Standard Library Reference', 'Exit', 'Terminate the process immediately with exit code 1.', [
     section('exit-summary', 'Summary & syntax',
-      `<p><code>Exit</code> immediately terminates execution with process exit code <code>1</code>. Any statements or wires that follow <code>Exit</code> (including top-level wires after <code>node main</code> if <code>Exit</code> runs inside <code>main</code>) do not execute.</p>`
+      `<p><code>Exit</code> immediately terminates execution with exit code <code>1</code>. Any statements or wires that follow <code>Exit</code> (including top-level wires after <code>node main</code> if <code>Exit</code> runs inside <code>main</code>) do not execute.</p>`
       + compBar()),
     section('exit-direct-ex', 'Unconditional halt',
       ex('stdlib/exit-direct')),

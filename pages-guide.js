@@ -122,13 +122,13 @@
     section('richer', 'Single take-out, fork-out, and zero-arg node caching',
       `<p><code>&lt;-</code> reads a single output from a zero-input node; <code>&gt;-</code> unpacks multiple outputs into already-declared variables.</p>`
       + ex('guide/wiring-take-forkout')
-      + `<p>If you read a zero-argument node several times with <code>&lt;-</code> or <code>&gt;-</code>, Chimera runs it once, on the first read, and later reads reuse its outputs. The interpreter and native builds behave the same way.</p>`
+      + `<p>If you read a zero-argument node several times with <code>&lt;-</code> or <code>&gt;-</code>, the node runs once, on the first read, and later reads reuse its outputs.</p>`
       + ex('guide/wiring-zeroarg-cache')),
     section('edge-cases', 'Edge cases',
       `<p>Supplying more values than a node&#39;s <code>In[...]</code> ports fails with <code>CH2226</code>; supplying fewer leaves the remaining ports unbound. Feeding outputs from a zero-output node like <code>Print</code> into a variable also fails.</p>`
       + ex('guide/wiring-extra-inputs-err')
       + ex('guide/wiring-arity-err')
-      + note('<- and >- need a node without In', '<code>&lt;-</code> and <code>&gt;-</code> run the source node without inputs, so a node that declares <code>In[...]</code> is rejected with <code>CH2255</code> by both the interpreter and native code. Feed such nodes with <code>res := arg -&gt; Node</code> or <code>res := [a, b] -&lt; Node</code>.')
+      + note('<- and >- need a node without In', '<code>&lt;-</code> and <code>&gt;-</code> run the source node without inputs, so a node that declares <code>In[...]</code> is rejected with <code>CH2255</code>. Feed such nodes with <code>res := arg -&gt; Node</code> or <code>res := [a, b] -&lt; Node</code>.')
       + ex('guide/wiring-take-out-param-err')),
     section('interactions', 'Interactions with other features',
       `<p>Iteration arrows (<code>~&gt;</code>, <code>~&lt;</code>, <code>&lt;~</code>, <code>&gt;~</code>) extend these four shapes to ranges, while loops, and collections.</p>`
@@ -206,7 +206,7 @@
       `<p>Mutating any field on a <code>record node</code> instance is rejected at compile time with <code>CH2241</code>.</p>`
       + ex('guide/structs-record-err')),
     section('interactions', 'Interactions with other features',
-      `<p>In native builds, every <code>s.field = val</code> copies the whole struct into the arena. If you update many fields in a hot loop, read the Optimization Guide first.</p>`
+      `<p>Every <code>s.field = val</code> copies the whole struct. If you update many fields in a hot loop, read the Optimization Guide first.</p>`
       + related([['optimization', 'Optimization Guide'], ['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record']]))
   ]);
 
@@ -222,7 +222,7 @@
       + `<p><code>&gt;~</code> scatters multi-output producer streams into multiple lists, and <code>~&lt;</code> zips multiple collections element-by-element into a multi-input node.</p>`
       + ex('guide/collections-zip-scatter')),
     section('edge-cases', 'Edge cases',
-      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code> (in native builds, lists share immutable prefix storage until capacity fills or a copy diverges).</p>`
+      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code>.</p>`
       + ex('guide/collections-copy-err')),
     section('interactions', 'Interactions with other features',
       `<p>The <code>Print</code> reference shows how arrays and lists are formatted when you wire them to <code>Print</code>.</p>`

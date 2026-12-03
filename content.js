@@ -33,10 +33,8 @@ window.OURO_DOCS = (() => {
       : '';
     const isErr = Boolean(item.errorCode);
     const outLabel = isErr
-      ? `<span>Compiler diagnostic (${esc(item.errorCode)} at line ${esc(item.errorLine)})</span><span>exit 2</span>`
-      : item.nativeErrorCode
-        ? `<span>Interpreter output · Native exits 3 (${esc(item.nativeErrorCode)})</span><span>run: exit ${esc(item.exit)}</span>`
-        : `<span>Output (chimera run and chimera build)</span><span>exit ${esc(item.exit)}</span>`;
+      ? `<span>Playground compiler output (${esc(item.errorCode)} at line ${esc(item.errorLine)})</span><span>exit 2</span>`
+      : `<span>Playground output (stdout)</span><span>exit ${esc(item.exit)}</span>`;
     const outText = item.output === '' ? '(no stdout)' : item.output;
     return `<div class="ex-card" data-ex-id="${esc(id)}">`
       + `<div class="ex-head"><span class="ex-title">${esc(item.title)}</span><span class="ex-id">${esc(id)}</span></div>`
@@ -86,17 +84,17 @@ window.OURO_DOCS = (() => {
     compBar, ex, tokEntry, optPair
   };
 
-  add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is the language and Chimera is its compiler. Each example on this site shows the output Chimera Stage 0 produces, next to the same program in C++, C#, and Python.', [
+  add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is a language of nodes and arrows. Each example on this site shows the output the Playground prints for it, next to the same program in C++, C#, and Python.', [
     section('choose-path', 'Choose your section',
       `<div class="cards three">`
-      + `${card('quickstart', '01', 'Overview & Getting Started', 'Install the .NET SDK, build Chimera, and run your first program.')}`
+      + `${card('quickstart', '01', 'Overview & Getting Started', 'Open the Playground, write your first program, and run it in your browser.')}`
       + `${card('tokens-keywords', 'Aa', 'Token Reference', 'Every keyword, operator, punctuation mark, and literal, with two examples each.')}`
       + `${card('nodes', '◇', 'Language Guide', 'Nodes, bindings, types, wiring, guards, loops, structs, and lists.')}`
       + `${card('api', 'λ', 'Standard Library Reference', 'Print and Exit in detail, with a searchable index.')}`
       + `${card('cookbook', '⚙', 'Patterns & Cookbook', 'Short programs that combine several features.')}`
       + `${card('optimization', '⚡', 'Optimization Guide', 'Before-and-after pairs that use less memory, run faster, or read better.')}`
       + `</div>`
-      + `<p>When the compiler rejects a program, <a href="#errors">Errors &amp; diagnostics</a> explains the message. Press <kbd>Ctrl K</kbd> to search, <kbd>/</kbd> to filter pages, and <kbd>[</kbd> or <kbd>]</kbd> to move to the previous or next page.</p>`
+      + `<p>Every example can be loaded into the <a href="#playground">Playground</a> and run there. When the Playground reports an error, <a href="#errors">Errors &amp; diagnostics</a> explains the message. Press <kbd>Ctrl K</kbd> to search, <kbd>/</kbd> to filter pages, and <kbd>[</kbd> or <kbd>]</kbd> to move to the previous or next page.</p>`
       + compBar()),
     section('small-program', 'Small syntax, explicit wiring',
       `<p>A statement ends at the end of its line, and a block closes with <code>end</code>. There are no nested calls like <code>Print(total)</code>. Values travel between nodes and builtins along arrows (<code>-&gt;</code>, <code>-&lt;</code>, <code>&lt;-</code>, <code>&gt;-</code>, <code>~&gt;</code>).</p>`
@@ -113,20 +111,15 @@ window.OURO_DOCS = (() => {
         [`${C('Node >- [A, B]')}`, 'Fork-out (2+ declared targets)', '<a href="#wiring">Wiring</a>'],
         [`${C('-[ cond -> N | … ]-')}`, 'Statement guard (multi-branch routing)', '<a href="#guards">Guards</a>'],
         [`${C('~[cond]~> / a..b ~> / xs ~>')}`, 'While, half-open range, and collection loops', '<a href="#loops">Loops</a>']
-      ]) + related([['quickstart', 'Installation & First Program'], ['tokens-keywords', 'Keyword Reference'], ['wiring', 'Wiring & Arrows']]))
+      ]) + related([['quickstart', 'Your First Program'], ['tokens-keywords', 'Keyword Reference'], ['wiring', 'Wiring & Arrows']]))
   ], {hero: true});
 
-  add('quickstart', 'Overview & Getting Started', 'Installation & first program', 'Build Chimera Stage 0, then run and compile your first Ouroboros program.', [
-    section('prerequisites', 'Prerequisites',
-      `<p>Chimera Stage 0 is written in C# and produces x86_64 programs for Windows and Linux. To build it you need the .NET SDK version named in <code>global.json</code>. Nothing else is required: no NuGet packages, no LLVM, and no external assembler or linker.</p>`
-      + table(['Platform', 'Native output'], [
-        ['Windows (x86_64)', 'PE executable (<code>.exe</code>), written directly by Chimera'],
-        ['Linux (x86_64)', 'ELF executable (no extension, marked executable), written directly by Chimera']
-      ])
-      + note('Two ways to run a program', '<code>chimera run file.ouro</code> runs it on the Stage 0 interpreter. <code>chimera build file.ouro -o out</code> compiles it to a native x86_64 executable for the system it runs on: a PE <code>.exe</code> on Windows, an ELF file on Linux. Name the output <code>out.exe</code> on Windows.') + compBar()),
+  add('quickstart', 'Overview & Getting Started', 'Your first program', 'Open the Playground, then write and run your first Ouroboros program in your browser.', [
+    section('open-playground', 'Open the Playground',
+      `<p>All you need is a current browser. Open the <a href="#playground">Playground</a> and enter the access token the site owner gave you. The editor opens with a small program in it: press <strong>Run</strong>, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, and the program's output appears under the editor.</p>`
+      + note('Every example runs there', 'Each example in this handbook is in the Playground\'s <strong>Load an example</strong> list. Load one, run it, then change it and run it again.') + compBar()),
     section('hello', 'Your first program',
-      code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build\\s0\n\n# Run a program on the interpreter\nbuild\\s0\\chimera.exe run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\nbuild\\s0\\chimera.exe build hello.ouro -o hello.exe\n.\\hello.exe`, 'Terminal (Windows)', 'shell')
-      + code(`# Build Chimera Stage 0\ndotnet publish bootstrap/stage0/Chimera.csproj -c Release -o build/s0\n\n# Run a program on the interpreter\n./build/s0/chimera run hello.ouro\n\n# Compile it to a native x86_64 executable and run that\n./build/s0/chimera build hello.ouro -o hello\n./hello`, 'Terminal (Linux)', 'shell')
+      `<p>A program starts at <code>node main</code>. Each line inside it is one statement, and <code>-&gt; Print</code> wires a value into the <code>Print</code> builtin, which writes it to the output. Type this program into the Playground and run it:</p>`
       + ex('quickstart/welcome-banner')),
     section('compose', 'Top-level composition wires',
       `<p>Bindings and wires can also sit at file scope, outside any <code>node … end</code> block. Wires written there run after <code>node main</code> finishes. A <code>=</code> at top level must appear above <code>node main</code> (<code>CH1134</code> otherwise).</p>`
@@ -137,7 +130,7 @@ window.OURO_DOCS = (() => {
       + related([['nodes', 'Nodes & Programs'], ['tokens-keywords', 'Keywords'], ['errors', 'Errors & diagnostics']]))
   ]);
 
-  add('bootstrap', 'Overview & Getting Started', 'Bootstrap subset', 'The part of the language that Chimera Stage 0 supports today.', [
+  add('bootstrap', 'Overview & Getting Started', 'Bootstrap subset', 'The part of the language that Stage 0 supports today.', [
     section('in-subset', 'In the subset', table(['Area', 'Guide'], [
       ['Nodes and <code>node main</code>', '<a href="#nodes">Nodes</a>'],
       ['<code>In</code> / <code>Out</code> ports and <code>.nod</code> siblings', '<a href="#nodes">Nodes</a>'],
@@ -152,7 +145,7 @@ window.OURO_DOCS = (() => {
       ['Builtins <code>Print</code> and <code>Exit</code>', '<a href="#api">Standard Library</a>']
     ])),
     section('out-subset', 'Not in Stage 0', li([
-      'A full memory management model. Native Stage 0 programs allocate from a fixed bump arena.',
+      'A full memory management model.',
       'Entity, variable, component and domain files (<code>.ent</code>, <code>.var</code>, <code>.comp</code>, <code>.dom</code>).',
       'A compiler written in Ouroboros itself.'
     ]))
@@ -198,13 +191,12 @@ window.OURO_DOCS = (() => {
     ['struct node', 'struct node P … end', OK, 'structs'],
     ['record node', 'record node R … end', OK, 'structs'],
     ['Field read / write', 'p.x / p.x = 1', OK, 'structs'],
-    ['Native PE/ELF', 'chimera build', OK, 'quickstart'],
     ['.ent / .var / .dom', '(post-bootstrap)', NO, 'bootstrap']
   ];
   const letters = [...new Set(FEATURES.map(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase()))].sort();
-  add('feature-index', 'Overview & Getting Started', 'Feature index (A–Z)', 'Every construct in Chimera Stage 0, with its status and a link to its guide.', [
+  add('feature-index', 'Overview & Getting Started', 'Feature index (A–Z)', 'Every construct in Stage 0, with its status and a link to its guide.', [
     section('fi-legend', 'Reading the index',
-      `<p>${OK} means the feature works in both the interpreter and native builds. ${NO} means it is planned for after the bootstrap subset. Builtins have their own <a href="#api">index</a>.</p>`
+      `<p>${OK} means the feature works today and runs in the <a href="#playground">Playground</a>. ${NO} means it is planned for after the bootstrap subset. Builtins have their own <a href="#api">index</a>.</p>`
       + `<div class="letter-jump">${letters.map(l => `<a href="#feature-index/fi-${l}">${l}</a>`).join('')}</div>`),
     ...letters.map(l => section(`fi-${l}`, l, table(['Feature', 'Syntax', 'Status', 'Guide'],
       FEATURES.filter(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase() === l)
@@ -214,7 +206,6 @@ window.OURO_DOCS = (() => {
 
   add('limitations', 'Overview & Getting Started', 'Known limitations & compiler notes', 'What Stage 0 cannot do yet, and rules that tend to surprise people coming from other languages.', [
     section('known-gaps', 'Stage 0 limitations', table(['Area', 'Behavior', 'Details'], [
-      ['Native heap arena', '256 KiB fixed bump-pointer arena; allocations are never freed', 'Exceeding 256 KiB exits with <code>CH3001</code> (exit code 3)'],
       ['Operator <code>^</code> vs <code>**</code>', '<code>^</code> is bitwise XOR; exponentiation is <code>**</code> only', '<code>2 ** -3</code> is <code>CH2220</code>'],
       ['<code>&lt;&lt;</code> / <code>&gt;&gt;</code> precedence', 'Shifts share precedence with <code>*</code>, <code>/</code>, <code>%</code> (tighter than <code>+</code> / <code>-</code>)', 'Parenthesize shifts when mixing with <code>+</code> or <code>-</code>'],
       ['Bitwise below comparisons', '<code>&amp;</code>, <code>^</code>, <code>|</code> bind looser than <code>==</code> / <code>&lt;</code>', 'Write <code>(mask &amp; 1) == 1</code>'],

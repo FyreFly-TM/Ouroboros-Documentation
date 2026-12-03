@@ -1,4 +1,4 @@
-/* Builtin catalog for Chimera Stage 0. */
+/* Builtin catalog for Stage 0. */
 window.OURO_API = (() => {
   const out = [];
   const add = (name, signature, family, guide, description, returns = '', status = '') =>
@@ -19,8 +19,8 @@ window.OURO_API = (() => {
     'Exit  ·  -[ cond -> Exit ]-',
     'Control',
     'stdlib-exit',
-    'Terminates the process immediately with exit code 1. Must appear standalone on its own line or as a guard arm target; wiring an input into Exit (such as 1 -> Exit) is rejected with CH2227.',
-    'Does not return (process exit code 1)',
+    'Ends the program immediately with exit code 1. Must appear standalone on its own line or as a guard arm target; wiring an input into Exit (such as 1 -> Exit) is rejected with CH2227.',
+    'Does not return (exit code 1)',
     'in Stage 0'
   );
 
