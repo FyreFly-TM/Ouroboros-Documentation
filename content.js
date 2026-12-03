@@ -117,7 +117,7 @@ window.OURO_DOCS = (() => {
   add('quickstart', 'Overview & Getting Started', 'Your first program', 'Open the Playground, then write and run your first Ouroboros program in your browser.', [
     section('open-playground', 'Open the Playground',
       `<p>All you need is a current browser. Open the <a href="#playground">Playground</a> and enter the access token the site owner gave you. The editor opens with a small program in it: press <strong>Run</strong>, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, and the program's output appears under the editor.</p>`
-      + note('Every example runs there', 'Each example in this handbook is in the Playground\'s <strong>Load an example</strong> list. Load one, run it, then change it and run it again.') + compBar()),
+      + note('Every example runs there', 'Each example in this handbook is in the Playground\'s <strong>Load an example</strong> list. Load one, run it, then change it and run it again. Your files stay in the browser between visits, and a program can span several files: see <a href="#playground/pg-workspace">Files and imports</a>.') + compBar()),
     section('hello', 'Your first program',
       `<p>A program starts at <code>node main</code>. Each line inside it is one statement, and <code>-&gt; Print</code> wires a value into the <code>Print</code> builtin, which writes it to the output. Type this program into the Playground and run it:</p>`
       + ex('quickstart/welcome-banner')),
@@ -210,6 +210,7 @@ window.OURO_DOCS = (() => {
       ['<code>&lt;&lt;</code> / <code>&gt;&gt;</code> precedence', 'Shifts share precedence with <code>*</code>, <code>/</code>, <code>%</code> (tighter than <code>+</code> / <code>-</code>)', 'Parenthesize shifts when mixing with <code>+</code> or <code>-</code>'],
       ['Bitwise below comparisons', '<code>&amp;</code>, <code>^</code>, <code>|</code> bind looser than <code>==</code> / <code>&lt;</code>', 'Write <code>(mask &amp; 1) == 1</code>'],
       ['Negative values that are not literals', '<code>-(200)</code> and <code>0 - 200</code> are expressions, so they are not range-checked and wrap at the declared width (a bare <code>-200</code> literal is range-checked)', 'Write the literal directly: <code>Int16 x := -200</code>'],
+      ['Recursion depth', 'Each node call that has not returned yet uses stack space; the Playground runs out after about 1,800 nested calls', 'Running out is <code>CH3002</code> at the call; loop with <code>~[ n &gt; 0 ]~&gt;</code> or <code>0..n ~&gt;</code> instead'],
       ['Side files', '<code>.ent</code> / <code>.var</code> / <code>.comp</code> / <code>.dom</code> are post-bootstrap', 'Only <code>.ouro</code> and <code>.nod</code> are active in Stage 0']
     ]))
   ]);

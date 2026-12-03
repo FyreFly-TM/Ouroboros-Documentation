@@ -69,7 +69,7 @@
 
   add('errors', 'Errors & Diagnostics', 'Errors & diagnostics', 'What the compiler reports for the mistakes people make most often, and the full list of Stage 0 error codes.', [
     section('err-intro', 'Reading a diagnostic',
-      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH2257</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
+      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH3002</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
       + code(["main.ouro:5:5: error CH2213: cannot feed 'label' (string) into port 'n' (Int64) of node 'Square'", "   |", " 5 |     label -> Square", "   |     ^^^^^ string", "   |", " reason: Port 'n' of node 'Square' is declared Int64, but the wire carries string.", "   help: pass an Int64 value, or declare the port as string: In[string n]", "", "1 error"].join("\n"), "Playground compiler output", "text")
       + li([
         "<strong>Header</strong>: the file that holds the mistake (<code>main.ouro</code>, or an imported file such as <code>geometry.nod</code> or <code>lib/shapes.nod</code>), the line and column, the code and a one-line summary that names the variable or value with its type.",
@@ -132,7 +132,8 @@
         [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty/port element type (<code>CH2252</code>), nested arrays (<code>CH2254</code>), mixed <code>>~</code> kinds'],
         [`${C('CH2257')}`, 'Semantic', 'A node on a call cycle (calls itself, or is part of a cycle of calls) has an untyped <code>Out[...]</code> port; write <code>Out[Type name]</code>'],
         [`${C('CH2255')}`, 'Semantic', '<code><-</code>, <code>>-</code>, or guard arm runs <code>Print</code> or a node declaring <code>In[...]</code> without inputs'],
-        [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm']
+        [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm'],
+        [`${C('CH3002')}`, 'Runtime', 'Out of stack space: recursion too deep (names the node and how many node calls were still open), or source nested too deeply; use a loop instead of deep recursion']
       ])
       + related([['tokens-keywords', 'Keywords'], ['tokens-operators', 'Operators'], ['optimization', 'Optimization Guide']]))
   ]);

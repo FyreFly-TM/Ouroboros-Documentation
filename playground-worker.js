@@ -1,5 +1,5 @@
 /* Web Worker that hosts the in-browser interpreter for one run.
-   playground.js creates a fresh worker per run and terminates it when the time limit passes. */
+   playground-engine.js creates a fresh worker per run; Stop terminates it, which ends a program that never finishes. */
 'use strict';
 
 // dotnet.js treats a worker without this flag as one of its own thread workers and never starts the runtime.
@@ -16,6 +16,8 @@ console.error = (...parts) => {
 };
 
 let runProgram = null;
+// The interpreter calls this while the program runs, so printed text reaches the page before the run ends.
+self.ouroPlaygroundOutput = text => self.postMessage({type: 'output', text});
 
 async function loadRuntime(key, bundle) {
   const files = bundleApi.unpack(await bundleApi.decrypt(bundle, key));
@@ -63,7 +65,7 @@ self.onmessage = async ({data}) => {
   }
   if (data.type === 'run') {
     try {
-      const json = runProgram(data.names, data.contents, data.maxOutputBytes);
+      const json = runProgram(data.names, data.contents, true);
       self.postMessage({type: 'result', result: JSON.parse(json)});
     } catch (error) {
       self.postMessage({type: 'crashed', reason: crashReason(error), message: String(error && error.message || error)});

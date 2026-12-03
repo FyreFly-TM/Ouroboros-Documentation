@@ -109,7 +109,41 @@ select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .pg-code textarea::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
 .pg-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;margin:8px 2px 0;font-size:11px;color:var(--muted)}
 .pg-meta .over{color:#e08a8a;font-weight:700}
-.pg-files{margin:10px 2px 0;border:1px solid var(--border,#2a3345);border-radius:8px;padding:8px 12px;font-size:13px}.pg-files>summary{cursor:pointer;font-weight:600}.pg-files[hidden]{display:none}.pg-file-name{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--muted)}.pg-file{margin:0;padding:10px 12px;overflow-x:auto;border-radius:6px;background:rgba(127,127,127,.12);font-size:12.5px;line-height:1.5}
+.button.danger{background:#c25b5b;border-color:#c25b5b;color:#fff}
+.pg-workspace{border:1px solid var(--border);border-radius:7px;background:var(--panel);overflow:hidden}
+.pg-workspace:focus-within{border-color:var(--accent)}
+.pg-workspace .pg-editor{border:0;border-top:1px solid var(--border);border-radius:0}
+.pg-filebar{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:6px 12px;padding:6px 8px 0}
+.pg-tabs{display:flex;flex:1 1 260px;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.pg-tab{display:inline-flex;flex:none;align-items:center;gap:6px;max-width:260px;padding:6px 12px;border:1px solid var(--border);border-bottom:0;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);font:12px/1.5 "Cascadia Code",Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-tab:hover{color:var(--text);background:var(--soft)}
+.pg-tab.is-active{background:var(--code);color:var(--text);border-color:var(--accent)}
+.pg-tab.has-error{box-shadow:inset 0 -2px 0 #e08a8a}
+.pg-tab-dir{opacity:.6}
+.pg-tab-entry{color:var(--accent);font-size:10px}
+.pg-tabs-empty{padding:6px 4px;font-size:12px;color:var(--muted)}
+.pg-filetools{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:6px}
+.pg-tool{padding:4px 10px;border:1px solid var(--border);border-radius:5px;background:transparent;font-size:12px;color:var(--text)}
+.pg-tool:hover:not(:disabled){border-color:var(--accent)}
+.pg-tool:disabled{opacity:.45;cursor:not-allowed}
+.pg-nameform{padding:10px 12px;border-top:1px solid var(--border)}
+.pg-nameform[hidden]{display:none}
+.pg-nameform label{display:block;margin-bottom:6px;font-size:12px;color:var(--muted)}
+.pg-nameform .pg-error{margin-top:6px}
+.pg-runbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.pg-runbar select{max-width:100%;min-width:0;padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:var(--code);font:12px "Cascadia Code",Consolas,monospace;color:var(--text)}
+.pg-runbar select:disabled{opacity:1;cursor:default}
+.pg-status{margin-left:auto}
+.pg-status.is-running{color:var(--accent)}
+.pg-status.is-running::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:pg-spin .8s linear infinite}
+@keyframes pg-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pg-status.is-running::before{animation:none}}
+.pg-code textarea::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.pg-code textarea:disabled{cursor:default}
+.pg-app .ex-out pre#pg-live{max-height:min(420px,60vh);overflow:auto}
+.pg-printed{margin:10px 0;font-size:12px;color:var(--muted)}
+.pg-printed>summary{cursor:pointer}
+.pg-printed pre{max-height:320px;overflow:auto;padding:10px 12px;border-radius:5px;background:var(--code);color:var(--text)}
 .pg-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
 .pg-pill{max-width:100%;padding:0 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;line-height:22px;color:var(--muted);overflow-wrap:anywhere}
 .pg-pill.ok{color:var(--accent);border-color:var(--accent)}
@@ -128,6 +162,6 @@ select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .ex-out pre.pg-diagtext{font-family:"Cascadia Code",Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.5;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:4}
 #pg-result{min-width:0}
 @supports(height:100dvh){.pg-editor{height:min(440px,62dvh)}}
-@media(max-width:760px){.pg-editor{--pg-fs:16px;--pg-lh:24px;height:min(360px,58vh);min-height:240px}.pg-actions{width:100%}.pg-actions .button{flex:1 1 auto;justify-content:center;min-height:44px}.pg-actions .button kbd{display:none}.pg-signin{padding:14px}.pg-row input{font-size:16px;min-height:44px;flex-basis:100%}.pg-row .button{flex:1 1 100%;justify-content:center}.pg-field select{font-size:16px;min-height:44px}.pg-gutter{padding:14px 8px 24px 8px;min-width:2.6em}.pg-meta{flex-direction:column}.pg-pill{line-height:28px;font-size:12px}.pg-diag{min-height:44px;padding:10px 13px;font-size:13px;align-items:center}.pg-diag-msg{flex-basis:100%}.pg-app .ex-out pre{max-height:min(320px,50vh);max-height:min(320px,50dvh);overflow:auto}}
+@media(max-width:760px){.pg-editor{--pg-fs:16px;--pg-lh:24px;height:min(360px,58vh);min-height:240px}.pg-actions{width:100%}.pg-actions .button{flex:1 1 auto;justify-content:center;min-height:44px}.pg-actions .button kbd{display:none}.pg-signin{padding:14px}.pg-row input{font-size:16px;min-height:44px;flex-basis:100%}.pg-row .button{flex:1 1 100%;justify-content:center}.pg-field select{font-size:16px;min-height:44px}.pg-gutter{padding:14px 8px 24px 8px;min-width:2.6em}.pg-meta{flex-direction:column}.pg-pill{line-height:28px;font-size:12px}.pg-diag{min-height:44px;padding:10px 13px;font-size:13px;align-items:center}.pg-diag-msg{flex-basis:100%}.pg-app .ex-out pre{max-height:min(320px,50vh);max-height:min(320px,50dvh);overflow:auto}.pg-filebar{padding:6px 6px 0}.pg-tabs{flex-basis:100%}.pg-tab{min-height:44px;padding:8px 14px;font-size:14px;max-width:70vw}.pg-filetools{width:100%}.pg-tool{flex:1 1 calc(33% - 4px);min-height:44px;font-size:14px}.pg-runbar{padding:8px 10px}.pg-runbar select{flex:1 1 60%;min-height:44px;font-size:16px}.pg-status{flex-basis:100%;margin-left:0}.pg-nameform input{font-size:16px}}
 @supports(height:100dvh){@media(max-width:760px){.pg-editor{height:min(360px,58dvh)}}}
 @media(pointer:coarse){.pg-editor{--pg-fs:16px;--pg-lh:24px}.pg-row input,.pg-field select,.nav-filter,.api-filter,#search-input{font-size:16px}}

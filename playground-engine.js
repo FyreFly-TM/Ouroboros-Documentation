@@ -1,5 +1,6 @@
 /* Playground engine: the stage 0 interpreter compiled to WebAssembly, shipped encrypted as playground-bundle.bin.
-   The token decrypts it in this tab; each run gets a fresh Web Worker that is terminated when the time limit passes. */
+   The token decrypts it in this tab. Each run gets a fresh Web Worker, so the page stays responsive however long a
+   program runs; stop() terminates the worker, which is the only way a program that never finishes ends. */
 window.OURO_PLAYGROUND_ENGINE = (() => {
   const BUNDLE_FILE = 'playground-bundle.bin';
   const WORKER_FILE = 'playground-worker.js';
@@ -37,7 +38,7 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
   }
 
   function stoppedResult(fields, started) {
-    return {exitCode: -1, stdout: '', stderr: '', diagnostics: [], timedOut: false, outputTruncated: false, memoryLimitExceeded: false, durationMs: Math.round(performance.now() - started), ...fields};
+    return {exitCode: -1, stdout: '', stderr: '', diagnostics: [], stopped: false, memoryLimitExceeded: false, durationMs: Math.round(performance.now() - started), ...fields};
   }
 
   const errorName = error => (error && error.name) || 'Error';
@@ -47,6 +48,7 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
     let bundle = null;
     let key = null;
     let warm = null;
+    let active = null;
 
     async function download() {
       let response;
@@ -68,7 +70,7 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
     }
 
     const engine = {
-      limits: null,
+      get running() { return active !== null; },
       async unlock(token) {
         if (!bundle) {
           const downloaded = await download();
@@ -88,15 +90,13 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
           bundle = null;
           return failure('PG-BAD', errorName(error));
         }
-        let manifest;
         try {
-          manifest = JSON.parse(new TextDecoder().decode(unlocked.files.get('playground.json')));
+          JSON.parse(new TextDecoder().decode(unlocked.files.get('playground.json')));
         } catch (error) {
           bundle = null;
           return failure('PG-BAD', `manifest: ${errorName(error)}`);
         }
         key = unlocked.key;
-        engine.limits = {timeoutSeconds: manifest.timeoutSeconds, maxSourceBytes: manifest.maxSourceBytes, maxOutputBytes: manifest.maxOutputBytes};
         warm = spawn();
         const ready = await warm.ready;
         if (!ready.ok) {
@@ -106,37 +106,54 @@ window.OURO_PLAYGROUND_ENGINE = (() => {
         }
         return {ok: true};
       },
-      async run(source, files = {}) {
+      /* Runs one program. names and contents list the workspace files with the entry .ouro file first; onOutput gets
+         printed text while the program runs. Only one program runs at a time. */
+      async run(names, contents, onOutput = () => {}) {
         if (!key) return {signOut: 'Enter your access token again.'};
+        if (active) return {problem: 'A program is already running. Stop it first.'};
+        let stopRequested = false;
+        const run = {stop: () => { stopRequested = true; }};
+        active = run;
         const slot = warm || spawn();
         warm = null;
         const ready = await slot.ready;
-        if (!ready.ok) {
+        if (!ready.ok || stopRequested) {
           slot.worker.terminate();
-          warm = spawn();
+          active = null;
+          if (key) warm = spawn();
+          if (stopRequested) return {result: stoppedResult({stopped: true}, performance.now())};
           const started = failure(ready.code, ready.detail);
           return {problem: started.message, code: started.code};
         }
-        const siblingNames = Object.keys(files).sort();
         const started = performance.now();
+        let printed = '';
         const outcome = await new Promise(resolve => {
-          const timer = setTimeout(() => resolve({type: 'timeout'}), engine.limits.timeoutSeconds * 1000);
-          slot.worker.onmessage = ({data}) => { clearTimeout(timer); resolve(data); };
-          slot.worker.onerror = event => { clearTimeout(timer); resolve({type: 'crashed', reason: 'crash', message: event.message}); };
-          slot.worker.postMessage({type: 'run', names: ['main.ouro', ...siblingNames], contents: [source, ...siblingNames.map(name => files[name])], maxOutputBytes: engine.limits.maxOutputBytes});
+          run.stop = () => resolve({type: 'stopped'});
+          slot.worker.onmessage = ({data}) => {
+            if (data.type !== 'output') { resolve(data); return; }
+            printed += data.text;
+            onOutput(data.text);
+          };
+          slot.worker.onerror = event => resolve({type: 'crashed', reason: 'crash', message: event.message});
+          slot.worker.postMessage({type: 'run', names, contents});
         });
         slot.worker.terminate();
+        active = null;
         if (key) warm = spawn();
-        if (outcome.type === 'result') return {result: {timedOut: false, ...outcome.result}};
-        if (outcome.type === 'timeout') return {result: stoppedResult({timedOut: true}, started)};
-        if (outcome.reason === 'memory') return {result: stoppedResult({memoryLimitExceeded: true, stderr: 'Out of memory.'}, started)};
-        if (outcome.reason === 'stack') return {problem: 'This program is nested too deeply to run in the browser. Reduce the nesting and run it again.'};
+        if (outcome.type === 'result') return {result: {stopped: false, ...outcome.result}};
+        if (outcome.type === 'stopped') return {result: stoppedResult({stopped: true, stdout: printed}, started)};
+        if (outcome.reason === 'memory') return {result: stoppedResult({memoryLimitExceeded: true, stdout: printed, stderr: 'Out of memory.'}, started)};
+        if (outcome.reason === 'stack') return {problem: 'This program ran out of stack space in the browser. Make its recursion or nesting shallower and run it again.'};
         const crashed = failure('PG-RUN', outcome.message || '');
         return {problem: crashed.message, code: crashed.code};
       },
+      /* Ends the running program; its run() call then reports stopped: true with the text printed so far. */
+      stop() {
+        if (active) active.stop();
+      },
       lock() {
         key = null;
-        engine.limits = null;
+        if (active) active.stop();
         if (warm) warm.worker.terminate();
         warm = null;
       }
