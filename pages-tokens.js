@@ -205,7 +205,7 @@
       'Declares a new mutable variable and infers its sticky type (or binds to an explicit type annotation). The annotation may be a scalar, a struct, an array (<code>Int32[]</code>) or a list (<code>Int64 List</code>).',
       'name := expr\nType name := expr\nInt32[] xs := [1, 2]\nPoint p := [1, 2] -< Point',
       ex('tokens-op/coloneq-min'), ex('tokens-op/coloneq-real'),
-      '<p>Using <code>:=</code> on an already declared name in the same scope triggers <code>CH2003</code>. Use <code>=</code> to update an existing mutable variable. An array literal declared with an array type is checked per element (<code>CH2210</code>, <code>CH2213</code>); a list has no literal, so <code>Int64 List ys := [1]</code> is <code>CH2213</code>.</p>',
+      '<p>Using <code>:=</code> on an already declared name in the same scope triggers <code>CH2003</code>. Use <code>=</code> to update an existing mutable variable. An array literal declared with an array type is checked per element (<code>CH2210</code>, <code>CH2213</code>); <code>[1]</code> always builds an array, so <code>Int64 List ys := [1]</code> is <code>CH2213</code>; write the list as <code>Int64 List[1]</code>.</p>',
       [['tokens-operators/op-eqcolon', '=:'], ['tokens-operators/op-assign', '='], ['bindings', 'Bindings Guide']]],
 
     ['op-eqcolon', '=:', 'Binding operator',
@@ -469,6 +469,13 @@
       '<p>Trailing commas inside brackets are rejected by the parser.</p>',
       [['tokens-punctuation/punct-lbracket', '['], ['wiring', 'Wiring Guide']]],
 
+    ['punct-colon', ':', 'Punctuation',
+      'Separates the names from the collection in a for-each header: <code>~[ s : xs ]~&gt;</code> or <code>~[ i, s : xs ]~&gt;</code>. Write spaces around it; <code>:=</code> and <code>=:</code> are separate tokens.',
+      '~[ s : scores ]~> body',
+      ex('tokens-punct/colon-min'), ex('tokens-punct/colon-real'),
+      '<p>A colon anywhere else is a syntax error. A header names one or two plain names before the colon (<code>CH1157</code>), and the part after it must be a list, an array or a range (<code>CH2268</code>).</p>',
+      [['tokens-punctuation/punct-whileopen', '~['], ['loops', 'Loops Guide']]],
+
     ['punct-guardopen', '-[', 'Guard delimiter',
       'Begins either a statement guard (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) or a variable-assignment guard (<code>Dest -[ cond &lt;- val1 | &lt;- val2 ]</code>).',
       '-[ cond -> Action | Fallback ]-\nx -[ cond <- val1 | <- val2 ]',
@@ -508,7 +515,7 @@
       'Closes the while-loop condition and runs the single target statement or node on each iteration while the condition stays <code>true</code>.',
       '~[ running ]~> Tick',
       ex('tokens-punct/whileclose-min'), ex('tokens-punct/whileclose-real'),
-      '<p>Only one target statement/node follows <code>]~&gt;</code>; put multi-step loop bodies inside a helper <code>node</code>.</p>',
+      '<p>One statement follows <code>]~&gt;</code> on the same line; when the line ends right after it, the lines below up to <code>end</code> are the body.</p>',
       [['tokens-punctuation/punct-whileopen', '~['], ['loops', 'Loops Guide']]],
 
     ['punct-comment', '//', 'Comment delimiter',

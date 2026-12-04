@@ -49,10 +49,13 @@
       + ex('guide/bindings-rebind-immut')
       + `<p>At top level, a <code>=</code> (or field assignment) is allowed only <em>above</em> <code>node main</code>, because top-level bindings are set up before <code>main</code> runs. Written after <code>node main</code> it is <code>CH1134</code>: put it above <code>node main</code> or inside a node body. Declarations with <code>:=</code> and <code>=:</code> after <code>node main</code> stay valid.</p>`
       + ex('errors/ch1134-file-scope-assign-after-main')),
+    section('node-names', 'Names that belong to nodes',
+      `<p>A node name is taken for the whole program. A binding, a <code>In[...]</code> or <code>Out[...]</code> port, a for-loop counter or a for-each name that is spelled like a node (yours, a struct or record, or the builtins <code>Print</code> and <code>Exit</code>) is <code>CH2270</code>, so <code>-&gt; Letter</code> and <code>Letter -&gt; ...</code> never read two ways. A name that differs only in case, such as <code>letter</code>, is a different name and is accepted.</p>`
+      + ex('errors/ch2270-binding-named-like-node'), true),
     section('interactions', 'Interactions with other features',
       `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
-  ]);
+  ], {badge: 'NEW'});
 
   add('types', 'Language Guide', 'Types & sticky typing', 'Fixed-width integers, floats, bool, char, string, promotion rules, and sticky types.', [
     section('concept', 'Concept',
@@ -65,7 +68,7 @@
       + ex('guide/types-floats-text')
       + `<p>Mixed numeric arithmetic promotes narrower types up to the wider numeric type: <code>Float64</code> beats <code>Float32</code>, any float beats any integer, and at the same width unsigned beats signed.</p>`
       + ex('guide/types-promotion')
-      + `<p>A declaration may name any type a typed port accepts: a scalar, an array (<code>Int32[] xs := [1, 2]</code>), a list (<code>Int64 List ys := Int64 List[]</code>), or a struct (<code>Point p := [1, 2] -&lt; Point</code>). A non-empty array literal is checked element by element against the element type (<code>CH2210</code> for a bare number that does not fit, <code>CH2213</code> for any other mismatch), and a list has no literal, so <code>Int64 List ys := [1, 2]</code> is <code>CH2213</code>.</p>`
+      + `<p>A declaration may name any type a typed port accepts: a scalar, an array (<code>Int32[] xs := [1, 2]</code>), a list (<code>Int64 List ys := Int64 List[]</code>), or a struct (<code>Point p := [1, 2] -&lt; Point</code>). A non-empty array literal is checked element by element against the element type (<code>CH2210</code> for a bare number that does not fit, <code>CH2213</code> for any other mismatch), and <code>[1, 2]</code> always builds an array, so <code>Int64 List ys := [1, 2]</code> is <code>CH2213</code>; write a list with its element type, <code>Int64 List[1, 2]</code>.</p>`
       + ex('guide/types-typed-collections')),
     section('edge-cases', 'Edge cases',
       `<p>Types are sticky. Once <code>doorArmed := false</code> makes the binding a <code>bool</code>, assigning a <code>string</code> to it later is a compile-time error (<code>CH2213</code>).</p>`
@@ -131,7 +134,7 @@
       + ex('errors/ch1139-print-wire-empty')
       + ex('errors/ch1145-print-wire-value-on-left')
       + ex('errors/ch1146-print-wire-two-expressions')
-      + ex('errors/ch1147-print-wire-target-not-yet')),
+      + ex('errors/ch1147-print-wire-target-not-yet'), true),
     section('edge-cases', 'Edge cases',
       `<p>Supplying more values than a node&#39;s <code>In[...]</code> ports fails with <code>CH2226</code>; supplying fewer leaves the remaining ports unbound. Feeding outputs from a zero-output node like <code>Print</code> into a variable also fails.</p>`
       + ex('guide/wiring-extra-inputs-err')
@@ -141,7 +144,7 @@
     section('interactions', 'Interactions with other features',
       `<p>Iteration arrows (<code>~&gt;</code>, <code>~&lt;</code>, <code>&lt;~</code>, <code>&gt;~</code>) extend these four shapes to ranges, while loops, and collections.</p>`
       + related([['nodes', 'Nodes'], ['collections', 'Collections & Iteration Arrows'], ['loops', 'Loops']]))
-  ]);
+  ], {badge: 'NEW'});
 
   add('guards', 'Language Guide', 'Conditionals & guards', 'Branch with statement guards (-[ ... ]-) and variable-assignment guards (x -[ ... ]).', [
     section('concept', 'Concept',
@@ -157,9 +160,10 @@
       + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
       + ex('guide/guards-multi-assign')
       + `<p>An arm with no condition is the fallback arm: it runs when no earlier arm holds. In an assignment guard write it as <code>&lt;- value</code>; in a statement guard write the bare node name. It must be the last arm. <code>true &lt;- value</code> means the same thing and stays valid.</p>`
-      + ex('guide/guards-fallback')
-      + `<p>An assignment guard can end with <code>]-&gt; Print</code> (or <code>] -&gt; Print</code>): the guard assigns as usual, then the final value of the destination is printed. When no arm holds, the destination keeps its old value and that value is printed. With a destination and <code>&lt;-</code> arms it is an assignment guard followed by a print; with nothing before <code>-[</code> it prints the bracket&#39;s expression instead (see the Wiring Guide).</p>`
-      + ex('guide/print-wire-guard-assign')),
+      + ex('guide/guards-fallback')),
+    section('print-guard', 'Printing the result: ]-> Print',
+      `<p>An assignment guard can end with <code>]-&gt; Print</code> (or <code>] -&gt; Print</code>): the guard assigns as usual, then the final value of the destination is printed. When no arm holds, the destination keeps its old value and that value is printed. With a destination and <code>&lt;-</code> arms it is an assignment guard followed by a print; with nothing before <code>-[</code> it prints the bracket&#39;s expression instead (see the <a href="#wiring/print-wire">print wire</a>).</p>`
+      + ex('guide/print-wire-guard-assign'), true),
     section('edge-cases', 'Edge cases & compile errors',
       note('Dest -[ vs cond -> ZeroArgNode — three strict guard compile errors',
         '<ul>'
@@ -179,11 +183,11 @@
     section('interactions', 'Interactions with other features',
       `<p>Statement guards can run inside helper nodes invoked from <code>~[cond]~&gt;</code> or <code>a..b ~&gt;</code> loops, and assignment guards can update declared <code>Out[...]</code> bindings or local variables.</p>`
       + related([['tokens-punctuation/punct-guardopen', '-[ punctuation'], ['stdlib-exit', 'Exit'], ['loops', 'Loops']]))
-  ]);
+  ], {badge: 'NEW'});
 
-  add('loops', 'Language Guide', 'Loops & iterations', 'While loops (~[cond]~>), half-open ranges (a..b ~>), ++/--, and nested helpers.', [
+  add('loops', 'Language Guide', 'Loops & iterations', 'While loops (~[cond]~>), for loops (~[init]~[cond]~[step]~>), for-each loops (~[ s : xs ]~>), half-open ranges (a..b ~>), break/continue, ++/--, and nested helpers.', [
     section('concept', 'Concept',
-      `<p>Ouroboros has two loop forms, plus iteration over collections: the while loop (<code>~[cond]~&gt; singleTarget</code>) and the half-open integer range loop (<code>start..end ~&gt; target</code>). Neither opens an <code>end</code> block. A loop drives one statement or one helper node.</p>`
+      `<p>Ouroboros has four loop forms, plus iteration over collections: the while loop (<code>~[cond]~&gt; body</code>), the for loop (<code>~[init]~[cond]~[step]~&gt; body</code>), the for-each loop (<code>~[ s : xs ]~&gt; body</code>) and the half-open integer range loop (<code>start..end ~&gt; target</code>). The body of a while, for or for-each loop is one statement on the line of <code>~&gt;</code>, or, when the line ends right after <code>~&gt;</code>, the lines below it up to an <code>end</code>. A range loop drives one helper node on the line of <code>~&gt;</code>.</p>`
       + compBar()),
     section('minimal', 'While loop',
       ex('guide/loops-while')),
@@ -192,14 +196,30 @@
       + ex('guide/loops-range')
       + `<p><code>++</code> and <code>--</code> mutate a numeric binding by 1 as standalone statements.</p>`
       + ex('guide/loops-incdec')
-      + `<p>To run multi-step bodies or nested loops, have the outer range feed a helper <code>node</code> that runs an inner loop.</p>`
+      + `<p>To run multi-step bodies from a range loop, have the range feed a helper <code>node</code> that runs an inner loop.</p>`
       + ex('guide/loops-nested')),
+    section('for', 'For loops',
+      `<p>A for loop has three parts joined by <code>]~[</code>: an initialisation, a condition and a step. All three are required. The initialisation runs once; each pass checks the condition, runs the body, then runs the step. The counter declared in the initialisation exists only inside the loop. Lists and arrays are numbered from 0, so <code>scores[i]</code> reads one element and <code>scores.Count</code> says how many there are.</p>`
+      + ex('guide/loops-for')
+      + `<p>Write the body on the lines below when <code>~&gt;</code> ends its line, and close it with <code>end</code>. <code>break</code> leaves the innermost loop and <code>continue</code> goes on to the next pass (a for loop still runs its step). Both can stand on their own line or be a guard arm target.</p>`
+      + ex('guide/loops-for-break'), true),
+    section('foreach', 'For-each loops',
+      `<p>A for-each loop visits every element of a list, an array or a range in order: <code>~[ s : scores ]~&gt; body</code>. Write two names to get the position first, counted from 0: <code>~[ i, s : scores ]~&gt; body</code>. Put spaces around the colon. The names exist only inside the loop (a name already bound in the node is <code>CH2003</code>), and each pass gets a fresh copy of the element, so assigning to either name is <code>CH2267</code>. The body is one statement on the line of <code>~&gt;</code>, or a block closed by <code>end</code>, and <code>break</code> and <code>continue</code> work as in a for loop.</p>`
+      + ex('guide/loops-foreach')
+      + `<p>A range is read half-open, so <code>1..10</code> visits 1 through 9. A block body can hold any statements, including guards.</p>`
+      + ex('guide/loops-foreach-block')
+      + `<p>While a loop walks <code>scores</code>, nothing may change that same binding: an assignment, an element assignment, <code>Insert</code>, <code>RemoveAt</code> or a refill stops the program with the run-time error <code>CH3004</code> (exit status 2), even inside a node the body calls. Edit a copy, or another list, instead. The source of a loop must be a list, an array or a range (<code>CH2268</code>); an empty source is <code>CH1151</code> and a header with a different number of names is <code>CH1157</code>.</p>`
+      + ex('guide/loops-foreach-err'), true),
+    section('range-sign', 'Ranges with a negative bound',
+      `<p>The two bounds of a range (<code>a..b ~&gt;</code> or <code>~[ i : a..b ]~&gt;</code>) are first converted to one common type. When that type is unsigned, a negative bound has no value in it and would wrap to a huge number, so the range would silently run no pass. A bound written as a negative literal is the compile error <code>CH2269</code>; any other negative bound stops the program with the run-time error <code>CH3005</code> before the first pass. <code>-1..3</code> (both <code>Int64</code>) and <code>0..UInt64 3</code> are unchanged and still run.</p>`
+      + ex('errors/ch2269-range-negative-unsigned'), true),
     section('edge-cases', 'Edge cases',
-      `<p>The while condition must be <code>bool</code> (<code>CH2223</code>). Writing <code>end</code> after <code>~[cond]~&gt;</code> is a parse error, and <code>++</code>/<code>--</code> cannot be used inside expressions or on <code>=:</code> variables.</p>`),
+      `<p>The while and for conditions must be <code>bool</code> (<code>CH2223</code>). A for header with fewer or more than three parts is <code>CH1152</code>; a part left empty is <code>CH1151</code>; the initialisation and the step must be a declaration, an assignment or <code>++</code>/<code>--</code> (<code>CH1155</code>). <code>break</code> and <code>continue</code> outside a loop, or in a node the loop only calls, are <code>CH2264</code>. A body that opens with <code>~&gt;</code> at the end of a line after a range or collection arrow (<code>a..b ~&gt;</code>, <code>xs ~&gt;</code>) is <code>CH1153</code>; use a for-each loop for a block body. <code>++</code>/<code>--</code> cannot be used inside expressions or on <code>=:</code> variables.</p>`
+      + ex('guide/loops-for-err')),
     section('interactions', 'Interactions with other features',
       `<p>For collection-driven loops (<code>xs ~&gt;</code>, <code>[as, bs] ~&lt;</code>, <code>xs &lt;~</code>, <code>&gt;~</code>), see the Collections guide.</p>`
       + related([['collections', 'Collections & Lists'], ['guards', 'Guards'], ['optimization', 'Optimization: ranges vs arrays']]))
-  ]);
+  ], {badge: 'NEW'});
 
   add('structs', 'Language Guide', 'Structs & records', 'Mutable struct node, immutable record node, value-copy semantics, and field access.', [
     section('concept', 'Concept',
@@ -231,13 +251,22 @@
       + ex('guide/collections-lists')
       + `<p><code>&gt;~</code> scatters multi-output producer streams into multiple lists, and <code>~&lt;</code> zips multiple collections element-by-element into a multi-input node.</p>`
       + ex('guide/collections-zip-scatter')),
+    section('indexing', 'List literals, indexing and editing',
+      `<p>Write a filled list with its element type before <code>List</code>: <code>Int64 List[70, 85, 92]</code>. <code>xs[i]</code> reads and <code>xs[i] = v</code> replaces an element of an array or a list, counting from 0 (assignment needs a binding declared with <code>:=</code>). <code>xs.Count</code> is the number of elements.</p>`
+      + ex('guide/collections-list-literal')
+      + `<p>A list also has three operations written as wire targets: <code>[0, 60] -&lt; scores.Insert</code> puts a value at an index, <code>(scores.Count - 1) -&gt; scores.RemoveAt</code> removes the element at an index, and <code>has := 85 -&gt; scores.Contains</code> answers whether a value is present. <code>(expr) -&gt; Node</code> feeds an expression to a node. A position outside the collection stops the program with the run-time error <code>CH3003</code>.</p>`
+      + ex('guide/collections-list-edit'), true),
+    section('growth', 'Lists grow as far as you need',
+      `<p>A list has no fixed size: it makes room as elements arrive, so a loop can add a hundred thousand elements and edit or remove them again. Copies stay independent, so <code>b := a</code> followed by an edit of <code>b</code> never changes <code>a</code>, however large the list. <code>Insert</code> at the end is cheap; <code>Insert</code> at the front and <code>RemoveAt(0)</code> move every element and take time proportional to <code>Count</code>.</p>`
+      + ex('guide/collections-growth'), true),
     section('edge-cases', 'Edge cases',
-      `<p>Mixing element types in an array literal causes <code>CH2250</code>. Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code>.</p>`
-      + ex('guide/collections-copy-err')),
+      `<p>Mixing element types in an array literal causes <code>CH2250</code>. An index must be an integer (<code>CH2259</code>), and only an array or list can be indexed (<code>CH2258</code>). Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code>.</p>`
+      + ex('guide/collections-copy-err')
+      + ex('guide/collections-index-err')),
     section('interactions', 'Interactions with other features',
       `<p>The <code>Print</code> reference shows how arrays and lists are formatted when you wire them to <code>Print</code>.</p>`
       + related([['stdlib-print', 'Print Reference'], ['loops', 'Loops'], ['optimization', 'Optimization: List aliasing']]))
-  ]);
+  ], {badge: 'NEW'});
 
   add('comments', 'Language Guide', 'Comments', 'Single-line // comments and why block comments are rejected.', [
     section('concept', 'Concept',

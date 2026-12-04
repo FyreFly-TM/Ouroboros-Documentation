@@ -1,8 +1,8 @@
 /* Patterns & Cookbook, Optimization Guide, and Errors & Diagnostics pages. */
 (() => {
-  const {add, section, compBar, ex, optPair, table, note, related, code, li, C} = window.OURO_DOC_HELPERS;
+  const {add, section, compBar, ex, optPair, table, note, related, code, li, C, NEWB} = window.OURO_DOC_HELPERS;
 
-  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Six short programs that combine structs, records, guards, loops, multi-file .nod modules, and collections.', [
+  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Seven short programs that combine structs, records, guards, loops, multi-file .nod modules, and collections.', [
     section('cb-intro', 'Combining Ouroboros features',
       `<p>Each recipe solves one small problem with Stage 0 features and comes with C++, C#, and Python versions.</p>`
       + compBar()),
@@ -23,7 +23,10 @@
       + ex('cookbook/rle-compressor')),
     section('cb-payroll', '6. Progressive tax bracket calculator (Float64, multi-arm guard)',
       `<p>Converts the income to <code>Float64</code> and picks the formula for its bracket with one multi-arm assignment guard.</p>`
-      + ex('cookbook/payroll-brackets')
+      + ex('cookbook/payroll-brackets')),
+    section('cb-grades', '7. Grade report (.nod module, for-each loop, break and continue)',
+      `<p>Walks a list of scores with <code>~[ i, s : scores ]~&gt;</code>, stops at the first negative score with <code>break</code>, skips scores above 100 with <code>continue</code>, and grades each one with a node imported from a <code>.nod</code> file.</p>`
+      + ex('cookbook/grade-report')
       + related([['optimization', 'Optimization Guide'], ['nodes', 'Nodes & Modules'], ['collections', 'Arrays & Lists']]))
   ]);
 
@@ -69,7 +72,7 @@
 
   add('errors', 'Errors & Diagnostics', 'Errors & diagnostics', 'What the compiler reports for the mistakes people make most often, and the full list of Stage 0 error codes.', [
     section('err-intro', 'Reading a diagnostic',
-      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH3002</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
+      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH3005</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
       + code(["main.ouro:5:5: error CH2213: cannot feed 'label' (string) into port 'n' (Int64) of node 'Square'", "   |", " 5 |     label -> Square", "   |     ^^^^^ string", "   |", " reason: Port 'n' of node 'Square' is declared Int64, but the wire carries string.", "   help: pass an Int64 value, or declare the port as string: In[string n]", "", "1 error"].join("\n"), "Playground compiler output", "text")
       + li([
         "<strong>Header</strong>: the file that holds the mistake (<code>main.ouro</code>, or an imported file such as <code>geometry.nod</code> or <code>lib/shapes.nod</code>), the line and column, the code and a one-line summary that names the variable or value with its type.",
@@ -106,7 +109,9 @@
       + ex('errors/ch2256-guard-unused-dest')
       + ex('errors/ch2227-exit-input')
       + ex('errors/ch2241-record-mut')
-      + ex('errors/ch2250-hetero-array')),
+      + ex('errors/ch2250-hetero-array')
+      + ex('errors/ch2269-range-negative-unsigned')
+      + ex('errors/ch2270-binding-named-like-node')),
     section('err-catalog', 'All Stage 0 diagnostic codes',
       `<p>Every code below is printed with a reason and a fix. The message also names the type of the variable or value involved for the semantic codes (<code>CH2201</code> onwards, where a value exists); lexical, syntax and import codes have no value to type, so they name the expected token or file instead.</p>`
       + table(['Code', 'Phase', 'Meaning'], [
@@ -130,11 +135,22 @@
         [`${C('CH2228')}–${C('CH2234')}`, 'Semantic', 'Iterative wire errors (<code>~<</code> arity/sources, <code><~</code>/<code>>~</code> target type, duplicate scatter target)'],
         [`${C('CH2240')}–${C('CH2246')}`, 'Semantic', 'Struct/record errors: constructor arity, <code>record</code> mutation (<code>CH2241</code>), unknown field, invoking type as node'],
         [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty/port element type (<code>CH2252</code>), nested arrays (<code>CH2254</code>), mixed <code>>~</code> kinds'],
+        [`${C('CH1139')}`, 'Parser', `${NEWB} Print wire with nothing between <code>-[</code> and <code>]-&gt;</code>`],
+        [`${C('CH1145')}–${C('CH1147')}`, 'Parser', `${NEWB} Print wire with a value before <code>-[</code> (<code>CH1145</code>), a second expression or a <code>|</code> arm in the bracket (<code>CH1146</code>), or a target other than <code>Print</code> (<code>CH1147</code>, not yet implemented)`],
+        [`${C('CH1151')}–${C('CH1157')}`, 'Parser', `${NEWB} Loop headers: an empty part or an empty for-each source (<code>CH1151</code>), a for header without three parts (<code>CH1152</code>), a block body after <code>a..b ~&gt;</code> or <code>xs ~&gt;</code> (<code>CH1153</code>), a block without <code>end</code> (<code>CH1154</code>), an initialisation or step that is not a declaration, assignment or <code>++</code>/<code>--</code> (<code>CH1155</code>), a missing <code>]~[</code> or <code>]~&gt;</code> (<code>CH1156</code>), or wrong names before the <code>:</code> of a for-each (<code>CH1157</code>)`],
+        [`${C('CH2258')}–${C('CH2263')}`, 'Semantic', `${NEWB} Lists and arrays: indexing something that is not a collection (<code>CH2258</code>), a non-integer index (<code>CH2259</code>), an unknown member (<code>CH2260</code>), <code>Insert</code> or <code>RemoveAt</code> on a fixed-length array (<code>CH2261</code>), the wrong number of inputs to a member (<code>CH2262</code>), or a member used as a value, or its answer thrown away (<code>CH2263</code>); <code>CH2266</code> is a member used on a name that is not a collection`],
+        [`${C('CH2264')}–${C('CH2265')}`, 'Semantic', `${NEWB} <code>break</code> or <code>continue</code> outside a loop, or in a node the loop only calls (<code>CH2264</code>), or with a value wired into it (<code>CH2265</code>)`],
+        [`${C('CH2267')}–${C('CH2268')}`, 'Semantic', `${NEWB} For-each: assigning to the element or index name (<code>CH2267</code>), or a source that is not a list, array or range (<code>CH2268</code>)`],
+        [`${C('CH2269')}`, 'Semantic', `${NEWB} A negative literal bound in a range that counts as an unsigned type`],
+        [`${C('CH2270')}`, 'Semantic', `${NEWB} A binding, port, loop counter or for-each name spelled like a node`],
         [`${C('CH2257')}`, 'Semantic', 'A node on a call cycle (calls itself, or is part of a cycle of calls) has an untyped <code>Out[...]</code> port; write <code>Out[Type name]</code>'],
         [`${C('CH2255')}`, 'Semantic', '<code><-</code>, <code>>-</code>, or guard arm runs <code>Print</code> or a node declaring <code>In[...]</code> without inputs'],
         [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm'],
+        [`${C('CH3003')}`, 'Runtime', `${NEWB} A list or array position outside the collection (<code>Insert</code> accepts 0 up to <code>Count</code>)`],
+        [`${C('CH3004')}`, 'Runtime', `${NEWB} A list or array changed while a for-each loop is still going over it; loop over a copy instead`],
+        [`${C('CH3005')}`, 'Runtime', `${NEWB} A negative range bound that is not a literal, when the range counts as an unsigned type`],
         [`${C('CH3002')}`, 'Runtime', 'Out of stack space: recursion too deep (names the node and how many node calls were still open), or source nested too deeply; use a loop instead of deep recursion']
       ])
       + related([['tokens-keywords', 'Keywords'], ['tokens-operators', 'Operators'], ['optimization', 'Optimization Guide']]))
-  ]);
+  ], {badge: 'NEW'});
 })();

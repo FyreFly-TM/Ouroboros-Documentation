@@ -31,17 +31,20 @@
   const storedClosed = store.get('ouro-docs-closed', []);
   let closedGroups = Array.isArray(storedClosed) ? storedClosed : [];
   store.remove('ouro-docs-open');
+  const navBadge = p => p.badge ? `<span class="new-badge">${esc(p.badge)}</span>` : '';
+  function navLink(p, q, pinned) {
+    let text = esc(label(p));
+    if (q) { const i = text.toLowerCase().indexOf(q); if (i >= 0) text = text.slice(0, i) + '<mark>' + text.slice(i, i + q.length) + '</mark>' + text.slice(i + q.length); }
+    return `<a class="nav-link${pinned ? ' nav-pinned' : ''}" href="#${p.id}" data-page="${p.id}">${text}${navBadge(p)}</a>`;
+  }
   function renderNav(filter = '') {
     const q = filter.toLowerCase().trim();
-    const html = groups.map(group => {
-      const list = pages.filter(p => p.group === group && (!q || navText.get(p.id).includes(q)));
+    const pinnedHtml = pages.filter(p => p.pinned && (!q || navText.get(p.id).includes(q))).map(p => navLink(p, q, true)).join('');
+    const html = pinnedHtml + groups.map(group => {
+      const list = pages.filter(p => !p.pinned && p.group === group && (!q || navText.get(p.id).includes(q)));
       if (!list.length) return '';
       const open = q || !closedGroups.includes(group) || list.some(p => p.id === currentPage);
-      const links = list.map(p => {
-        let text = esc(label(p));
-        if (q) { const i = text.toLowerCase().indexOf(q); if (i >= 0) text = text.slice(0, i) + '<mark>' + text.slice(i, i + q.length) + '</mark>' + text.slice(i + q.length); }
-        return `<a class="nav-link" href="#${p.id}" data-page="${p.id}">${text}</a>`;
-      }).join('');
+      const links = list.map(p => navLink(p, q, false)).join('');
       return `<details class="nav-group" data-group="${esc(group)}"${open ? ' open' : ''}><summary>${esc(group)}<span class="nav-count">${list.length}</span></summary><div class="nav-group-links">${links}</div></details>`;
     }).join('');
     $('navigation').innerHTML = html || '<div class="nav-empty">No pages match. Try the search (Ctrl K).</div>';
@@ -164,7 +167,7 @@
       $('breadcrumb').innerHTML = `<span>Documentation</span><span>›</span><span>${esc(page.group)}</span><span>›</span><span>${esc(label(page))}</span>`;
       const words = plain(page.sections.join(' ')).split(' ').length;
       const header = page.hero
-        ? `<div class="hero"><img class="hero-logo" src="logo-320.png" alt="" width="190" height="201"><p class="eyebrow">BOOTSTRAP SUBSET · STAGE 0</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><div class="badge-row"><span class="badge accent">Runs in your browser</span><span class="badge">Nodes &amp; arrows</span><span class="badge">Sticky types</span><span class="badge">Self-hosting path</span></div><div class="button-row"><a class="button" href="#quickstart">Get started <span>→</span></a><a class="button secondary" href="#wiring">Wiring &amp; Print <span>↗</span></a><a class="button secondary" href="#feature-index">Feature index <span>↗</span></a><a class="button secondary" href="#playground">Playground <span>↗</span></a></div></div>`
+        ? `<div class="hero"><img class="hero-logo" src="logo-320.png" alt="" width="190" height="201"><p class="eyebrow">BOOTSTRAP SUBSET · STAGE 0</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><div class="badge-row"><span class="badge accent">Runs in your browser</span><span class="badge">Nodes &amp; arrows</span><span class="badge">Sticky types</span><span class="badge">Self-hosting path</span></div><div class="button-row"><a class="button" href="#quickstart">Get started <span>→</span></a><a class="button secondary" href="#whats-new">What&#39;s new <span class="new-badge">NEW</span></a><a class="button secondary" href="#wiring">Wiring &amp; Print <span>↗</span></a><a class="button secondary" href="#feature-index">Feature index <span>↗</span></a><a class="button secondary" href="#playground">Playground <span>↗</span></a></div></div>`
         : `<p class="eyebrow">${esc(page.group)}</p><h1>${esc(page.title)}</h1><p class="lead">${esc(page.description)}</p><p class="reading-meta">${Math.max(2, Math.ceil(words / 180))} min read · Stage 0</p>`;
       $('article').innerHTML = header + '<details class="mini-toc"><summary>On this page</summary><nav id="mini-toc"></nav></details>' + page.sections.join('');
       applyCompareMode($('article'), compareMode);
@@ -173,7 +176,7 @@
       $('article').querySelectorAll('h1,h2,h3,h4').forEach(heading => { heading.tabIndex = -1; heading.style.scrollMarginTop = '100px'; });
       $('article').querySelectorAll('h2 .section-link').forEach(a => { a.href = `#${page.id}/${a.parentElement.id}`; });
       const headings = [...$('article').querySelectorAll('h2[id]')];
-      const tocLinks = headings.map(h => `<a href="#${page.id}/${h.id}" data-section="${h.id}">${esc(h.childNodes[0].textContent)}</a>`).join('');
+      const tocLinks = headings.map(h => `<a href="#${page.id}/${h.id}" data-section="${h.id}">${esc(h.childNodes[0].textContent)}${h.querySelector('.new-badge') ? '<span class="new-badge">NEW</span>' : ''}</a>`).join('');
       $('toc').innerHTML = tocLinks;
       $('mini-toc').innerHTML = tocLinks;
       if (headings.length < 2) $('article').querySelector('.mini-toc').remove();

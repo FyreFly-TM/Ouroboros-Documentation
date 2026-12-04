@@ -2449,5 +2449,148 @@ window.OURO_EXAMPLES = {
                                                 "cpp":  "// Send the value to another function instead:\nshow(1 + 2);\n",
                                                 "cs":  "// Send the value to another function instead:\nShow(1 + 2);\n",
                                                 "py":  "# Send the value to another function instead:\nshow(1 + 2)\n"
-                                                }
+                                                },
+    "guide/collections-list-literal":  {
+                                           "title":  "List literal, indexing and Count",
+                                           "ouro":  "node main\n    scores := Int64 List[70, 85, 92]\n    scores[1] = 88\n    [scores[0], \" \", scores[1], \" \", scores[2], \" of \", scores.Count, \"\\n\"] -\u003c Print\nend\n",
+                                           "output":  "70 88 92 of 3\n",
+                                           "exit":  0,
+                                           "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e scores{70, 85, 92};\n    scores[1] = 88;\n    std::cout \u003c\u003c scores[0] \u003c\u003c \u0027 \u0027 \u003c\u003c scores[1] \u003c\u003c \u0027 \u0027 \u003c\u003c scores[2] \u003c\u003c \" of \" \u003c\u003c scores.size() \u003c\u003c \"\\n\";\n}\n",
+                                           "cs":  "var scores = new List\u003clong\u003e { 70, 85, 92 };\nscores[1] = 88;\nConsole.Write($\"{scores[0]} {scores[1]} {scores[2]} of {scores.Count}\\n\");\n",
+                                           "py":  "scores = [70, 85, 92]\nscores[1] = 88\nprint(f\"{scores[0]} {scores[1]} {scores[2]} of {len(scores)}\")\n"
+                                       },
+    "guide/collections-list-edit":  {
+                                        "title":  "List Insert, RemoveAt and Contains",
+                                        "ouro":  "node main\n    scores := Int64 List[70, 85, 92]\n    [0, 60] -\u003c scores.Insert\n    (scores.Count - 1) -\u003e scores.RemoveAt\n    has := 85 -\u003e scores.Contains\n    gone := 92 -\u003e scores.Contains\n    scores -\u003e Print\n    [has, \" \", gone, \"\\n\"] -\u003c Print\nend\n",
+                                        "output":  "Index 0 [60]\nIndex 1 [70]\nIndex 2 [85]\ntrue false\n",
+                                        "exit":  0,
+                                        "cpp":  "#include \u003calgorithm\u003e\n#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e scores{70, 85, 92};\n    scores.insert(scores.begin() + 0, 60);\n    scores.erase(scores.begin() + (scores.size() - 1));\n    bool has = std::find(scores.begin(), scores.end(), 85) != scores.end();\n    bool gone = std::find(scores.begin(), scores.end(), 92) != scores.end();\n    for (size_t i = 0; i \u003c scores.size(); ++i) std::cout \u003c\u003c \"Index \" \u003c\u003c i \u003c\u003c \" [\" \u003c\u003c scores[i] \u003c\u003c \"]\\n\";\n    std::cout \u003c\u003c std::boolalpha \u003c\u003c has \u003c\u003c \u0027 \u0027 \u003c\u003c gone \u003c\u003c \"\\n\";\n}\n",
+                                        "cs":  "var scores = new List\u003clong\u003e { 70, 85, 92 };\nscores.Insert(0, 60);\nscores.RemoveAt(scores.Count - 1);\nbool has = scores.Contains(85);\nbool gone = scores.Contains(92);\nfor (int i = 0; i \u003c scores.Count; i++) Console.Write($\"Index {i} [{scores[i]}]\\n\");\nConsole.Write($\"{has.ToString().ToLower()} {gone.ToString().ToLower()}\\n\");\n",
+                                        "py":  "scores = [70, 85, 92]\nscores.insert(0, 60)\ndel scores[len(scores) - 1]\nhas = 85 in scores\ngone = 92 in scores\nfor i, v in enumerate(scores):\n    print(f\"Index {i} [{v}]\")\nprint(str(has).lower(), str(gone).lower())\n"
+                                    },
+    "guide/collections-index-err":  {
+                                        "title":  "Compile error: a string used as an index",
+                                        "ouro":  "node main\n    xs := [1, 2]\n    xs[\"a\"] -\u003e Print\nend\n",
+                                        "errorCode":  "CH2259",
+                                        "errorLine":  3,
+                                        "output":  "main.ouro:3:8: error CH2259: an index must be an integer, got string\n   |\n 3 |     xs[\"a\"] -\u003e Print\n   |        ^^^ string\n   |\n reason: Elements are numbered from 0 and the position is an integer, but this index has type\n         string.\n   help: use an integer: scores[1] or scores[i]\n\n1 error\n",
+                                        "cpp":  "// C++: std::vector::operator[] does not accept a std::string index\n",
+                                        "cs":  "// C#: a List\u003cT\u003e index must be an int; a string does not compile\n",
+                                        "py":  "# Python: a str index raises TypeError at run time (mypy rejects it earlier)\n"
+                                    },
+    "guide/loops-for":  {
+                            "title":  "For loop over a list",
+                            "ouro":  "node main\n    scores := Int64 List[70, 85, 92]\n    scores[1] = 88\n    [0, 60] -\u003c scores.Insert\n    (scores.Count - 1) -\u003e scores.RemoveAt\n    ~[i := 0]~[i \u003c scores.Count]~[i++]~\u003e [i, \": \", scores[i], \"\\n\"] -\u003c Print\nend\n",
+                            "output":  "0: 60\n1: 70\n2: 88\n",
+                            "exit":  0,
+                            "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e scores{70, 85, 92};\n    scores[1] = 88;\n    scores.insert(scores.begin(), 60);\n    scores.pop_back();\n    for (long long i = 0; i \u003c (long long)scores.size(); i++) std::cout \u003c\u003c i \u003c\u003c \": \" \u003c\u003c scores[i] \u003c\u003c \"\\n\";\n}\n",
+                            "cs":  "var scores = new List\u003clong\u003e { 70, 85, 92 };\nscores[1] = 88;\nscores.Insert(0, 60);\nscores.RemoveAt(scores.Count - 1);\nfor (long i = 0; i \u003c scores.Count; i++) Console.Write($\"{i}: {scores[(int)i]}\\n\");\n",
+                            "py":  "scores = [70, 85, 92]\nscores[1] = 88\nscores.insert(0, 60)\ndel scores[-1]\ni = 0\nwhile i \u003c len(scores):\n    print(f\"{i}: {scores[i]}\")\n    i += 1\n"
+                        },
+    "guide/loops-for-break":  {
+                                  "title":  "break and continue in a for loop",
+                                  "ouro":  "node main\n    ~[i := 0]~[i \u003c 6]~[i++]~\u003e\n        -[ i == 1 -\u003e continue ]-\n        -[ i == 4 -\u003e break ]-\n        [i, \" \"] -\u003c Print\n    end\n    \"\\n\" -\u003e Print\nend\n",
+                                  "output":  "0 2 3 \n",
+                                  "exit":  0,
+                                  "cpp":  "#include \u003ciostream\u003e\nint main() {\n    for (long long i = 0; i \u003c 6; i++) {\n        if (i == 1) continue;\n        if (i == 4) break;\n        std::cout \u003c\u003c i \u003c\u003c \u0027 \u0027;\n    }\n    std::cout \u003c\u003c \"\\n\";\n}\n",
+                                  "cs":  "for (long i = 0; i \u003c 6; i++)\n{\n    if (i == 1) continue;\n    if (i == 4) break;\n    Console.Write($\"{i} \");\n}\nConsole.Write(\"\\n\");\n",
+                                  "py":  "for i in range(6):\n    if i == 1:\n        continue\n    if i == 4:\n        break\n    print(i, end=\" \")\nprint()\n"
+                              },
+    "guide/loops-for-err":  {
+                                "title":  "Compile error: a for header with two parts",
+                                "ouro":  "node main\n    ~[i := 0]~[i \u003c 3]~\u003e i -\u003e Print\nend\n",
+                                "errorCode":  "CH1152",
+                                "errorLine":  2,
+                                "output":  "main.ouro:2:5: error CH1152: a for-loop header has three parts, but this one has 2\n   |\n 2 |     ~[i := 0]~[i \u003c 3]~\u003e i -\u003e Print\n   |     ^^\n   |\n reason: A for loop is written ~[init]~[condition]~[step]~\u003e body, and this header has 2 parts.\n   help: write all three parts: ~[i := 0]~[i \u003c 3]~[i++]~\u003e Print; a loop with only a condition is a\n         while loop: ~[i \u003c 3]~\u003e Print\n\n1 error\n",
+                                "cpp":  "// C++: for (long long i = 0; i \u003c 3;) leaves the step empty; Ouroboros needs all three parts\n",
+                                "cs":  "// C#: for (long i = 0; i \u003c 3;) leaves the step empty; Ouroboros needs all three parts\n",
+                                "py":  "# Python has no three-part loop header\n"
+                            },
+    "guide/loops-foreach":  {
+        "title":  "For-each loop over a list, with and without the position",
+        "ouro":  "node main\n    scores := Int64 List[92, 58, 85]\n    ~[ s : scores ]~\u003e [s, \" \"] -\u003c Print\n    \"\\n\" -\u003e Print\n    ~[ i, s : scores ]~\u003e [i, \":\", s, \" \"] -\u003c Print\n    \"\\n\" -\u003e Print\nend\n",
+        "output":  "92 58 85 \n0:92 1:58 2:85 \n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e scores{92, 58, 85};\n    for (long long s : scores) std::cout \u003c\u003c s \u003c\u003c \u0027 \u0027;\n    std::cout \u003c\u003c \"\\n\";\n    for (size_t i = 0; i \u003c scores.size(); ++i) std::cout \u003c\u003c i \u003c\u003c \u0027:\u0027 \u003c\u003c scores[i] \u003c\u003c \u0027 \u0027;\n    std::cout \u003c\u003c \"\\n\";\n}\n",
+        "cs":  "long[] scores = [92, 58, 85];\nforeach (var s in scores) Console.Write($\"{s} \");\nConsole.Write(\"\\n\");\nfor (int i = 0; i \u003c scores.Length; i++) Console.Write($\"{i}:{scores[i]} \");\nConsole.Write(\"\\n\");\n",
+        "py":  "scores = [92, 58, 85]\nfor s in scores: print(s, end=\" \")\nprint()\nfor i, s in enumerate(scores): print(f\"{i}:{s}\", end=\" \")\nprint()\n"
+    },
+    "guide/loops-foreach-block":  {
+        "title":  "For-each loop over a range with a block body, continue and break",
+        "ouro":  "node main\n    total := 0\n    ~[ n : 1..10 ]~\u003e\n        -[ n % 2 == 0 -\u003e continue | n \u003e 7 -\u003e break ]-\n        total = total + n\n    end\n    total -\u003e Print\n    \"\\n\" -\u003e Print\nend\n",
+        "output":  "16\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\nint main() {\n    long long total = 0;\n    for (long long n = 1; n \u003c 10; n++) {\n        if (n % 2 == 0) continue;\n        if (n \u003e 7) break;\n        total += n;\n    }\n    std::cout \u003c\u003c total \u003c\u003c \"\\n\";\n}\n",
+        "cs":  "long total = 0;\nfor (long n = 1; n \u003c 10; n++)\n{\n    if (n % 2 == 0) continue;\n    if (n \u003e 7) break;\n    total += n;\n}\nConsole.Write($\"{total}\\n\");\n",
+        "py":  "total = 0\nfor n in range(1, 10):\n    if n % 2 == 0:\n        continue\n    if n \u003e 7:\n        break\n    total += n\nprint(total)\n"
+    },
+    "guide/loops-foreach-err":  {
+        "title":  "Compile error: assigning to the element of a for-each loop",
+        "ouro":  "node main\n    ~[ s : [1, 2] ]~\u003e\n        s = 5\n    end\nend\n",
+        "errorCode":  "CH2267",
+        "errorLine":  3,
+        "output":  "main.ouro:3:9: error CH2267: \u0027s\u0027 is the element of a for-each loop and cannot be assigned\n   |\n 3 |         s = 5\n   |         ^\n   |\n reason: A for-each loop gives \u0027s\u0027 a fresh value on every pass, so changing it would change nothing\n         but the current pass.\n   help: copy it to a binding you own and change that: copy := s\n\n1 error\n",
+        "cpp":  "// C++: a range-for variable declared by value (for (long long s : xs)) is a copy too; Ouroboros rejects the assignment\n",
+        "cs":  "// C#: assigning to a foreach variable is error CS1656; Ouroboros reports CH2267\n",
+        "py":  "# Python lets the loop variable be reassigned; Ouroboros does not\n"
+    },
+    "tokens-punct/colon-min":  {
+        "title":  "The colon separates the names from the collection",
+        "ouro":  "node main\n    ~[ s : [1, 2, 3] ]~\u003e s -\u003e Print\nend\n",
+        "output":  "123",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\nint main() { for (long long s : {1, 2, 3}) std::cout \u003c\u003c s; }\n",
+        "cs":  "foreach (var s in new long[] { 1, 2, 3 }) Console.Write(s);\n",
+        "py":  "for s in [1, 2, 3]: print(s, end=\"\")\n"
+    },
+    "tokens-punct/colon-real":  {
+        "title":  "Position and element before the colon",
+        "ouro":  "node main\n    names := string List[\"Maya\", \"Owen\"]\n    ~[ i, name : names ]~\u003e [i, \": \", name, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "0: Maya\n1: Owen\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003cstd::string\u003e names{\"Maya\", \"Owen\"};\n    for (size_t i = 0; i \u003c names.size(); ++i) std::cout \u003c\u003c i \u003c\u003c \": \" \u003c\u003c names[i] \u003c\u003c \"\\n\";\n}\n",
+        "cs":  "string[] names = [\"Maya\", \"Owen\"];\nfor (int i = 0; i \u003c names.Length; i++) Console.Write($\"{i}: {names[i]}\\n\");\n",
+        "py":  "names = [\"Maya\", \"Owen\"]\nfor i, name in enumerate(names): print(f\"{i}: {name}\")\n"
+    },
+    "cookbook/grade-report":  {
+        "title":  "Grade report with a .nod module, a for-each loop, break and continue",
+        "ouro":  "Import \"grades.nod\"\n\nnode main\n    scores := Int64 List[92, 58, 85, 101, 74, -1, 66]\n    graded := 0\n    passed := 0\n    total := 0\n\n    ~[i, s : scores]~\u003e\n        -[ s \u003c 0 -\u003e break | s \u003e 100 -\u003e continue ]-\n        grade := s -\u003e Letter\n        [i, \": \", s, \" \", grade, \"\\n\"] -\u003c Print\n        pass := 0\n        pass -[ s \u003e= 70 \u003c- 1 ]\n        passed = passed + pass\n        graded = graded + 1\n        total = total + s\n    end\n\n    [\"graded=\", graded, \" passed=\", passed, \" total=\", total, \"\\n\"] -\u003c Print\n    -[ passed == graded ]-\u003e Print\nend\n",
+        "nod":  {
+            "grades.nod":  "node Letter In[score] Out[grade]\n    grade := \"F\"\n    grade -[ score \u003e= 90 \u003c- \"A\" | score \u003e= 80 \u003c- \"B\" | score \u003e= 70 \u003c- \"C\" ]\nend\n"
+        },
+        "output":  "0: 92 A\n1: 58 F\n2: 85 B\n4: 74 C\ngraded=4 passed=3 total=309\nfalse",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nstd::string letter(long long score) { return score \u003e= 90 ? \"A\" : score \u003e= 80 ? \"B\" : score \u003e= 70 ? \"C\" : \"F\"; }\nint main() {\n    std::vector\u003clong long\u003e scores{92, 58, 85, 101, 74, -1, 66};\n    long long graded = 0, passed = 0, total = 0;\n    for (size_t i = 0; i \u003c scores.size(); ++i) {\n        long long s = scores[i];\n        if (s \u003c 0) break;\n        if (s \u003e 100) continue;\n        std::cout \u003c\u003c i \u003c\u003c \": \" \u003c\u003c s \u003c\u003c \" \" \u003c\u003c letter(s) \u003c\u003c \"\\n\";\n        if (s \u003e= 70) passed++;\n        graded++;\n        total += s;\n    }\n    std::cout \u003c\u003c \"graded=\" \u003c\u003c graded \u003c\u003c \" passed=\" \u003c\u003c passed \u003c\u003c \" total=\" \u003c\u003c total \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c (passed == graded ? \"true\" : \"false\");\n}\n",
+        "cs":  "string Letter(long score) =\u003e score \u003e= 90 ? \"A\" : score \u003e= 80 ? \"B\" : score \u003e= 70 ? \"C\" : \"F\";\nlong[] scores = [92, 58, 85, 101, 74, -1, 66];\nlong graded = 0, passed = 0, total = 0;\nfor (int i = 0; i \u003c scores.Length; i++)\n{\n    long s = scores[i];\n    if (s \u003c 0) break;\n    if (s \u003e 100) continue;\n    Console.Write($\"{i}: {s} {Letter(s)}\\n\");\n    if (s \u003e= 70) passed++;\n    graded++;\n    total += s;\n}\nConsole.Write($\"graded={graded} passed={passed} total={total}\\n\");\nConsole.Write(passed == graded ? \"true\" : \"false\");\n",
+        "py":  "def letter(score): return \"A\" if score \u003e= 90 else \"B\" if score \u003e= 80 else \"C\" if score \u003e= 70 else \"F\"\nscores = [92, 58, 85, 101, 74, -1, 66]\ngraded = passed = total = 0\nfor i, s in enumerate(scores):\n    if s \u003c 0: break\n    if s \u003e 100: continue\n    print(f\"{i}: {s} {letter(s)}\")\n    if s \u003e= 70: passed += 1\n    graded += 1\n    total += s\nprint(f\"graded={graded} passed={passed} total={total}\")\nprint(\"true\" if passed == graded else \"false\", end=\"\")\n"
+    },
+    "errors/ch2269-range-negative-unsigned":  {
+                                                  "title":  "Compile error: a negative bound in an unsigned range",
+                                                  "ouro":  "node main\n    UInt64 limit := 3\n    ~[ i : -1..limit ]~\u003e i -\u003e Print\nend\n",
+                                                  "errorCode":  "CH2269",
+                                                  "errorLine":  3,
+                                                  "output":  "main.ouro:3:12: error CH2269: range bound -1 is negative, but the range counts as UInt64\n   |\n 3 |     ~[ i : -1..limit ]~\u003e i -\u003e Print\n   |            ^\n   |\n reason: A range \u0027a..b\u0027 first converts both bounds to one common type, and here that type is UInt64,\n         which holds no negative numbers; -1 would wrap to a huge value and the range would run no\n         pass.\n   help: start at 0 or above, or make both bounds signed: 0..UInt64 3 or -1..3\n\n1 error\n",
+                                                  "cpp":  "// C++: for (unsigned long long i = -1; i \u003c limit; i++) wraps -1 to the largest value and silently runs no pass; Ouroboros rejects the range\n",
+                                                  "cs":  "// C#: ulong i = -1 does not compile for a constant (error CS0031); Ouroboros reports CH2269 for the same mistake\n",
+                                                  "py":  "# Python integers never wrap, so range(-1, 3) simply starts at -1; Ouroboros rejects a negative bound when the range counts as unsigned\n"
+                                              },
+    "errors/ch2270-binding-named-like-node":  {
+                                                  "title":  "Compile error: a binding named like a node",
+                                                  "ouro":  "node Letter In[x]\n    x -\u003e Print\nend\n\nnode main\n    Letter := 5\nend\n",
+                                                  "errorCode":  "CH2270",
+                                                  "errorLine":  6,
+                                                  "output":  "main.ouro:6:5: error CH2270: \u0027Letter\u0027 is the name of a node and cannot name a binding\n   |\n 6 |     Letter := 5\n   |     ^^^^^^\n   |\n reason: \u0027Letter\u0027 already stands for the node \u0027Letter\u0027, and a binding, loop name or port with the\n         same spelling would make \u0027-\u003e Letter\u0027 and \u0027Letter -\u003e ...\u0027 read two ways.\n   help: choose a name no node uses: myLetter := ...\n\n1 error\n",
+                                                  "cpp":  "// C++: a local variable may hide a function of the same name; Ouroboros rejects a binding named like a node\n",
+                                                  "cs":  "// C#: a local variable may share its name with a method; Ouroboros reports CH2270 for a binding named like a node\n",
+                                                  "py":  "# Python lets a variable shadow a function name (Letter = 5); Ouroboros rejects a binding named like a node\n"
+                                              },
+    "guide/collections-growth":  {
+                                     "title":  "A list grows past any fixed size",
+                                     "ouro":  "node main\n    xs := Int64 List[]\n    ~[i := 0]~[i \u003c 100000]~[i++]~\u003e [xs.Count, i * 2] -\u003c xs.Insert\n    last := xs[xs.Count - 1]\n    [xs.Count, \" \", last, \"\\n\"] -\u003c Print\nend\n",
+                                     "output":  "100000 199998\n",
+                                     "exit":  0,
+                                     "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e xs;\n    for (long long i = 0; i \u003c 100000; ++i) xs.insert(xs.begin() + xs.size(), i * 2);\n    long long last = xs[xs.size() - 1];\n    std::cout \u003c\u003c xs.size() \u003c\u003c \u0027 \u0027 \u003c\u003c last \u003c\u003c \"\\n\";\n}\n",
+                                     "cs":  "var xs = new List\u003clong\u003e();\nfor (long i = 0; i \u003c 100000; i++) xs.Insert(xs.Count, i * 2);\nlong last = xs[xs.Count - 1];\nConsole.Write($\"{xs.Count} {last}\\n\");\n",
+                                     "py":  "xs = []\nfor i in range(100000):\n    xs.insert(len(xs), i * 2)\nlast = xs[len(xs) - 1]\nprint(len(xs), last)\n"
+    }
 };

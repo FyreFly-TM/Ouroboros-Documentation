@@ -10,10 +10,13 @@ window.OURO_DOCS = (() => {
     `<div class="callout ${warning ? 'warning' : ''}"><strong>${title}</strong>${text}</div>`;
   const table = (headers, rows) =>
     `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const section = (id, title, body) =>
-    `<section><h2 id="${id}">${title}<a class="section-link" href="#${id}" aria-label="Link to ${esc(title)}">#</a></h2>${body}</section>`;
-  const add = (id, group, title, description, sections, extra = {}) =>
-    pages.push({id, group, title, description, sections, ...extra});
+  const NEWB = '<span class="new-badge">NEW</span>';
+  const section = (id, title, body, isNew = false) =>
+    `<section><h2 id="${id}">${title}${isNew ? NEWB : ''}<a class="section-link" href="#${id}" aria-label="Link to ${esc(title)}">#</a></h2>${body}</section>`;
+  const add = (id, group, title, description, sections, extra = {}) => {
+    const page = {id, group, title, description, sections, ...extra};
+    if (extra.first) pages.unshift(page); else pages.push(page);
+  };
   const card = (id, icon, title, text) =>
     `<a class="card" href="#${id}"><span class="card-arrow">↗</span><span class="card-icon">${icon}</span><h3>${title}</h3><p>${text}</p></a>`;
   const li = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -80,13 +83,14 @@ window.OURO_DOCS = (() => {
   };
 
   window.OURO_DOC_HELPERS = {
-    pages, esc, C, code, note, table, section, add, card, li, related, st, OK, NO,
+    pages, esc, C, code, note, table, section, add, card, li, related, st, OK, NO, NEWB,
     compBar, ex, tokEntry, optPair
   };
 
   add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is a language of nodes and arrows. Each example on this site shows the output the Playground prints for it, next to the same program in C++, C#, and Python.', [
     section('choose-path', 'Choose your section',
-      `<div class="cards three">`
+      note('New in Stage 0', 'Print wires, list literals with indexing and editing, for and for-each loops, <code>break</code> and <code>continue</code>, and lists that grow as far as you need are all here now. <a href="#whats-new">See what&#39;s new</a>.')
+      + `<div class="cards three">`
       + `${card('quickstart', '01', 'Overview & Getting Started', 'Open the Playground, write your first program, and run it in your browser.')}`
       + `${card('tokens-keywords', 'Aa', 'Token Reference', 'Every keyword, operator, punctuation mark, and literal, with two examples each.')}`
       + `${card('nodes', '◇', 'Language Guide', 'Nodes, bindings, types, wiring, guards, loops, structs, and lists.')}`
@@ -142,6 +146,9 @@ window.OURO_DOCS = (() => {
       ['Loops <code>~[cond]~&gt;</code>, <code>a..b ~&gt;</code>, <code>xs ~&gt;</code>, <code>~&lt;</code>, <code>&lt;~</code>, <code>&gt;~</code>', '<a href="#loops">Loops</a>'],
       ['Mutable <code>struct node</code> and immutable <code>record node</code>', '<a href="#structs">Structs</a>'],
       ['Arrays, typed empties, growable <code>List[]</code>', '<a href="#collections">Collections</a>'],
+      ['Print wire <code>-[ expr ]-&gt; Print</code> and guard-assign <code>]-&gt; Print</code>', '<a href="#wiring">Wiring</a> &middot; <a href="#guards">Guards</a>'],
+      ['For loops, for-each loops, <code>break</code> and <code>continue</code>', '<a href="#loops">Loops</a>'],
+      ['List literals, indexing, <code>Insert</code>, <code>RemoveAt</code>, <code>Contains</code> and <code>Count</code>', '<a href="#collections">Collections</a>'],
       ['Builtins <code>Print</code> and <code>Exit</code>', '<a href="#api">Standard Library</a>']
     ])),
     section('out-subset', 'Not in Stage 0', li([
@@ -177,14 +184,23 @@ window.OURO_DOCS = (() => {
     ['Single take-out', 'x <- Node', OK, 'wiring'],
     ['Fork-out', 'Node >- [A, B]', OK, 'wiring'],
     ['Print', '… -> Print / -< Print', OK, 'stdlib-print'],
+    ['Print wire', '-[ expr ]-> Print', OK, 'wiring', true],
+    ['Guard-assign print', 'x -[ c <- v ]-> Print', OK, 'guards', true],
     ['Exit', 'Exit / -[ c -> Exit ]-', OK, 'stdlib-exit'],
     ['Guards (statement)', '-[ cond -> N | M ]-', OK, 'guards'],
     ['Guards (assign)', 'x -[ cond <- v | … ]', OK, 'guards'],
     ['While loop', '~[ cond ]~> Node', OK, 'loops'],
     ['Range loop', 'a..b ~> Node', OK, 'loops'],
+    ['For loop', '~[i := 0]~[i < 3]~[i++]~> body', OK, 'loops', true],
+    ['For-each loop', '~[ s : xs ]~> body / ~[ i, s : xs ]~> body', OK, 'loops', true],
+    ['break / continue', 'break / continue in a loop body', OK, 'loops', true],
     ['Increment / decrement', 'x++ / x--', OK, 'loops'],
     ['Arrays', '[1, 2, 3]', OK, 'collections'],
     ['Typed empties', 'Float64[] / string List[]', OK, 'collections'],
+    ['List literal', 'Int64 List[70, 85, 92]', OK, 'collections', true],
+    ['Index and element assignment', 'xs[i] / xs[i] = v', OK, 'collections', true],
+    ['Insert / RemoveAt / Contains', '[i, v] -< xs.Insert / i -> xs.RemoveAt / v -> xs.Contains', OK, 'collections', true],
+    ['Count', 'xs.Count', OK, 'collections', true],
     ['Zip feed', '[as, bs] ~< Node', OK, 'collections'],
     ['Append / refill', 'xs <~ Producer', OK, 'collections'],
     ['Scatter outs', 'Producer >~ [as, bs]', OK, 'collections'],
@@ -201,7 +217,7 @@ window.OURO_DOCS = (() => {
     ...letters.map(l => section(`fi-${l}`, l, table(['Feature', 'Syntax', 'Status', 'Guide'],
       FEATURES.filter(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase() === l)
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(f => [f[0], C(f[1]), f[2], `<a href="#${f[3]}">{{title:${f[3]}}}</a>`]))))
+        .map(f => [f[0], C(f[1]), f[4] ? `${f[2]} ${NEWB}` : f[2], `<a href="#${f[3]}">{{title:${f[3]}}}</a>`]))))
   ]);
 
   add('limitations', 'Overview & Getting Started', 'Known limitations & compiler notes', 'What Stage 0 cannot do yet, and rules that tend to surprise people coming from other languages.', [
