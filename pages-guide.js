@@ -16,6 +16,20 @@
       + ex('guide/nodes-typed-ports')
       + `<p>Nodes can be split across files with <code>Import "File.nod"</code> lines at the top of a file, before any node (<code>CH1137</code> otherwise). The path is a quoted string relative to the importing file. Only imported <code>.nod</code> files are compiled; a <code>.nod</code> file that is not imported is ignored, even in the same directory. A <code>.nod</code> file may import other <code>.nod</code> files, and every file is loaded once, even through a cycle. A missing file is <code>CH2007</code>, a path that is not a relative <code>.nod</code> path is <code>CH2008</code>, and a malformed line, such as a lowercase <code>import</code>, is <code>CH1138</code>. The imported files are compiled first, together, and the <code>.ouro</code> file is compiled against them: <code>.nod</code> nodes are public helpers that the <code>.ouro</code> file and other <code>.nod</code> files can call, but a <code>.nod</code> node can never call a node or use a type that only the <code>.ouro</code> file declares (<code>CH2006</code>), because <code>.nod</code> files are not meant to call <code>.ouro</code> nodes. Errors in the <code>.nod</code> files are reported before errors in the <code>.ouro</code> file, and node names must be unique across the program (<code>CH2003</code>, reported at the later declaration, which is the <code>.ouro</code> copy when the other is in a <code>.nod</code> file). A node of one <code>.ouro</code> file is not visible to a different <code>.ouro</code> file, even in the same directory (<code>CH2005</code>). A <code>.nod</code> file may contain only <code>Import</code> lines, <code>node</code>, <code>struct node</code> and <code>record node</code> declarations and comments; any other file-scope content, such as a binding, a wire or <code>Exit</code>, is <code>CH1135</code>, and a node named <code>main</code> in a <code>.nod</code> file is <code>CH1136</code>: <code>main</code> belongs to the <code>.ouro</code> file.</p>`
       + ex('guide/nodes-multifile')),
+    section('return', 'Leaving a node early with return',
+      `<p><code>return</code> on a line of its own stops the node at that point: nothing after it runs, even from inside loops, and the node completes with its outputs as they are. Write it as a guard arm, <code>-[ cond -&gt; return ]-</code>, to leave only when a condition holds. Every <code>Out</code> port must already have a value at the <code>return</code>, so set a default first.</p>`
+      + ex('guide/return-early')
+      + `<p>The caller carries on after the call, and <code>return</code> in <code>main</code> ends <code>main</code> normally (status <code>0</code>); <code>Exit</code> is what stops the whole program. A <code>return</code> before an output has a value is <code>CH2287</code>, a value wired into it is <code>CH2288</code>, and a <code>return</code> outside a node is <code>CH2289</code>.</p>`
+      + ex('errors/ch2287-return-before-output'), true),
+    section('node-values', 'Node values: node ... end as a value',
+      `<p>A node written without a name, after <code>:=</code>, is a value you can keep in a binding, pass to another node and call. <code>f := node In[Int64 x] Out[Int64 y] ... end</code> needs at least one <code>In</code> port, exactly one <code>Out</code> port, and a type on every port. The type of a port that takes or returns one is <code>node</code>. Call it with a wire, <code>v -&gt; f</code> or <code>[a, b] -&lt; f</code>, in a declaration or an assignment.</p>`
+      + ex('guide/node-value-adder')
+      + `<p>The node value keeps the bindings it names from the node around it: it shares them, it does not copy them, so a change made inside it is seen outside, and a change made outside before the call is seen inside. It keeps them for as long as it exists, even after the node that made it has finished. Each time the line that makes it runs, it is a new node value with its own captured bindings. A port a node value declares hides an outer name that is spelled the same.</p>`
+      + ex('guide/node-value-compose-and-counter')
+      + `<p>A node value has no In port: <code>CH2306</code>. It has no <code>Out</code> port or several: <code>CH2307</code>. A port has no type: <code>CH2308</code>. A binding that holds a node value cannot be assigned or changed: <code>CH2309</code>. A node value can be bound, passed to a <code>node</code> port and returned in a <code>node</code> <code>Out</code> port; used as an operand, a list item, in <code>Print</code> or in a comparison it is <code>CH2310</code>. The wrong number of inputs is <code>CH2311</code>, and a call written where a node name stands, such as a statement on its own, is <code>CH2312</code>; keep the output with <code>r := 1 -&gt; f</code>. Lists, struct fields and optionals of node values are not supported, nor is calling a node value that was returned by a call through another node value.</p>`
+      + ex('errors/ch2306-node-value-without-an-input')
+      + ex('errors/ch2309-node-value-reassigned')
+      + ex('errors/ch2310-print-a-node-value'), true),
     section('edge-cases', 'Edge cases',
       `<p>Leaving an <code>Out[...]</code> port unset on a path that runs emits a <code>CH2101</code> warning and skips downstream consumers wired from that output. Duplicate node or port names fail with <code>CH2003</code>, and unknown port types fail with <code>CH2005</code> (or <code>CH2252</code> for unknown collection element types).</p>`
       + ex('guide/nodes-unset-out')
@@ -51,7 +65,11 @@
       + ex('errors/ch1134-file-scope-assign-after-main')),
     section('node-names', 'Names that belong to nodes',
       `<p>A node name is taken for the whole program. A binding, a <code>In[...]</code> or <code>Out[...]</code> port, a for-loop counter or a for-each name that is spelled like a node (yours, a struct or record, or the builtins <code>Print</code> and <code>Exit</code>) is <code>CH2270</code>, so <code>-&gt; Letter</code> and <code>Letter -&gt; ...</code> never read two ways. A name that differs only in case, such as <code>letter</code>, is a different name and is accepted.</p>`
-      + ex('errors/ch2270-binding-named-like-node'), true),
+      + ex('errors/ch2270-binding-named-like-node')
+      + `<p>Three words are reserved for the language, and no binding, port, loop name or struct field may be spelled like them: <code>none</code> (<code>CH2313</code>), <code>Pi</code> (<code>CH2285</code>) and <code>List</code> (<code>CH2318</code>). A node cannot take the name of a built-in either: <code>Text</code>, <code>Format</code>, the casts and <code>Pi</code> are <code>CH2271</code>.</p>`
+      + ex('errors/ch2313-binding-named-none')
+      + ex('errors/ch2285-binding-named-pi')
+      + ex('errors/ch2318-list-is-a-reserved-name'), true),
     section('interactions', 'Interactions with other features',
       `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
       + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
@@ -70,6 +88,70 @@
       + ex('guide/types-promotion')
       + `<p>A declaration may name any type a typed port accepts: a scalar, an array (<code>Int32[] xs := [1, 2]</code>), a list (<code>Int64 List ys := Int64 List[]</code>), or a struct (<code>Point p := [1, 2] -&lt; Point</code>). A non-empty array literal is checked element by element against the element type (<code>CH2210</code> for a bare number that does not fit, <code>CH2213</code> for any other mismatch), and <code>[1, 2]</code> always builds an array, so <code>Int64 List ys := [1, 2]</code> is <code>CH2213</code>; write a list with its element type, <code>Int64 List[1, 2]</code>.</p>`
       + ex('guide/types-typed-collections')),
+    section('conversions', 'Text, formatting, casts and parsing',
+      `<p>Values change type only where you say so. <code>Text</code> joins any scalars into one string, <code>Format</code> shapes a number with a specification written as a string literal (<code>D</code> pads decimal digits, <code>X</code> and <code>x</code> write hexadecimal, <code>F</code> fixes the digits after the point, each with an optional count), and <code>value -&gt; Type</code> casts between numbers and <code>char</code>.</p>`
+      + ex('guide/conversions-text-format')
+      + `<p>A cast never fails: an integer wraps to the target width (<code>300 -&gt; UInt8</code> is 44), a float truncates toward zero and clamps at the <code>Int64</code> limits, and <code>x -&gt; char</code> takes the low 16 bits. A <code>bool</code> or <code>string</code> is not castable (<code>CH2277</code>).</p>`
+      + ex('guide/conversions-casts')
+      + `<p><code>text -&gt; Int64.Parse</code> reads an optional sign and digits only and stops the program with <code>CH3006</code> for anything else. <code>text -&gt; Int64.TryParse &gt;- [ok, value]</code> never stops: <code>ok</code> says whether the text was a number and <code>value</code> is 0 when it was not.</p>`
+      + ex('guide/conversions-parse')
+      + `<p>A specification that does not fit the value, such as <code>"D2"</code> for a float, is <code>CH2276</code>; an unknown letter or a count above 30 is <code>CH2275</code>; a specification that is not a literal is <code>CH2274</code>. <code>Text</code>, <code>Format</code>, <code>Int64.Parse</code> and the casts produce a value, so they must feed a binding and cannot stand alone as a statement (<code>CH2272</code>), and a node cannot take one of their names (<code>CH2271</code>).</p>`
+      + ex('errors/ch2276-format-decimal-of-a-float')
+      + ex('errors/ch2277-convert-text-to-integer'), true),
+    section('strings', 'String members',
+      `<p>A string has a <code>Length</code> (counted in 16-bit units) and can be indexed with <code>s[i]</code>, which gives a <code>char</code>. <code>Trim</code> (space, tab, line feed, carriage return), <code>ToUpper</code> and <code>ToLower</code> (ASCII letters only) are written like fields. <code>Split</code>, <code>SplitNonEmpty</code>, <code>Contains</code>, <code>IndexOf</code>, <code>Substring</code>, <code>Replace</code> and <code>PadLeft</code> take inputs through a wire from a string name: <code>"," -&gt; line.Split</code> or <code>[0, 5] -&lt; line.Substring</code>.</p>`
+      + ex('guide/strings-members')
+      + `<p><code>Split</code> keeps empty pieces and <code>SplitNonEmpty</code> drops them; <code>IndexOf</code> gives -1 when the text is absent; <code>Substring</code> takes a start and a length and stops the program (<code>CH3007</code>) when they leave the string; an empty separator or pattern stops it with <code>CH3008</code>. <code>[separator, items] -&lt; Join</code> writes every element of a list of numbers, chars, bools or strings as text between separators.</p>`
+      + ex('guide/strings-split-words')
+      + `<p><code>IsDigit</code> and <code>IsLetter</code> take one <code>char</code> and answer whether it is an ASCII digit or letter. A string cannot be changed in place, so <code>s[0] = 'x'</code> is <code>CH2283</code>; build a new string instead.</p>`
+      + ex('guide/strings-char-classes')
+      + `<p>A member the string does not have is <code>CH2279</code>, and a member written the wrong way (a wire member as a field, or a field-style member with a wire) is <code>CH2280</code>.</p>`
+      + ex('errors/ch2279-unknown-string-member'), true),
+    section('io', 'Console, arguments and files',
+      `<p><code>argv &lt;- Args</code> fills a <code>string List[]</code> with the arguments the program was started with (not counting the program itself). <code>answer &lt;- ReadLine</code> reads one line of standard input without its line ending, and gives an empty string when the input has ended; <code>"Your age? " -&gt; NextLine</code> prints a prompt and then reads the next line, which is how a program asks several questions in a row (<code>ReadLine</code>, like every node without inputs, runs once and keeps its answer). <code>TempDir</code> is the folder for temporary files, and <code>[folder, "name.txt"] -&lt; PathJoin</code> joins a folder and a file name with the right separator.</p>`
+      + `<p><code>path -&gt; ReadLines</code> gives the lines of a text file (a line ends at <code>\\n</code>, <code>\\r\\n</code> or <code>\\r</code>, the last line needs no ending), <code>[path, lines] -&lt; WriteLines</code> replaces the file with the lines, each followed by a line feed, and <code>path -&gt; DeleteFile</code> removes it (a file that is not there is fine). Files are UTF-8; bytes that are not valid UTF-8 read as <code>U+FFFD</code>, and a leading byte order mark is dropped. In the Playground there are no arguments, the input is empty and the files live in memory for the run.</p>`
+      + ex('guide/io-console-and-files')
+      + `<p>A file that cannot be read, written or deleted stops the program with <code>CH3009</code>, <code>CH3010</code> or <code>CH3011</code> and names the path. A node cannot take the name of a built-in such as <code>ReadLine</code> (<code>CH2271</code>).</p>`
+      + ex('guide/io-sum-file')
+      + ex('errors/ch2271-node-named-like-readline'), true),
+    section('exit-codes', 'Exit codes and standard error',
+      `<p><code>Exit</code> alone stops the program with status <code>1</code>. <code>code -&gt; Exit</code> stops it with the integer you give, so a script can tell why the program ended: <code>0</code> is success, any other value is a failure. Only the low eight bits count, so <code>256</code> is <code>0</code> and <code>-1</code> is <code>255</code>. <code>PrintError</code> writes like <code>Print</code> but to standard error, which keeps messages out of the normal output.</p>`
+      + ex('guide/exit-codes')
+      + `<p>The code must be one integer. A float, string, bool, char or collection, or an arrow other than a single <code>-&gt;</code>, is <code>CH2227</code>. <code>PrintError</code> has no output, so <code>x := 1 -&gt; PrintError</code> is <code>CH2221</code> like <code>Print</code>.</p>`
+      + ex('errors/ch2227-exit-input'), true),
+    section('math', 'Math: Abs, Min, Max, Clamp, Sqrt, rounding and Pi',
+      `<p><code>x -&gt; Abs</code> is the size of a number without its sign. <code>[a, b] -&lt; Min</code> and <code>[a, b] -&lt; Max</code> give the smaller and the larger of two values, and <code>[value, low, high] -&lt; Clamp</code> pulls a value into the range from <code>low</code> to <code>high</code>. All the values of one call are numbers of the same type and the answer has that type: a bare literal does not change to the type of the other values, so <code>[x, 3] -&lt; Min</code> with an <code>Int32</code> <code>x</code> needs <code>3 -&gt; Int32</code>. <code>Abs</code> of the smallest value of a signed type wraps to itself, as negating it does.</p>`
+      + ex('guide/math-nodes')
+      + `<p><code>Sqrt</code>, <code>Floor</code>, <code>Ceil</code> and <code>Round</code> take a <code>Float64</code> (an integer is widened) and give a <code>Float64</code>. <code>Sqrt</code> of a negative number is <code>NaN</code>; <code>Round</code> sends a half away from zero (<code>2.5</code> is <code>3</code>, <code>-2.5</code> is <code>-3</code>), and a rounding never answers <code>-0</code>. <code>Pi</code> is the <code>Float64</code> constant <code>3.141592653589793</code>.</p>`
+      + ex('guide/math-rounding')
+      + ex('guide/math-circle-area')
+      + `<p>A value that is not a number, or values of two types, is <code>CH2284</code>; too few values for the node is <code>CH2286</code>; <code>Pi</code> cannot name a binding, port, loop counter or struct field (<code>CH2285</code>), and these names cannot be used for a node (<code>CH2271</code>).</p>`
+      + ex('errors/ch2284-min-of-mixed-types')
+      + ex('errors/ch2286-min-with-one-value')
+      + ex('errors/ch2285-binding-named-pi'), true),
+    section('optionals', 'Optional values: Int64? and none',
+      `<p>A type followed directly by <code>?</code> holds a value or nothing: <code>Int64? index := none</code>. <code>none</code> is the absent value and takes the optional type of the place it is stored into. A plain value stored into an optional becomes present, under the store rule of its own type. <code>x == none</code> and <code>x != none</code> test for presence. <code>a ?? b</code> is the value of <code>a</code> when it has one and <code>b</code> otherwise, and <code>a?.Length</code> reads a member only when <code>a</code> has a value. <code>Print</code> and <code>Text</code> write <code>none</code> for an absent value and the value itself otherwise.</p>`
+      + ex('guide/optional-find')
+      + ex('guide/optional-members')
+      + `<p>Optional numbers, <code>bool</code>, <code>char</code>, <code>string</code>, enums, structs and records are supported; optional lists, arrays and struct fields, and <code>T??</code>, are <code>CH2295</code>. A <code>none</code> with no optional type to take is <code>CH2296</code>. <code>??</code> or <code>?.</code> on a value that is not optional is <code>CH2297</code>. Arithmetic, ordering, logic, comparing two optionals and a plain <code>.</code> on an optional are <code>CH2298</code>. A fallback of the wrong type is <code>CH2299</code>, and comparing a non-optional with <code>none</code> is <code>CH2300</code>. A stray <code>?</code> is <code>CH1160</code>. <code>none</code> is reserved: a binding, port, loop name or struct field named <code>none</code> is <code>CH2313</code>.</p>`
+      + ex('errors/ch2313-binding-named-none')
+      + ex('errors/ch2296-none-without-a-type')
+      + ex('errors/ch2298-optional-arithmetic'), true),
+    section('try-catch', 'Try, catch, finally and Raise',
+      `<p>A typed try builds a <code>T Result</code>: <code>r := try Int64</code> … <code>n -&gt; Ok</code> … <code>catch msg</code> … <code>msg -&gt; Err</code> … <code>finally</code> … <code>end</code>. Raise with <code>"message" -&gt; Raise</code>, or as a guard arm <code>-[ cond -&gt; Raise ]-</code> (message <code>raised</code>). <code>msg -&gt; Raise</code> in a catch rethrows after <code>finally</code>; <code>msg -&gt; Err</code> stays a Result value. Catch and finally are optional; without a catch, a Raise escapes.</p>`
+      + ex('guide/try-typed-result')
+      + `<p>A bare <code>try</code> is a statement for side effects: catch can print and <code>Exit</code>, and <code>finally</code> still runs before the leave. An uncaught Raise stops the program with <code>CH3015</code> (exit 2). A bare try used as a value is <code>CH2325</code>, a typed try path without <code>-&gt; Ok</code> or <code>-&gt; Err</code> is <code>CH2326</code>, and a bad Raise form is <code>CH2324</code>.</p>`
+      + ex('guide/try-bare-catch')
+      + ex('errors/ch2325-bare-try-as-value')
+      + ex('errors/ch2326-missing-yield')
+      + ex('errors/ch3015-uncaught-raise'), true),
+    section('results', 'Result values: Int64 Result',
+      `<p>A <code>T Result</code> holds a value or an error message. <code>value -&gt; Ok</code> makes a result that holds the value, and <code>&quot;message&quot; -&gt; Err</code> makes an error; an error takes the result type of the binding, port or guard target it is stored into. A result has three members: <code>r.IsOk</code>, <code>r.Error</code> (the message, empty for an ok result) and <code>r.Value</code>. <code>fallback -&gt; r.ValueOr</code> gives the value of an ok result and the fallback otherwise. Reading <code>r.Value</code> of an error stops the program with <code>CH3012</code>, so test <code>IsOk</code> first or use <code>ValueOr</code>.</p>`
+      + ex('guide/result-safe-divide')
+      + ex('guide/result-pass-error-up')
+      + `<p>A result holds a number, <code>bool</code>, <code>char</code> or <code>string</code>; any other payload type is <code>CH2301</code>. <code>Ok</code> takes one value of those types and <code>Err</code> takes one <code>string</code> (<code>CH2302</code>). An <code>Err</code> with no result type to take is <code>CH2303</code>. A whole result cannot be printed (<code>CH2304</code>); print its members. <code>ValueOr</code> used as a field, as a statement or with the wrong inputs, and a field member used as a wire, are <code>CH2305</code>. A file with its own node called <code>Ok</code> or <code>Err</code> uses that node instead.</p>`
+      + ex('errors/ch2303-err-without-a-type')
+      + ex('errors/ch2304-print-a-result'), true),
     section('edge-cases', 'Edge cases',
       `<p>Types are sticky. Once <code>doorArmed := false</code> makes the binding a <code>bool</code>, assigning a <code>string</code> to it later is a compile-time error (<code>CH2213</code>).</p>`
       + ex('guide/types-sticky-mismatch')
@@ -135,6 +217,11 @@
       + ex('errors/ch1145-print-wire-value-on-left')
       + ex('errors/ch1146-print-wire-two-expressions')
       + ex('errors/ch1147-print-wire-target-not-yet'), true),
+    section('chain', 'Wire chain: inputs in, several outputs out',
+      `<p>A feed wire can continue into <code>&gt;-</code>: the node receives its inputs, then its outputs go into declared bindings in the order of its <code>Out</code> ports. This is how a node that takes inputs hands back more than one value without a record.</p>`
+      + ex('guide/wire-chain')
+      + `<p>Targets follow the rules of <code>&gt;-</code>: at least two names, a node with at least two outputs, and no more names than outputs. Fewer names than outputs is fine and drops the rest. <code>Print</code> and <code>Exit</code> have no outputs. A <code>&gt;-</code> that does not follow a feed still runs its node with no inputs, so a node with <code>In</code> there is <code>CH2255</code>.</p>`
+      + ex('errors/ch2217-chain-needs-two-outputs'), true),
     section('edge-cases', 'Edge cases',
       `<p>Supplying more values than a node&#39;s <code>In[...]</code> ports fails with <code>CH2226</code>; supplying fewer leaves the remaining ports unbound. Feeding outputs from a zero-output node like <code>Print</code> into a variable also fails.</p>`
       + ex('guide/wiring-extra-inputs-err')
@@ -155,7 +242,7 @@
     section('richer', 'Statement guards, Exit termination, and multi-condition grading',
       `<p>Statement guards evaluate conditions top-to-bottom and run the first matching branch, or the optional bare fallback arm before <code>]-</code>.</p>`
       + ex('guide/guards-statement')
-      + `<p>A guard arm that targets <code>Exit</code> stops the program as soon as the state is invalid.</p>`
+      + `<p>A guard arm that targets <code>Exit</code> stops the program as soon as the state is invalid; give a status with <code>code -&gt; Exit</code> in a node (see <em>Exit codes and standard error</em> under Types).</p>`
       + ex('guide/guards-exit-halt')
       + `<p>A multi-arm assignment guard sorts a value into ranges without nested <code>if / else if</code> chains.</p>`
       + ex('guide/guards-multi-assign')
@@ -232,6 +319,12 @@
       + ex('guide/structs-record')
       + `<p>Assigning a struct to another variable (<code>b := a</code>) or passing it into a node copies the struct&#39;s fields by value, so mutating <code>b.field</code> never alters <code>a.field</code>.</p>`
       + ex('guide/structs-copy')),
+    section('enums', 'Enum nodes',
+      `<p><code>enum node Name</code> declares a fixed set of named states, one member per line, numbered from <code>0</code> in the order written. Read a member as <code>Name.Member</code>. The type is the enum name, so <code>Light now := Light.Red</code> and <code>In[Light current]</code> work like any other type. Compare two values of the same enum with <code>==</code> and <code>!=</code>. <code>Print</code> and <code>Text</code> give the member name, and <code>-&gt; Int64</code> gives its number; there is no conversion from a number back to an enum.</p>`
+      + ex('guide/enum-states')
+      + `<p>An unknown member is <code>CH2291</code>. Ordering, arithmetic or logic on enum values is <code>CH2294</code>. An enum name used as a node or a value is <code>CH2292</code>, and an enum inside a list or array is <code>CH2293</code>. A repeated member is <code>CH2290</code>; a member line that is not a single name is <code>CH1158</code>, and an enum with no members is <code>CH1159</code>.</p>`
+      + ex('errors/ch2291-unknown-enum-member')
+      + ex('errors/ch2294-enum-ordering'), true),
     section('edge-cases', 'Edge cases',
       `<p>Mutating any field on a <code>record node</code> instance is rejected at compile time with <code>CH2241</code>.</p>`
       + ex('guide/structs-record-err')),
@@ -259,6 +352,36 @@
     section('growth', 'Lists grow as far as you need',
       `<p>A list has no fixed size: it makes room as elements arrive, so a loop can add a hundred thousand elements and edit or remove them again. Copies stay independent, so <code>b := a</code> followed by an edit of <code>b</code> never changes <code>a</code>, however large the list. <code>Insert</code> at the end is cheap; <code>Insert</code> at the front and <code>RemoveAt(0)</code> move every element and take time proportional to <code>Count</code>.</p>`
       + ex('guide/collections-growth'), true),
+    section('queries', 'Filter, map, total and sort a list',
+      `<p>A list or array has members that answer questions about all of its elements. <code>Where</code>, <code>Select</code>, <code>Any</code> and <code>All</code> take a node value (see <a href="#nodes/node-values">Node values</a>) on their wire input: <code>hot := isHot -&gt; temps.Where</code> keeps the elements the node says yes to as a new list, <code>doubled := twice -&gt; temps.Select</code> is a new list of what the node gives for each element, and <code>Any</code> and <code>All</code> give a <code>bool</code> and stop at the first element that decides it. The node has one <code>In</code> port that takes the element and one <code>Out</code> port; for <code>Where</code>, <code>Any</code> and <code>All</code> it is a <code>bool</code>. <code>Sum</code>, <code>Max</code>, <code>Min</code> and <code>Average</code> are read like <code>Count</code>: <code>temps.Sum</code>. <code>Sort</code> and <code>Reverse</code> change the list in place and are statements on their own line: <code>hot.Sort</code>.</p>`
+      + ex('guide/list-queries')
+      + `<p><code>Sum</code> adds in the element type and wraps like <code>+</code>; <code>Average</code> is always a <code>Float64</code>. <code>Max</code> and <code>Min</code> work on numbers, <code>char</code> and <code>string</code>; <code>Sort</code> orders by the same rule, and a <code>NaN</code> comes after every other number. <code>Max</code>, <code>Min</code> and <code>Average</code> of an empty list stop the program with <code>CH3013</code>; <code>Sum</code> of an empty list is <code>0</code>. A node given to <code>Where</code> or <code>Select</code> that changes the list it is reading does not change which elements it visits. <code>Sort</code> and <code>Reverse</code> inside a for-each over the same list are <code>CH3004</code>.</p>`
+      + ex('guide/list-sort-and-totals')
+      + `<p>Something other than a node value on the left is <code>CH2314</code>; a <code>Where</code>, <code>Any</code> or <code>All</code> node whose output is not a <code>bool</code> is <code>CH2315</code>; <code>Sort</code>, <code>Max</code> or <code>Min</code> of a type with no order, such as <code>bool</code>, is <code>CH2316</code>; <code>Sum</code> or <code>Average</code> of something that is not a number is <code>CH2317</code>. <code>Select</code> of a node that gives a list makes a list of lists (see <a href="#collections/nested">Lists of lists</a>).</p>`
+      + ex('errors/ch2314-where-needs-a-node-value')
+      + ex('errors/ch2315-where-node-gives-no-bool')
+      + ex('errors/ch2316-sort-of-bools')
+      + ex('errors/ch2317-sum-of-strings'), true),
+    section('nested', 'Lists of lists',
+      `<p>A list can hold lists. Write the rows with their element type, or with the short form <code>List[...]</code>, which takes the element type from the list around it: <code>grid := Int64 List[Int64 List[1, 2, 3], Int64 List[4, 5, 6]]</code> and <code>grid := Int64 List[List[1, 2, 3], List[4, 5, 6]]</code> are the same list. <code>grid[1][2]</code> reads a cell and <code>grid[1][2] = 60</code> writes one; <code>grid[1]</code> is a row, <code>grid.Count</code> counts the rows and <code>grid[1].Count</code> the cells of one row. The type is written <code>Int64 List[List]</code> (one more <code>[List ...]</code> for each level), which is also the empty list of rows.</p>`
+      + ex('guide/nested-lists')
+      + `<p>A row is a value like any list: <code>row := grid[0]</code> and <code>copy := grid</code> are independent copies, and a row you <code>Insert</code> into the grid is copied in. A row that has to change is bound to a name, edited and stored back with <code>grid[0] = row</code>; members that read (<code>grid[0].Count</code>, <code>grid[0].Sum</code>) work on <code>grid[0]</code> directly. A node can take and return <code>Int64 List[List]</code> ports, and <code>Where</code>, <code>Any</code>, <code>All</code>, <code>Reverse</code> and <code>Select</code> work on the rows.</p>`
+      + ex('guide/nested-lists-rows')
+      + `<p>The name <code>List</code> belongs to the language: a binding, port or loop name spelled <code>List</code> is <code>CH2318</code>, and the short <code>List[...]</code> outside a list literal is <code>CH1161</code> because it has no element type to take. A row outside the grid is the usual <code>CH3003</code> at either index. On the list of rows, <code>Contains</code> is <code>CH2244</code>, <code>Sort</code>, <code>Max</code> and <code>Min</code> are <code>CH2316</code>, <code>Sum</code> and <code>Average</code> are <code>CH2317</code>, because a row has no order; arrays never nest (<code>CH2254</code>).</p>`
+      + ex('errors/ch2318-list-is-a-reserved-name')
+      + ex('errors/ch1161-row-shorthand-outside-a-list'), true),
+    section('maps', 'Maps and sets',
+      `<p>A map pairs keys with values: <code>stock := string Int64 Map["bolt" : 40, "nut" : 25]</code> is a map from <code>string</code> to <code>Int64</code>, and <code>string Int64 Map[]</code> is the empty one. A key is an integer, <code>bool</code>, <code>char</code> or <code>string</code>; a value is any single type, including a struct. <code>stock["bolt"]</code> reads a value, <code>stock["washer"] = 100</code> replaces the value of an existing key or adds a new key at the end, and <code>stock.Count</code> counts the entries. To ask whether a key is there, <code>has := "nut" -&gt; stock.ContainsKey</code> is a <code>bool</code> and <code>q := "rivet" -&gt; stock.TryGet</code> is an optional (<code>Int64?</code>) that is <code>none</code> when the key is missing, so <code>q ?? 0</code> reads it with a fallback. <code>Print</code> writes one line per entry, <code>Key bolt [35]</code>, in the order the keys were first added.</p>`
+      + ex('guide/maps-and-sets')
+      + `<p>A set holds each value once: <code>seen := Int64 Set[3, 1]</code>. <code>x -&gt; seen.Add</code> and <code>x -&gt; seen.Remove</code> are statements that do nothing when the item is already there or missing, and <code>x -&gt; seen.Contains</code> is a <code>bool</code>. <code>Print</code> writes <code>Item [3]</code> per item, or <code>Empty set</code>.</p>`
+      + ex('guide/sets-membership')
+      + `<p>A for-each walks a map as <code>~[ key, value : m ]~&gt;</code> and a set as <code>~[ item : s ]~&gt;</code>, in insertion order. <code>m.Keys</code>, <code>m.Values</code> and <code>s.Items</code> are new lists, so <code>names := m.Keys</code> followed by <code>names.Sort</code> sorts a copy and leaves the map as it was. A map or set is a value like a list: <code>b := a</code> copies it, and it can be an input or output port. Changing a map or set inside the for-each that walks it stops the program with <code>CH3004</code>.</p>`
+      + ex('guide/maps-loops')
+      + `<p>Reading a key that is not in the map stops the program with <code>CH3014</code> (exit status 2); test with <code>ContainsKey</code> or read with <code>TryGet</code>. <code>Remove</code> and <code>Add</code> change the map or set and give no value (<code>CH2321</code>). A map entry without the colon is <code>CH1162</code>, a key type that is not an integer, <code>bool</code>, <code>char</code> or <code>string</code> is <code>CH2319</code>, a member a map or set does not have is <code>CH2320</code>, a repeated literal key is <code>CH2322</code>, and a for-each with the wrong number of names is <code>CH2323</code>. Maps and sets have no <code>==</code>, are not elements of arrays or lists, and cannot be struct fields, optionals or results. A lookup scans the entries in order, so a map suits hundreds or a few thousand entries rather than millions.</p>`
+      + ex('errors/ch1162-map-entry-without-a-colon')
+      + ex('errors/ch2319-map-key-of-a-float')
+      + ex('errors/ch2321-remove-with-a-value')
+      + ex('errors/ch2322-key-written-twice'), true),
     section('edge-cases', 'Edge cases',
       `<p>Mixing element types in an array literal causes <code>CH2250</code>. An index must be an integer (<code>CH2259</code>), and only an array or list can be indexed (<code>CH2258</code>). Reassigning a collection variable onto an immutable <code>=:</code> binding fails with <code>CH2212</code>. Collections have value semantics: copying with <code>b := a</code> and mutating <code>b</code> never changes <code>a</code>.</p>`
       + ex('guide/collections-copy-err')

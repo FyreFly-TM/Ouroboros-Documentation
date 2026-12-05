@@ -2,7 +2,7 @@
 (() => {
   const {add, section, compBar, ex, optPair, table, note, related, code, li, C, NEWB} = window.OURO_DOC_HELPERS;
 
-  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Seven short programs that combine structs, records, guards, loops, multi-file .nod modules, and collections.', [
+  add('cookbook', 'Patterns & Cookbook', 'Patterns & cookbook', 'Ten short programs that combine structs, records, guards, loops, multi-file .nod modules, collections, maps, results and early return.', [
     section('cb-intro', 'Combining Ouroboros features',
       `<p>Each recipe solves one small problem with Stage 0 features and comes with C++, C#, and Python versions.</p>`
       + compBar()),
@@ -26,7 +26,16 @@
       + ex('cookbook/payroll-brackets')),
     section('cb-grades', '7. Grade report (.nod module, for-each loop, break and continue)',
       `<p>Walks a list of scores with <code>~[ i, s : scores ]~&gt;</code>, stops at the first negative score with <code>break</code>, skips scores above 100 with <code>continue</code>, and grades each one with a node imported from a <code>.nod</code> file.</p>`
-      + ex('cookbook/grade-report')
+      + ex('cookbook/grade-report')),
+    section('cb-wordfreq', '8. Word frequency (Split, map, TryGet, sorted keys)',
+      `<p>Splits a sentence with <code>" " -&gt; text.Split</code>, counts each word in a <code>string Int64 Map[]</code> with the <code>TryGet</code> and <code>??</code> idiom, then prints the words in sorted order from <code>counts.Keys</code>.</p>`
+      + ex('cookbook/word-frequency')),
+    section('cb-agecheck', '9. Input checker (TryParse, Result, Exit)',
+      `<p>A node returns an <code>Int64 Result</code>: <code>Int64.TryParse</code> fills <code>ok</code> and <code>age</code> with <code>&gt;-</code>, <code>return</code> leaves early with an <code>Err</code>, and the last line is an <code>Ok</code>. The caller reads <code>IsOk</code>, <code>ValueOr</code> and <code>Error</code>, then hands the failure count to <code>Exit</code>.</p>`
+      + ex('cookbook/age-check')),
+    section('cb-seatgrid', '10. Seat grid (list of lists, early return)',
+      `<p>Walks a <code>List</code> of <code>List</code> rows with <code>~[ r, row : rows ]~&gt;</code> and passes each row to a node that scans it and leaves with <code>return</code> as soon as it finds a free seat.</p>`
+      + ex('cookbook/seat-grid')
       + related([['optimization', 'Optimization Guide'], ['nodes', 'Nodes & Modules'], ['collections', 'Arrays & Lists']]))
   ]);
 
@@ -65,14 +74,18 @@
         ['Formatted printing', '<code>[label, ": ", val, "\\n"] -&lt; Print</code>', 'No intermediate string allocations'],
         ['Fixed counting loops', '<code>0..limit ~&gt; Step</code>', 'No heap array needed'],
         ['Immutable configs', '<code>record node Config</code>', 'The compiler rejects field writes (<code>CH2241</code>)'],
-        ['Repeated invariant setup', 'Zero-arg node + <code>&lt;-</code>', 'Runs once; later reads reuse its outputs']
+        ['Repeated invariant setup', 'Zero-arg node + <code>&lt;-</code>', 'Runs once; later reads reuse its outputs'],
+        ['Counting by key', '<code>n := w -&gt; counts.TryGet</code> then <code>counts[w] = (n ?? 0) + 1</code>', 'No <code>ContainsKey</code> test and no <code>CH3014</code> on a first sighting'],
+        ['Text to number', '<code>text -&gt; Int64.TryParse &gt;- [ok, value]</code>', 'A bad input is a value to test, not a <code>CH3006</code> stop'],
+        ['A call that can fail', '<code>Out[Int64 Result r]</code> with <code>Ok</code> and <code>Err</code>', 'The caller tests <code>IsOk</code>; reading the value of an error is <code>CH3012</code>'],
+        ['Stop scanning at the answer', '<code>-[ found -&gt; return ]-</code>', 'No extra loop state; the <code>Out</code> ports keep what they hold']
       ])
       + related([['cookbook', 'Patterns & Cookbook'], ['structs', 'Structs & Records'], ['collections', 'Arrays & Lists']]))
   ]);
 
   add('errors', 'Errors & Diagnostics', 'Errors & diagnostics', 'What the compiler reports for the mistakes people make most often, and the full list of Stage 0 error codes.', [
     section('err-intro', 'Reading a diagnostic',
-      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH3005</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
+      `<p>Every diagnostic has a stable error code, from <code>CH1001</code> to <code>CH3014</code>. When you run a program with a mistake in the <a href="#playground">Playground</a>, it lists each diagnostic (select one to jump to its line) and shows the full text under <strong>Compiler output</strong>:</p>`
       + code(["main.ouro:5:5: error CH2213: cannot feed 'label' (string) into port 'n' (Int64) of node 'Square'", "   |", " 5 |     label -> Square", "   |     ^^^^^ string", "   |", " reason: Port 'n' of node 'Square' is declared Int64, but the wire carries string.", "   help: pass an Int64 value, or declare the port as string: In[string n]", "", "1 error"].join("\n"), "Playground compiler output", "text")
       + li([
         "<strong>Header</strong>: the file that holds the mistake (<code>main.ouro</code>, or an imported file such as <code>geometry.nod</code> or <code>lib/shapes.nod</code>), the line and column, the code and a one-line summary that names the variable or value with its type.",
@@ -131,24 +144,50 @@
         [`${C('CH2214')}–${C('CH2219')}`, 'Semantic', 'Wire arity mismatch (<code>-></code>, <code><-</code>, <code>-<</code>, <code>>-</code>), bracketed single feed-in (<code>CH2216</code>), or undeclared fork-out target (<code>CH2219</code>)'],
         [`${C('CH2220')}–${C('CH2225')}`, 'Semantic', 'Negative exponent (<code>CH2220</code>), void expr (<code>CH2221</code>), or non-bool while/guard condition (<code>CH2223</code>)'],
         [`${C('CH2226')}`, 'Semantic', 'More values supplied than the node declares in <code>In[...]</code>'],
-        [`${C('CH2227')}`, 'Semantic', 'Arguments passed to <code>Exit</code>'],
+        [`${C('CH2227')}`, 'Semantic', 'An exit code for <code>Exit</code> that is not one integer, or <code>Exit</code> fed by any arrow other than a single <code>-&gt;</code>'],
         [`${C('CH2228')}–${C('CH2234')}`, 'Semantic', 'Iterative wire errors (<code>~<</code> arity/sources, <code><~</code>/<code>>~</code> target type, duplicate scatter target)'],
         [`${C('CH2240')}–${C('CH2246')}`, 'Semantic', 'Struct/record errors: constructor arity, <code>record</code> mutation (<code>CH2241</code>), unknown field, invoking type as node'],
         [`${C('CH2250')}–${C('CH2254')}`, 'Semantic', 'Collection errors: mixed array types (<code>CH2250</code>), invalid empty/port element type (<code>CH2252</code>), nested arrays (<code>CH2254</code>), mixed <code>>~</code> kinds'],
         [`${C('CH1139')}`, 'Parser', `${NEWB} Print wire with nothing between <code>-[</code> and <code>]-&gt;</code>`],
         [`${C('CH1145')}–${C('CH1147')}`, 'Parser', `${NEWB} Print wire with a value before <code>-[</code> (<code>CH1145</code>), a second expression or a <code>|</code> arm in the bracket (<code>CH1146</code>), or a target other than <code>Print</code> (<code>CH1147</code>, not yet implemented)`],
+        [`${C('CH1160')}`, 'Parser', `${NEWB} A <code>?</code> that does not follow a type name directly, or two in a row (<code>T??</code>)`],
+        [`${C('CH1161')}`, 'Parser', `${NEWB} A short <code>List[...]</code> row outside a list literal, which has no element type to take (<code>CH1161</code>)`],
+        [`${C('CH1158')}–${C('CH1159')}`, 'Parser', `${NEWB} Enum nodes: a member line that is not a single name (<code>CH1158</code>), or an enum with no members (<code>CH1159</code>)`],
         [`${C('CH1151')}–${C('CH1157')}`, 'Parser', `${NEWB} Loop headers: an empty part or an empty for-each source (<code>CH1151</code>), a for header without three parts (<code>CH1152</code>), a block body after <code>a..b ~&gt;</code> or <code>xs ~&gt;</code> (<code>CH1153</code>), a block without <code>end</code> (<code>CH1154</code>), an initialisation or step that is not a declaration, assignment or <code>++</code>/<code>--</code> (<code>CH1155</code>), a missing <code>]~[</code> or <code>]~&gt;</code> (<code>CH1156</code>), or wrong names before the <code>:</code> of a for-each (<code>CH1157</code>)`],
         [`${C('CH2258')}–${C('CH2263')}`, 'Semantic', `${NEWB} Lists and arrays: indexing something that is not a collection (<code>CH2258</code>), a non-integer index (<code>CH2259</code>), an unknown member (<code>CH2260</code>), <code>Insert</code> or <code>RemoveAt</code> on a fixed-length array (<code>CH2261</code>), the wrong number of inputs to a member (<code>CH2262</code>), or a member used as a value, or its answer thrown away (<code>CH2263</code>); <code>CH2266</code> is a member used on a name that is not a collection`],
         [`${C('CH2264')}–${C('CH2265')}`, 'Semantic', `${NEWB} <code>break</code> or <code>continue</code> outside a loop, or in a node the loop only calls (<code>CH2264</code>), or with a value wired into it (<code>CH2265</code>)`],
         [`${C('CH2267')}–${C('CH2268')}`, 'Semantic', `${NEWB} For-each: assigning to the element or index name (<code>CH2267</code>), or a source that is not a list, array or range (<code>CH2268</code>)`],
         [`${C('CH2269')}`, 'Semantic', `${NEWB} A negative literal bound in a range that counts as an unsigned type`],
         [`${C('CH2270')}`, 'Semantic', `${NEWB} A binding, port, loop counter or for-each name spelled like a node`],
+        [`${C('CH2271')}–${C('CH2278')}`, 'Semantic', `${NEWB} Conversions: a node named like a built-in (<code>CH2271</code>), a built-in used as a statement (<code>CH2272</code>), <code>Text</code> of a list or record (<code>CH2273</code>), a <code>Format</code> specification that is not a literal (<code>CH2274</code>), is not <code>D</code>, <code>X</code>, <code>x</code> or <code>F</code> with a count up to 30 (<code>CH2275</code>) or does not fit the value (<code>CH2276</code>), a cast or parse the value cannot take (<code>CH2277</code>), or the wrong number of inputs (<code>CH2278</code>)`],
+        [`${C('CH2279')}–${C('CH2283')}`, 'Semantic', `${NEWB} String members: a member a string does not have (<code>CH2279</code>), a field-style member used as a wire or the reverse, or the wrong number of inputs (<code>CH2280</code>), an input of the wrong type, or a <code>Join</code> over a list of lists or records (<code>CH2281</code>), a member used as a statement (<code>CH2282</code>), or assigning to a string position (<code>CH2283</code>)`],
+        [`${C('CH2284')}–${C('CH2286')}`, 'Semantic', `${NEWB} Math: a math node given a value that is not a number, or values of different types (<code>CH2284</code>), a binding, port, loop counter or struct field named <code>Pi</code> (<code>CH2285</code>), or fewer values than the node has inputs (<code>CH2286</code>)`],
+        [`${C('CH2306')}–${C('CH2312')}`, 'Semantic', `${NEWB} Node values: a value with no input port (<code>CH2306</code>), no output port or several (<code>CH2307</code>), or an untyped port (<code>CH2308</code>), a binding of one that is assigned (<code>CH2309</code>), one used as a plain value (<code>CH2310</code>), a call with the wrong number of inputs (<code>CH2311</code>), or a call written where a node name stands (<code>CH2312</code>)`],
+        [`${C('CH2314')}–${C('CH2317')}`, 'Semantic', `${NEWB} List queries: a list member given something other than a node value (<code>CH2314</code>), a <code>Where</code>, <code>Any</code> or <code>All</code> node that does not give a bool (<code>CH2315</code>), <code>Sort</code>, <code>Max</code> or <code>Min</code> of a type with no order (<code>CH2316</code>), or <code>Sum</code> or <code>Average</code> of something that is not a number (<code>CH2317</code>)`],
+        [`${C('CH1162')}`, 'Parser', `${NEWB} A map entry written without the colon between key and value (<code>CH1162</code>)`],
+        [`${C('CH2319')}–${C('CH2323')}`, 'Semantic', `${NEWB} Maps and sets: a key type that is not an integer, <code>bool</code>, <code>char</code> or <code>string</code> (<code>CH2319</code>), a member they do not have (<code>CH2320</code>), <code>Add</code> or <code>Remove</code> used for a value (<code>CH2321</code>), a repeated literal key (<code>CH2322</code>), or a for-each with the wrong number of names (<code>CH2323</code>)`],
+        [`${C('CH3014')}`, 'Runtime', `${NEWB} A map read with a key that is not in it; test with <code>ContainsKey</code> or read with <code>TryGet</code>`],
+        [`${C('CH2318')}`, 'Semantic', `${NEWB} Lists of lists: a binding, port or loop name spelled <code>List</code>, which the language keeps for list types and rows`],
+        [`${C('CH2301')}–${C('CH2305')}`, 'Semantic', `${NEWB} Result values: an unsupported payload type (<code>CH2301</code>), <code>Ok</code> or <code>Err</code> given a value they cannot take (<code>CH2302</code>), <code>Err</code> with no result type to take (<code>CH2303</code>), a whole result printed (<code>CH2304</code>), or a misused <code>ValueOr</code> or field member (<code>CH2305</code>); <code>CH3012</code> is the value of an error result read at run time`],
+        [C('CH2313'), 'Semantic', `${NEWB} Optional values: a binding, port, loop name or struct field named <code>none</code>`],
+        [`${C('CH2295')}–${C('CH2300')}`, 'Semantic', `${NEWB} Optional values: an unsupported optional type (<code>CH2295</code>), <code>none</code> with no optional type to take (<code>CH2296</code>), <code>??</code> or <code>?.</code> on a value that is not optional (<code>CH2297</code>), an operator, comparison of two optionals or plain <code>.</code> not defined for an optional (<code>CH2298</code>), a fallback of the wrong type (<code>CH2299</code>), or comparing a non-optional with <code>none</code> (<code>CH2300</code>)`],
+        [`${C('CH2290')}–${C('CH2294')}`, 'Semantic', `${NEWB} Enum nodes: a repeated member (<code>CH2290</code>), a member the enum does not declare (<code>CH2291</code>), an enum name used as a node or a value (<code>CH2292</code>), an enum inside a list or array (<code>CH2293</code>), or an operator other than <code>==</code> and <code>!=</code> on enum values (<code>CH2294</code>)`],
+        [`${C('CH2287')}–${C('CH2289')}`, 'Semantic', `${NEWB} <code>return</code> before an <code>Out</code> port has a value (<code>CH2287</code>), with a value wired into it (<code>CH2288</code>), or outside a node (<code>CH2289</code>)`],
         [`${C('CH2257')}`, 'Semantic', 'A node on a call cycle (calls itself, or is part of a cycle of calls) has an untyped <code>Out[...]</code> port; write <code>Out[Type name]</code>'],
         [`${C('CH2255')}`, 'Semantic', '<code><-</code>, <code>>-</code>, or guard arm runs <code>Print</code> or a node declaring <code>In[...]</code> without inputs'],
         [`${C('CH2256')}`, 'Semantic', 'Guard destination before <code>-[</code> has no <code><-</code> arm'],
         [`${C('CH3003')}`, 'Runtime', `${NEWB} A list or array position outside the collection (<code>Insert</code> accepts 0 up to <code>Count</code>)`],
         [`${C('CH3004')}`, 'Runtime', `${NEWB} A list or array changed while a for-each loop is still going over it; loop over a copy instead`],
         [`${C('CH3005')}`, 'Runtime', `${NEWB} A negative range bound that is not a literal, when the range counts as an unsigned type`],
+        [`${C('CH3007')}`, 'Runtime', `${NEWB} A string position, or a <code>Substring</code> start and length, outside the string`],
+        [`${C('CH3008')}`, 'Runtime', `${NEWB} <code>Split</code>, <code>SplitNonEmpty</code> or <code>Replace</code> with an empty separator or pattern`],
+        [`${C('CH3013')}`, 'Runtime', `${NEWB} <code>Max</code>, <code>Min</code> or <code>Average</code> of an empty list; check <code>Count</code> first`],
+        [`${C('CH3012')}`, 'Runtime', `${NEWB} The value of an error result read; test <code>IsOk</code> first or use <code>ValueOr</code>`],
+        [`${C('CH1163')}`, 'Parser', `${NEWB} A malformed <code>try</code> / <code>catch</code> / <code>finally</code> / <code>end</code> shape`],
+        [`${C('CH2324')}–${C('CH2327')}`, 'Semantic', `${NEWB} Raise form (<code>CH2324</code>), bare try as a value or typed try as a statement (<code>CH2325</code>), a typed try path without a Result yield (<code>CH2326</code>), or a bad catch name (<code>CH2327</code>)`],
+        [`${C('CH3015')}`, 'Runtime', `${NEWB} An uncaught Raise; wrap it in <code>try</code> … <code>catch msg</code> … <code>end</code>`],
+        [`${C('CH3009')}–${C('CH3011')}`, 'Runtime', `${NEWB} A file that cannot be read (<code>CH3009</code>), written (<code>CH3010</code>) or deleted (<code>CH3011</code>); the message names the path`],
+        [`${C('CH3006')}`, 'Runtime', `${NEWB} <code>Int64.Parse</code> of text that is not an optional sign and digits, or does not fit <code>Int64</code>; use <code>Int64.TryParse</code> to test first`],
         [`${C('CH3002')}`, 'Runtime', 'Out of stack space: recursion too deep (names the node and how many node calls were still open), or source nested too deeply; use a loop instead of deep recursion']
       ])
       + related([['tokens-keywords', 'Keywords'], ['tokens-operators', 'Operators'], ['optimization', 'Optimization Guide']]))

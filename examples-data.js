@@ -1673,6 +1673,255 @@ window.OURO_EXAMPLES = {
                                    "cs":  "long lineVoltage = -5;\nif (lineVoltage \u003c 0) System.Environment.Exit(1);\nSystem.Console.Write(\"Power active\\n\");\n",
                                    "py":  "import sys\nline_voltage = -5\nif line_voltage \u003c 0: sys.exit(1)\nprint(\"Power active\\n\", end=\"\")\n"
                                },
+    "guide/exit-codes":  {
+                             "title":  "Stop with an error message and a status",
+                             "ouro":  "node OutOfStock\n    \"no stock left\\n\" -\u003e PrintError\n    4 -\u003e Exit\nend\n\nnode main\n    stock := 0\n    \"checking stock\\n\" -\u003e Print\n    -[ stock == 0 -\u003e OutOfStock ]-\n    \"shipping\\n\" -\u003e Print\nend\n",
+                             "output":  "checking stock\n",
+                             "exit":  4,
+                             "cpp":  "#include \u003ccstdlib\u003e\n#include \u003ciostream\u003e\nint main() {\n    long long stock = 0;\n    std::cout \u003c\u003c \"checking stock\\n\";\n    if (stock == 0) { std::cerr \u003c\u003c \"no stock left\\n\"; std::exit(4); }\n    std::cout \u003c\u003c \"shipping\\n\";\n}\n",
+                             "cs":  "long stock = 0;\nSystem.Console.Write(\"checking stock\\n\");\nif (stock == 0)\n{\n    System.Console.Error.Write(\"no stock left\\n\");\n    System.Environment.Exit(4);\n}\nSystem.Console.Write(\"shipping\\n\");\n",
+                             "py":  "import sys\nstock = 0\nprint(\"checking stock\\n\", end=\"\")\nif stock == 0:\n    print(\"no stock left\\n\", end=\"\", file=sys.stderr)\n    sys.exit(4)\nprint(\"shipping\\n\", end=\"\")\n"
+                         },
+    "guide/return-early":  {
+        "title":  "Leave a node early with return",
+        "ouro":  "node Validate In[string name, Int64 age] Out[string verdict]\n    verdict := \"name required\"\n    -[ name == \"\" -\u003e return ]-\n    verdict = \"age must be positive\"\n    -[ age \u003c 0 -\u003e return ]-\n    verdict = \"ok\"\nend\n\nnode main\n    a := [\"\", 3] -\u003c Validate\n    b := [\"Ann\", -1] -\u003c Validate\n    c := [\"Ann\", 30] -\u003c Validate\n    [a, \"\\n\", b, \"\\n\", c, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "name required\nage must be positive\nok\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nstd::string validate(const std::string\u0026 name, long long age) {\n    std::string verdict = \"name required\";\n    if (name == \"\") return verdict;\n    verdict = \"age must be positive\";\n    if (age \u003c 0) return verdict;\n    verdict = \"ok\";\n    return verdict;\n}\nint main() {\n    std::cout \u003c\u003c validate(\"\", 3) \u003c\u003c \"\\n\" \u003c\u003c validate(\"Ann\", -1) \u003c\u003c \"\\n\" \u003c\u003c validate(\"Ann\", 30) \u003c\u003c \"\\n\";\n}\n",
+        "cs":  "static string Validate(string name, long age)\n{\n    var verdict = \"name required\";\n    if (name == \"\") return verdict;\n    verdict = \"age must be positive\";\n    if (age \u003c 0) return verdict;\n    verdict = \"ok\";\n    return verdict;\n}\n\nSystem.Console.Write($\"{Validate(\"\", 3)}\\n{Validate(\"Ann\", -1)}\\n{Validate(\"Ann\", 30)}\\n\");\n",
+        "py":  "def validate(name, age):\n    verdict = \"name required\"\n    if name == \"\":\n        return verdict\n    verdict = \"age must be positive\"\n    if age \u003c 0:\n        return verdict\n    verdict = \"ok\"\n    return verdict\n\nprint(validate(\"\", 3))\nprint(validate(\"Ann\", -1))\nprint(validate(\"Ann\", 30))\n"
+    },
+    "errors/ch2287-return-before-output":  {
+        "title":  "CH2287: return before an output has a value",
+        "ouro":  "node Pick In[Int64 n] Out[Int64 r]\n    -[ n \u003c 0 -\u003e return ]-\n    r := n\nend\n\nnode main\n    v := 1 -\u003e Pick\nend\n",
+        "errorCode":  "CH2287",
+        "errorLine":  2,
+        "output":  "main.ouro:2:8: error CH2287: \u0027return\u0027 leaves output \u0027r\u0027 of \u0027Pick\u0027 without a value\n   |\n 2 |     -[ n \u003c 0 -\u003e return ]-\n   |        ^\n   |\n reason: A \u0027return\u0027 completes the node with its outputs as they are, and \u0027r\u0027 has no value yet at\n         this point (a declaration further down does not count).\n   help: give \u0027r\u0027 a value before the return: r := 0\n\n1 error\n",
+        "cpp":  "// C++ lets a function return before its result is set; here the output must have a value before the return\n",
+        "cs":  "// C# reports CS0165 for a result that is not assigned before the return\n",
+        "py":  "# Python returns None when a return comes before the value is set\n"
+    },
+    "guide/enum-states":  {
+        "title":  "Name a fixed set of states with an enum node",
+        "ouro":  "enum node Light\n    Red\n    Yellow\n    Green\nend\n\nnode Next In[Light current] Out[Light result]\n    result := Light.Red\n    result -[ current == Light.Red \u003c- Light.Green | current == Light.Green \u003c- Light.Yellow ]\nend\n\nnode main\n    light := Light.Red\n    ~[i := 0]~[i \u003c 4]~[i++]~\u003e\n        code := light -\u003e Int64\n        [light, \" (\", code, \")\\n\"] -\u003c Print\n        following := light -\u003e Next\n        light = following\n    end\nend\n",
+        "output":  "Red (0)\nGreen (2)\nYellow (1)\nRed (0)\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\nenum class Light { Red, Yellow, Green };\nconst char* Name(Light l) {\n    switch (l) {\n        case Light::Red: return \"Red\";\n        case Light::Yellow: return \"Yellow\";\n        default: return \"Green\";\n    }\n}\nLight Next(Light current) {\n    Light result = Light::Red;\n    if (current == Light::Red) result = Light::Green;\n    else if (current == Light::Green) result = Light::Yellow;\n    return result;\n}\nint main() {\n    Light light = Light::Red;\n    for (int i = 0; i \u003c 4; i++) {\n        std::cout \u003c\u003c Name(light) \u003c\u003c \" (\" \u003c\u003c static_cast\u003cint\u003e(light) \u003c\u003c \")\\n\";\n        light = Next(light);\n    }\n}",
+        "cs":  "var light = Light.Red;\nfor (var i = 0; i \u003c 4; i++)\n{\n    System.Console.Write($\"{light} ({(int)light})\\n\");\n    light = Next(light);\n}\n\nstatic Light Next(Light current)\n{\n    var result = Light.Red;\n    if (current == Light.Red) result = Light.Green;\n    else if (current == Light.Green) result = Light.Yellow;\n    return result;\n}\n\nenum Light { Red, Yellow, Green }",
+        "py":  "from enum import IntEnum\n\nclass Light(IntEnum):\n    Red = 0\n    Yellow = 1\n    Green = 2\n\ndef next_light(current):\n    result = Light.Red\n    if current == Light.Red:\n        result = Light.Green\n    elif current == Light.Green:\n        result = Light.Yellow\n    return result\n\nlight = Light.Red\nfor i in range(4):\n    print(f\"{light.name} ({int(light)})\")\n    light = next_light(light)"
+    },
+    "errors/ch2291-unknown-enum-member":  {
+        "title":  "CH2291: a member the enum does not declare",
+        "ouro":  "enum node Light\n    Red\n    Green\nend\n\nnode main\n    x := Light.Blue\n    x -\u003e Print\nend\n",
+        "errorCode":  "CH2291",
+        "errorLine":  7,
+        "output":  "main.ouro:7:15: error CH2291: enum \u0027Light\u0027 has no member \u0027Blue\u0027\n   |\n 7 |     x := Light.Blue\n   |               ^\n   |\n reason: \u0027Light.Blue\u0027 names a member that \u0027Light\u0027 does not declare. Its members are: Red, Green.\n   help: use one of its members, for example Light.Red\n\n1 error\n",
+        "cpp":  "// C++ rejects an enumerator the enum does not declare: no member named \u0027Blue\u0027 in \u0027Light\u0027\n",
+        "cs":  "// C# reports CS0117 for a member the enum does not declare\n",
+        "py":  "# Python raises AttributeError at run time for a member the enum does not have\n"
+    },
+    "errors/ch2294-enum-ordering":  {
+        "title":  "CH2294: ordering and arithmetic are not defined for enum values",
+        "ouro":  "enum node Light\n    Red\n    Green\nend\n\nnode main\n    r := Light.Red \u003c Light.Green\n    r -\u003e Print\nend\n",
+        "errorCode":  "CH2294",
+        "errorLine":  7,
+        "output":  "main.ouro:7:20: error CH2294: operator \u0027\u003c\u0027 is not defined for enum values (Light and Light)\n   |\n 7 |     r := Light.Red \u003c Light.Green\n   |                    ^\n   |\n reason: Enum values compare with == and != against a value of the same enum. They take no\n         arithmetic, ordering, logic or negation, and they never compare with another type.\n   help: compare two values of the same enum, or convert one to its number first: value -\u003e Int64\n\n1 error\n",
+        "cpp":  "// C++ lets enum class values compare with \u003c; here only == and != are defined\n",
+        "cs":  "// C# lets enum values compare with \u003c; here only == and != are defined\n",
+        "py":  "# Python Enum members cannot be ordered with \u003c unless they are an IntEnum\n"
+    },
+    "guide/result-safe-divide":  {
+        "title":  "Return a value or an error message with a Result",
+        "ouro":  "node SafeDivide In[a, b] Out[Int64 Result r]\n    r := \"divide by zero\" -\u003e Err\n    -[ b == 0 -\u003e return ]-\n    r = a / b -\u003e Ok\nend\n\nnode main\n    good := [84, 2] -\u003c SafeDivide\n    bad := [1, 0] -\u003c SafeDivide\n    amount := 0 -\u003e good.ValueOr\n    [good.IsOk, \" \", amount, \" \", bad.IsOk, \" \", bad.Error, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "true 42 false divide by zero\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nstruct Result { bool isOk; long long value; std::string error; };\nResult SafeDivide(long long a, long long b) {\n    if (b == 0) return {false, 0, \"divide by zero\"};\n    return {true, a / b, \"\"};\n}\nint main() {\n    auto good = SafeDivide(84, 2);\n    auto bad = SafeDivide(1, 0);\n    long long amount = good.isOk ? good.value : 0;\n    std::cout \u003c\u003c (good.isOk ? \"true\" : \"false\") \u003c\u003c \" \" \u003c\u003c amount \u003c\u003c \" \" \u003c\u003c (bad.isOk ? \"true\" : \"false\") \u003c\u003c \" \" \u003c\u003c bad.error \u003c\u003c \"\\n\";\n}",
+        "cs":  "(bool IsOk, long Value, string Error) SafeDivide(long a, long b) =\u003e\n    b == 0 ? (false, 0, \"divide by zero\") : (true, a / b, \"\");\n\nvar good = SafeDivide(84, 2);\nvar bad = SafeDivide(1, 0);\nvar amount = good.IsOk ? good.Value : 0;\nSystem.Console.Write($\"{good.IsOk.ToString().ToLower()} {amount} {bad.IsOk.ToString().ToLower()} {bad.Error}\\n\");",
+        "py":  "def safe_divide(a, b):\n    if b == 0:\n        return (False, 0, \"divide by zero\")\n    return (True, a // b, \"\")\n\ngood = safe_divide(84, 2)\nbad = safe_divide(1, 0)\namount = good[1] if good[0] else 0\nprint(str(good[0]).lower(), amount, str(bad[0]).lower(), bad[2])"
+    },
+    "guide/result-pass-error-up":  {
+        "title":  "Pass an error up through several nodes",
+        "ouro":  "node Half In[Int64 n] Out[Int64 Result r]\n    r := \"odd\" -\u003e Err\n    -[ n % 2 != 0 -\u003e return ]-\n    r = n / 2 -\u003e Ok\nend\n\nnode Quarter In[Int64 n] Out[Int64 Result r]\n    r := \"not divisible by four\" -\u003e Err\n    first := n -\u003e Half\n    -[ first.IsOk == false -\u003e return ]-\n    second := first.Value -\u003e Half\n    -[ second.IsOk == false -\u003e return ]-\n    r = second\nend\n\nnode main\n    a := 20 -\u003e Quarter\n    b := 6 -\u003e Quarter\n    [a.Value, \" \", b.Error, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "5 not divisible by four\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nstruct Result { bool isOk; long long value; std::string error; };\nResult Half(long long n) {\n    if (n % 2 != 0) return {false, 0, \"odd\"};\n    return {true, n / 2, \"\"};\n}\nResult Quarter(long long n) {\n    auto first = Half(n);\n    if (!first.isOk) return {false, 0, \"not divisible by four\"};\n    auto second = Half(first.value);\n    if (!second.isOk) return {false, 0, \"not divisible by four\"};\n    return second;\n}\nint main() {\n    auto a = Quarter(20);\n    auto b = Quarter(6);\n    std::cout \u003c\u003c a.value \u003c\u003c \" \" \u003c\u003c b.error \u003c\u003c \"\\n\";\n}",
+        "cs":  "(bool IsOk, long Value, string Error) Half(long n) =\u003e\n    n % 2 != 0 ? (false, 0, \"odd\") : (true, n / 2, \"\");\n\n(bool IsOk, long Value, string Error) Quarter(long n)\n{\n    var first = Half(n);\n    if (!first.IsOk) return (false, 0, \"not divisible by four\");\n    var second = Half(first.Value);\n    if (!second.IsOk) return (false, 0, \"not divisible by four\");\n    return second;\n}\n\nvar a = Quarter(20);\nvar b = Quarter(6);\nSystem.Console.Write($\"{a.Value} {b.Error}\\n\");",
+        "py":  "def half(n):\n    if n % 2 != 0:\n        return (False, 0, \"odd\")\n    return (True, n // 2, \"\")\n\ndef quarter(n):\n    first = half(n)\n    if not first[0]:\n        return (False, 0, \"not divisible by four\")\n    second = half(first[1])\n    if not second[0]:\n        return (False, 0, \"not divisible by four\")\n    return second\n\na = quarter(20)\nb = quarter(6)\nprint(a[1], b[2])"
+    },
+    "errors/ch2303-err-without-a-type":  {
+        "title":  "CH2303: an error message needs a Result place to go into",
+        "ouro":  "node main\n    failure := \"disk full\" -\u003e Err\n    failure.IsOk -\u003e Print\nend\n",
+        "errorCode":  "CH2303",
+        "errorLine":  2,
+        "output":  "main.ouro:2:16: error CH2303: \u0027Err\u0027 needs a place that says which result type it is\n   |\n 2 |     failure := \"disk full\" -\u003e Err\n   |                ^^^^^^^^^^^\n   |\n reason: An error carries no value, so its type comes from the binding, port or guard target it is\n         stored into.\n   help: declare the type: Int64 Result r := \"divide by zero\" -\u003e Err\n\n1 error\n",
+        "cpp":  "// C++ has no untyped error value; std::unexpected must be converted to a named expected type\n",
+        "cs":  "// C# has no untyped error value; a tuple or Result type must be named before it holds an error\n",
+        "py":  "# Python needs no declared type; an error is just a value such as an exception or a tuple\n"
+    },
+    "errors/ch2304-print-a-result":  {
+        "title":  "CH2304: a whole Result cannot be printed",
+        "ouro":  "node main\n    Int64 Result r := 5 -\u003e Ok\n    r -\u003e Print\nend\n",
+        "errorCode":  "CH2304",
+        "errorLine":  3,
+        "output":  "main.ouro:3:5: error CH2304: Int64 Result cannot be printed as a whole\n   |\n 3 |     r -\u003e Print\n   |     ^\n   |\n reason: A result has no text form. Print one of its members instead.\n   help: print what you need: [r.IsOk, \" \", r.Error, \"\\n\"] -\u003c Print\n\n1 error\n",
+        "cpp":  "// C++ cannot print a struct with \u003c\u003c unless an operator is written for it\n",
+        "cs":  "// C# prints a tuple through ToString; here a Result has no text form\n",
+        "py":  "# Python prints the repr of a tuple; here a Result has no text form\n"
+    },
+    "guide/node-value-adder":  {
+        "title":  "Pass behaviour to a node with a node value",
+        "ouro":  "node MakeAdder In[Int64 n] Out[node adder]\n    adder := node In[Int64 x] Out[Int64 y]\n        y := x + n\n    end\nend\n\nnode ApplyTwice In[node f, Int64 value] Out[Int64 result]\n    once := value -\u003e f\n    result := once -\u003e f\nend\n\nnode main\n    addFive := 5 -\u003e MakeAdder\n    r1 := 3 -\u003e addFive\n\n    square := node In[Int64 x] Out[Int64 y]\n        y := x * x\n    end\n    r2 := [square, 3] -\u003c ApplyTwice\n\n    calls := 0\n    counter := node In[Int64 by] Out[Int64 total]\n        calls = calls + by\n        total := calls\n    end\n    a := 1 -\u003e counter\n    b := 1 -\u003e counter\n    [r1, \"\\n\", r2, \"\\n\", calls, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "8\n81\n2\n",
+        "exit":  0,
+        "cpp":  "#include \u003cfunctional\u003e\n#include \u003ciostream\u003e\nstd::function\u003clong long(long long)\u003e MakeAdder(long long n) {\n    return [n](long long x) { return x + n; };\n}\nlong long ApplyTwice(std::function\u003clong long(long long)\u003e f, long long value) {\n    return f(f(value));\n}\nint main() {\n    auto addFive = MakeAdder(5);\n    long long r1 = addFive(3);\n    long long r2 = ApplyTwice([](long long x) { return x * x; }, 3);\n    long long calls = 0;\n    auto counter = [\u0026calls](long long by) { calls += by; return calls; };\n    counter(1);\n    counter(1);\n    std::cout \u003c\u003c r1 \u003c\u003c \"\\n\" \u003c\u003c r2 \u003c\u003c \"\\n\" \u003c\u003c calls \u003c\u003c \"\\n\";\n}",
+        "cs":  "Func\u003clong, long\u003e MakeAdder(long n) =\u003e x =\u003e x + n;\nlong ApplyTwice(Func\u003clong, long\u003e f, long value) =\u003e f(f(value));\n\nvar addFive = MakeAdder(5);\nvar r1 = addFive(3);\nvar r2 = ApplyTwice(x =\u003e x * x, 3);\nlong calls = 0;\nFunc\u003clong, long\u003e counter = by =\u003e { calls += by; return calls; };\ncounter(1);\ncounter(1);\nSystem.Console.Write($\"{r1}\\n{r2}\\n{calls}\\n\");",
+        "py":  "def make_adder(n):\n    return lambda x: x + n\n\ndef apply_twice(f, value):\n    return f(f(value))\n\nadd_five = make_adder(5)\nr1 = add_five(3)\nr2 = apply_twice(lambda x: x * x, 3)\ncalls = 0\ndef counter(by):\n    global calls\n    calls += by\n    return calls\ncounter(1)\ncounter(1)\nprint(r1)\nprint(r2)\nprint(calls)"
+    },
+    "guide/node-value-compose-and-counter":  {
+        "title":  "Compose two node values and keep a counter in a returned one",
+        "ouro":  "node Compose In[node f, node g] Out[node h]\n    h := node In[Int64 x] Out[Int64 y]\n        a := x -\u003e f\n        y := a -\u003e g\n    end\nend\n\nnode Counter In[Int64 start] Out[node next]\n    next := node In[Int64 by] Out[Int64 value]\n        start = start + by\n        value := start\n    end\nend\n\nnode main\n    inc := node In[Int64 x] Out[Int64 y]\n        y := x + 1\n    end\n    dbl := node In[Int64 x] Out[Int64 y]\n        y := x * 2\n    end\n    both := [inc, dbl] -\u003c Compose\n    r := 5 -\u003e both\n    c := 10 -\u003e Counter\n    c1 := 1 -\u003e c\n    c2 := 5 -\u003e c\n    [r, \"\\n\", c1, \" \", c2, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "12\n11 16\n",
+        "exit":  0,
+        "cpp":  "#include \u003cfunctional\u003e\n#include \u003ciostream\u003e\nusing Fn = std::function\u003clong long(long long)\u003e;\nFn Compose(Fn f, Fn g) {\n    return [f, g](long long x) { return g(f(x)); };\n}\nFn Counter(long long start) {\n    return [start](long long by) mutable { start += by; return start; };\n}\nint main() {\n    Fn inc = [](long long x) { return x + 1; };\n    Fn dbl = [](long long x) { return x * 2; };\n    auto both = Compose(inc, dbl);\n    long long r = both(5);\n    auto c = Counter(10);\n    long long c1 = c(1);\n    long long c2 = c(5);\n    std::cout \u003c\u003c r \u003c\u003c \"\\n\" \u003c\u003c c1 \u003c\u003c \" \" \u003c\u003c c2 \u003c\u003c \"\\n\";\n}",
+        "cs":  "Func\u003clong, long\u003e Compose(Func\u003clong, long\u003e f, Func\u003clong, long\u003e g) =\u003e x =\u003e g(f(x));\nFunc\u003clong, long\u003e Counter(long start) =\u003e by =\u003e { start += by; return start; };\n\nFunc\u003clong, long\u003e inc = x =\u003e x + 1;\nFunc\u003clong, long\u003e dbl = x =\u003e x * 2;\nvar both = Compose(inc, dbl);\nvar r = both(5);\nvar c = Counter(10);\nvar c1 = c(1);\nvar c2 = c(5);\nSystem.Console.Write($\"{r}\\n{c1} {c2}\\n\");",
+        "py":  "def compose(f, g):\n    return lambda x: g(f(x))\n\ndef counter(start):\n    def step(by):\n        nonlocal start\n        start += by\n        return start\n    return step\n\nboth = compose(lambda x: x + 1, lambda x: x * 2)\nr = both(5)\nc = counter(10)\nc1 = c(1)\nc2 = c(5)\nprint(r)\nprint(c1, c2)"
+    },
+    "errors/ch2306-node-value-without-an-input":  {
+        "title":  "CH2306: a node value needs an input port",
+        "ouro":  "node main\n    f := node Out[Int64 y]\n        y := 1\n    end\n    r := 1 -\u003e f\nend\n",
+        "errorCode":  "CH2306",
+        "errorLine":  2,
+        "output":  "main.ouro:2:10: error CH2306: a node value needs at least one In port\n   |\n 2 |     f := node Out[Int64 y]\n   |          ^^^^\n   |\n reason: A node value is called with a wire, and a wire carries at least one value; a node with no\n         In port would run once and keep its result.\n   help: give it an input: node In[Int64 x] Out[Int64 y]\n\n1 error\n",
+        "cpp":  "// C++ lambdas may take no parameters; here a node value needs at least one In port\n",
+        "cs":  "// C# lambdas may take no parameters; here a node value needs at least one In port\n",
+        "py":  "# Python lambdas may take no parameters; here a node value needs at least one In port\n"
+    },
+    "errors/ch2309-node-value-reassigned":  {
+        "title":  "CH2309: a binding of a node value is not reassigned",
+        "ouro":  "node main\n    f := node In[Int64 x] Out[Int64 y]\n        y := x\n    end\n    g := node In[Int64 x] Out[Int64 y]\n        y := x + 1\n    end\n    f = g\nend\n",
+        "errorCode":  "CH2309",
+        "errorLine":  8,
+        "output":  "main.ouro:8:5: error CH2309: \u0027f\u0027 holds a node value and cannot be changed\n   |\n 8 |     f = g\n   |     ^\n   |\n reason: A binding of a node value is fixed when it is declared, so every call through it reaches\n         the same node.\n   help: declare another binding for the other node value\n\n1 error\n",
+        "cpp":  "// C++ cannot give an auto variable a different lambda; a std::function can be reassigned\n",
+        "cs":  "// C# lets a Func variable be reassigned; here a node value binding is fixed\n",
+        "py":  "# Python lets a name be rebound to another function; here a node value binding is fixed\n"
+    },
+    "errors/ch2310-print-a-node-value":  {
+        "title":  "CH2310: a node value is not a plain value",
+        "ouro":  "node main\n    f := node In[Int64 x] Out[Int64 y]\n        y := x\n    end\n    f -\u003e Print\nend\n",
+        "errorCode":  "CH2310",
+        "errorLine":  5,
+        "output":  "main.ouro:5:5: error CH2310: a node value cannot be used as a plain value\n   |\n 5 |     f -\u003e Print\n   |     ^\n   |\n reason: A node value can be bound to a name, passed in an In port of a node, returned in an Out\n         port typed node, and called with -\u003e or -\u003c. It has no other form.\n   help: call it with a wire: 3 -\u003e addFive\n\n1 error\n",
+        "cpp":  "// C++ cannot print a lambda with \u003c\u003c\n",
+        "cs":  "// C# prints only the type name of a Func; here a node value has no text form\n",
+        "py":  "# Python prints a function\u0027s repr; here a node value has no text form\n"
+    },
+    "guide/list-queries":  {
+        "title":  "Filter, map, test, total and order a list",
+        "ouro":  "node main\n    temps := Int64 List[18, 25, 31, 22, 35, 12]\n\n    isHot := node In[Int64 t] Out[bool ok]\n        ok := t \u003e 20\n    end\n    isAbove30 := node In[Int64 t] Out[bool ok]\n        ok := t \u003e 30\n    end\n    twice := node In[Int64 t] Out[Int64 doubled]\n        doubled := t * 2\n    end\n\n    hot := isHot -\u003e temps.Where\n    hot.Sort\n    hot.Reverse\n    hotText := [\",\", hot] -\u003c Join\n    average := [temps.Average, \"F1\"] -\u003c Format\n    anyAbove30 := isAbove30 -\u003e temps.Any\n    doubledList := twice -\u003e temps.Select\n    doubledText := [\",\", doubledList] -\u003c Join\n    [hotText, \"\\n\", temps.Sum, \"\\n\", temps.Max, \"\\n\", average, \"\\n\", anyAbove30, \"\\n\", doubledText, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "35,31,25,22\n143\n35\n23.8\ntrue\n36,50,62,44,70,24\n",
+        "exit":  0,
+        "cpp":  "#include \u003calgorithm\u003e\n#include \u003ciomanip\u003e\n#include \u003ciostream\u003e\n#include \u003cnumeric\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e temps{18, 25, 31, 22, 35, 12};\n    std::vector\u003clong long\u003e hot;\n    std::copy_if(temps.begin(), temps.end(), std::back_inserter(hot), [](long long t) { return t \u003e 20; });\n    std::sort(hot.begin(), hot.end(), std::greater\u003clong long\u003e());\n    for (size_t i = 0; i \u003c hot.size(); i++) std::cout \u003c\u003c (i ? \",\" : \"\") \u003c\u003c hot[i];\n    long long sum = std::accumulate(temps.begin(), temps.end(), 0LL);\n    std::cout \u003c\u003c \"\\n\" \u003c\u003c sum \u003c\u003c \"\\n\" \u003c\u003c *std::max_element(temps.begin(), temps.end()) \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c std::fixed \u003c\u003c std::setprecision(1) \u003c\u003c (double)sum / temps.size() \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c std::boolalpha \u003c\u003c std::any_of(temps.begin(), temps.end(), [](long long t) { return t \u003e 30; }) \u003c\u003c \"\\n\";\n    for (size_t i = 0; i \u003c temps.size(); i++) std::cout \u003c\u003c (i ? \",\" : \"\") \u003c\u003c temps[i] * 2;\n    std::cout \u003c\u003c \"\\n\";\n}",
+        "cs":  "var temps = new long[] { 18, 25, 31, 22, 35, 12 };\nvar hot = temps.Where(t =\u003e t \u003e 20).OrderByDescending(t =\u003e t).ToList();\nConsole.WriteLine(string.Join(\",\", hot));\nConsole.WriteLine(temps.Sum());\nConsole.WriteLine(temps.Max());\nConsole.WriteLine(temps.Average().ToString(\"F1\"));\nConsole.WriteLine(temps.Any(t =\u003e t \u003e 30) ? \"true\" : \"false\");\nConsole.WriteLine(string.Join(\",\", temps.Select(t =\u003e t * 2)));",
+        "py":  "temps = [18, 25, 31, 22, 35, 12]\nhot = sorted([t for t in temps if t \u003e 20], reverse=True)\nprint(\",\".join(map(str, hot)))\nprint(sum(temps))\nprint(max(temps))\nprint(f\"{sum(temps) / len(temps):.1f}\")\nprint(\"true\" if any(t \u003e 30 for t in temps) else \"false\")\nprint(\",\".join(str(t * 2) for t in temps))"
+    },
+    "guide/list-sort-and-totals":  {
+        "title":  "Sort a list in place and read its totals",
+        "ouro":  "node main\n    names := string List[\"pear\", \"apple\", \"fig\"]\n    prices := Float64 List[2.5, 0.75, 1.25]\n    names.Sort\n    [names[0], \" \", names[2], \"\\n\"] -\u003c Print\n    [prices.Sum, \" \", prices.Max, \" \", prices.Min, \"\\n\"] -\u003c Print\n    names.Reverse\n    [names[0], \"\\n\"] -\u003c Print\nend\n",
+        "output":  "apple pear\n4.5 2.5 0.75\npear\n",
+        "exit":  0,
+        "cpp":  "#include \u003calgorithm\u003e\n#include \u003ciostream\u003e\n#include \u003cnumeric\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003cstd::string\u003e names{\"pear\", \"apple\", \"fig\"};\n    std::vector\u003cdouble\u003e prices{2.5, 0.75, 1.25};\n    std::sort(names.begin(), names.end());\n    std::cout \u003c\u003c names[0] \u003c\u003c \" \" \u003c\u003c names[2] \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c std::accumulate(prices.begin(), prices.end(), 0.0) \u003c\u003c \" \" \u003c\u003c *std::max_element(prices.begin(), prices.end()) \u003c\u003c \" \" \u003c\u003c *std::min_element(prices.begin(), prices.end()) \u003c\u003c \"\\n\";\n    std::reverse(names.begin(), names.end());\n    std::cout \u003c\u003c names[0] \u003c\u003c \"\\n\";\n}",
+        "cs":  "var names = new List\u003cstring\u003e { \"pear\", \"apple\", \"fig\" };\nvar prices = new List\u003cdouble\u003e { 2.5, 0.75, 1.25 };\nnames.Sort(StringComparer.Ordinal);\nConsole.WriteLine($\"{names[0]} {names[2]}\");\nConsole.WriteLine($\"{prices.Sum()} {prices.Max()} {prices.Min()}\");\nnames.Reverse();\nConsole.WriteLine(names[0]);",
+        "py":  "names = [\"pear\", \"apple\", \"fig\"]\nprices = [2.5, 0.75, 1.25]\nnames.sort()\nprint(names[0], names[2])\nprint(sum(prices), max(prices), min(prices))\nnames.reverse()\nprint(names[0])"
+    },
+    "errors/ch2314-where-needs-a-node-value":  {
+        "title":  "CH2314: a list query needs a node value",
+        "ouro":  "node main\n    scores := Int64 List[5, 3, 9]\n    kept := 4 -\u003e scores.Where\n    kept -\u003e Print\nend\n",
+        "errorCode":  "CH2314",
+        "errorLine":  3,
+        "output":  "main.ouro:3:13: error CH2314: \u0027Where\u0027 needs a node value on its left, but found Int64\n   |\n 3 |     kept := 4 -\u003e scores.Where\n   |             ^ Int64\n   |\n reason: \u0027Where\u0027 calls a node for each element, so what is wired into it is a binding that holds a\n         node value, not a plain value or a named node.\n   help: bind a node value first: keep := node In[Int64 x] Out[bool ok] ok := x \u003e 0 end, then: big\n         := keep -\u003e scores.Where\n\n1 error\n",
+        "cpp":  "// C++: std::copy_if(first, last, out, 4) is error: 4 is not callable.\n",
+        "cs":  "// C#: scores.Where(4) is error CS1503: cannot convert from int to Func\u003cint, bool\u003e.\n",
+        "py":  "# Python: [s for s in scores if 4(s)] is TypeError: \u0027int\u0027 object is not callable.\n"
+    },
+    "errors/ch2315-where-node-gives-no-bool":  {
+        "title":  "CH2315: the node of Where must give a bool",
+        "ouro":  "node main\n    scores := Int64 List[5, 3, 9]\n    double := node In[Int64 x] Out[Int64 y]\n        y := x * 2\n    end\n    kept := double -\u003e scores.Where\n    kept -\u003e Print\nend\n",
+        "errorCode":  "CH2315",
+        "errorLine":  6,
+        "output":  "main.ouro:6:13: error CH2315: the node given to \u0027Where\u0027 must give a bool, but its Out port is Int64\n   |\n 6 |     kept := double -\u003e scores.Where\n   |             ^^^^^^ Int64\n   |\n reason: \u0027Where\u0027 keeps or counts the elements the node says yes to, and a yes is a bool.\n   help: write the Out port as a bool: node In[Int64 x] Out[bool ok]\n\n1 error\n",
+        "cpp":  "// C++: std::copy_if with a predicate that returns int compiles; here the answer must be a bool.\n",
+        "cs":  "// C#: scores.Where(x =\u003e x * 2) is error CS1503: cannot convert the lambda to Func\u003cint, bool\u003e.\n",
+        "py":  "# Python: a filter keeps whatever is truthy; here the answer must be a bool.\n"
+    },
+    "errors/ch2316-sort-of-bools":  {
+        "title":  "CH2316: Sort needs elements that can be put in order",
+        "ouro":  "node main\n    flags := bool List[true, false]\n    flags.Sort\nend\n",
+        "errorCode":  "CH2316",
+        "errorLine":  3,
+        "output":  "main.ouro:3:5: error CH2316: \u0027Sort\u0027 needs elements that can be put in order, but this list holds bool\n   |\n 3 |     flags.Sort\n   |     ^^^^^ bool\n   |\n reason: \u0027Sort\u0027 compares elements with \u0027\u003c\u0027, which works for numbers, char and string; bool has no\n         order.\n   help: keep a key in a list of numbers or strings and order that\n\n1 error\n",
+        "cpp":  "// C++: std::sort on bool compiles; here bool has no order.\n",
+        "cs":  "// C#: a List\u003cbool\u003e sorts with false before true; here bool has no order.\n",
+        "py":  "# Python: sorted([True, False]) works; here bool has no order.\n"
+    },
+    "errors/ch2317-sum-of-strings":  {
+        "title":  "CH2317: Sum needs a list of numbers",
+        "ouro":  "node main\n    names := string List[\"a\", \"b\"]\n    total := names.Sum\n    total -\u003e Print\nend\n",
+        "errorCode":  "CH2317",
+        "errorLine":  3,
+        "output":  "main.ouro:3:19: error CH2317: \u0027Sum\u0027 needs a list of numbers, but this list holds string\n   |\n 3 |     total := names.Sum\n   |                   ^ string\n   |\n reason: \u0027Sum\u0027 adds the elements, and only numbers can be added.\n   help: use a list of numbers: Int64 List[1, 2, 3]\n\n1 error\n",
+        "cpp":  "// C++: std::accumulate over strings with a 0 start is error: no match for operator+.\n",
+        "cs":  "// C#: names.Sum() is error CS1929: no Sum for IEnumerable\u003cstring\u003e.\n",
+        "py":  "# Python: sum([\u0027a\u0027, \u0027b\u0027]) is TypeError: unsupported operand type(s) for +: \u0027int\u0027 and \u0027str\u0027.\n"
+    },
+    "guide/optional-find":  {
+        "title":  "Return an index that may be missing with an optional",
+        "ouro":  "node FindFirstOver In[Int64 List values, Int64 limit] Out[Int64? index]\n    index := none\n    ~[i := 0]~[i \u003c values.Count]~[i++]~\u003e\n        hit := values[i] \u003e limit\n        index -[ hit \u003c- i ]\n        -[ hit -\u003e break ]-\n    end\nend\n\nnode main\n    firstList := Int64 List[4, 8, 15]\n    secondList := Int64 List[4, 8]\n    index := [firstList, 10] -\u003c FindFirstOver\n    missing := [secondList, 10] -\u003c FindFirstOver\n    found := index ?? -1\n    hasValue := missing != none\n    fallback := missing ?? -1\n    [found, \"\\n\", hasValue, \"\\n\", fallback, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "2\nfalse\n-1\n",
+        "exit":  0,
+        "cpp":  "#include \u003ciostream\u003e\n#include \u003coptional\u003e\n#include \u003cvector\u003e\nstd::optional\u003clong long\u003e FindFirstOver(const std::vector\u003clong long\u003e\u0026 values, long long limit) {\n    for (size_t i = 0; i \u003c values.size(); i++) {\n        if (values[i] \u003e limit) return static_cast\u003clong long\u003e(i);\n    }\n    return std::nullopt;\n}\nint main() {\n    auto index = FindFirstOver({4, 8, 15}, 10);\n    auto missing = FindFirstOver({4, 8}, 10);\n    std::cout \u003c\u003c index.value_or(-1) \u003c\u003c \"\\n\" \u003c\u003c missing.has_value() \u003c\u003c \"\\n\" \u003c\u003c missing.value_or(-1) \u003c\u003c \"\\n\";\n}",
+        "cs":  "long? FindFirstOver(long[] values, long limit)\n{\n    for (var i = 0; i \u003c values.Length; i++)\n    {\n        if (values[i] \u003e limit) return i;\n    }\n    return null;\n}\n\nlong? index = FindFirstOver([4, 8, 15], 10);\nlong? missing = FindFirstOver([4, 8], 10);\nSystem.Console.Write($\"{index ?? -1}\\n{(missing != null).ToString().ToLower()}\\n{missing ?? -1}\\n\");",
+        "py":  "def find_first_over(values, limit):\n    for i, v in enumerate(values):\n        if v \u003e limit:\n            return i\n    return None\n\nindex = find_first_over([4, 8, 15], 10)\nmissing = find_first_over([4, 8], 10)\nprint(index if index is not None else -1)\nprint(str(missing is not None).lower())\nprint(missing if missing is not None else -1)"
+    },
+    "guide/optional-members":  {
+        "title":  "Read a member through an optional with ?. and fall back with ??",
+        "ouro":  "node main\n    string? nickname := \"Sam\"\n    string? middle := none\n    a := nickname?.Length ?? 0\n    b := middle?.Length ?? 0\n    c := nickname?.ToUpper ?? \"-\"\n    [a, \" \", b, \" \", c, \" \", middle, \"\\n\"] -\u003c Print\nend\n",
+        "output":  "3 0 SAM none\n",
+        "exit":  0,
+        "cpp":  "#include \u003calgorithm\u003e\n#include \u003ciostream\u003e\n#include \u003coptional\u003e\n#include \u003cstring\u003e\nint main() {\n    std::optional\u003cstd::string\u003e nickname = \"Sam\";\n    std::optional\u003cstd::string\u003e middle;\n    auto a = nickname ? nickname-\u003esize() : 0;\n    auto b = middle ? middle-\u003esize() : 0;\n    std::string c = \"-\";\n    if (nickname) { c = *nickname; std::transform(c.begin(), c.end(), c.begin(), ::toupper); }\n    std::cout \u003c\u003c a \u003c\u003c \" \" \u003c\u003c b \u003c\u003c \" \" \u003c\u003c c \u003c\u003c \" none\\n\";\n}",
+        "cs":  "string? nickname = \"Sam\";\nstring? middle = null;\nvar a = nickname?.Length ?? 0;\nvar b = middle?.Length ?? 0;\nvar c = nickname?.ToUpper() ?? \"-\";\nSystem.Console.Write($\"{a} {b} {c} {middle ?? \"none\"}\\n\");",
+        "py":  "nickname = \"Sam\"\nmiddle = None\na = len(nickname) if nickname is not None else 0\nb = len(middle) if middle is not None else 0\nc = nickname.upper() if nickname is not None else \"-\"\nprint(a, b, c, middle if middle is not None else \"none\")"
+    },
+    "errors/ch2296-none-without-a-type":  {
+        "title":  "CH2296: none needs a place that says which optional it is",
+        "ouro":  "node main\n    x := none\n    x -\u003e Print\nend\n",
+        "errorCode":  "CH2296",
+        "errorLine":  2,
+        "output":  "main.ouro:2:10: error CH2296: \u0027none\u0027 needs a place that says which optional it is\n   |\n 2 |     x := none\n   |          ^^^^\n   |\n reason: \u0027none\u0027 has no type of its own. It takes the optional type of the binding, port or\n         comparison it is used with, so it cannot start a binding or be printed by itself.\n   help: declare the type: Int64? index := none\n\n1 error\n",
+        "cpp":  "// C++ rejects std::nullopt with no optional type: cannot deduce the type of x\n",
+        "cs":  "// C# reports CS0815 for var x = null; the type cannot be inferred\n",
+        "py":  "# Python has no typed none; x = None is fine and carries no type\n"
+    },
+    "errors/ch2313-binding-named-none":  {
+    "title":  "CH2313: none is reserved and cannot name a binding",
+    "ouro":  "node main\n    none := 5\n    5 -\u003e Print\nend\n",
+    "errorCode":  "CH2313",
+    "errorLine":  2,
+    "output":  "main.ouro:2:5: error CH2313: \u0027none\u0027 is the absent value and cannot name a binding\n   |\n 2 |     none := 5\n   |     ^^^^\n   |\n reason: \u0027none\u0027 already stands for the absent optional value, so a binding with the same spelling\n         could never be read.\n   help: choose another name, for example nothing or empty\n\n1 error\n",
+    "cpp":  "// C++ has no none keyword: int none = 5; compiles\n",
+    "cs":  "// C# has no none keyword: var none = 5; compiles\n",
+    "py":  "# Python reserves None: None = 5 is a SyntaxError\n"
+},
+    "errors/ch2298-optional-arithmetic":  {
+        "title":  "CH2298: an optional takes no arithmetic until it is resolved",
+        "ouro":  "node main\n    Int64? a := 5\n    b := a + 1\n    b -\u003e Print\nend\n",
+        "errorCode":  "CH2298",
+        "errorLine":  3,
+        "output":  "main.ouro:3:12: error CH2298: operator \u0027+\u0027 is not defined for optional values (Int64? and Int64)\n   |\n 3 |     b := a + 1\n   |            ^\n   |\n reason: An optional takes only a comparison of one optional with none, \u0027??\u0027 and \u0027?.\u0027. Arithmetic,\n         ordering, logic, negation, comparing two optionals and reading a member with a plain \u0027.\u0027\n         are not defined for it.\n   help: resolve it first: value ?? fallback, or read a member with ?. instead of .\n\n1 error\n",
+        "cpp":  "// C++ std::optional has no operator+; the payload must be read first\n",
+        "cs":  "// C# lifts + over int? and gives null; here the optional must be resolved first\n",
+        "py":  "# Python raises TypeError at run time for None + 1\n"
+    },
     "guide/guards-multi-assign":  {
                                       "title":  "Guard keeping existing binding value when no arm matches",
                                       "ouro":  "node main\n    tierFee := 5\n    cartWeight := 18\n    tierFee -[ cartWeight \u003e 20 \u003c- 25 | cartWeight \u003e 10 \u003c- 12 ]\n    [\"Fee: \", tierFee, \"\\n\"] -\u003c Print\nend\n",
@@ -1846,6 +2095,24 @@ window.OURO_EXAMPLES = {
                               "cs":  "long reserveTank = 0;\nif (reserveTank == 0) System.Environment.Exit(1);\nSystem.Console.Write(\"Engines firing\\n\");\n",
                               "py":  "import sys\nreserve_tank = 0\nif reserve_tank == 0: sys.exit(1)\nprint(\"Engines firing\\n\", end=\"\")\n"
                           },
+    "stdlib/exit-code":  {
+                             "title":  "Exit with a chosen status",
+                             "ouro":  "node main\n    errors := 3\n    \"scan finished\\n\" -\u003e Print\n    errors + 2 -\u003e Exit\nend\n",
+                             "output":  "scan finished\n",
+                             "exit":  5,
+                             "cpp":  "#include \u003ccstdlib\u003e\n#include \u003ciostream\u003e\nint main() { long long errors = 3; std::cout \u003c\u003c \"scan finished\\n\"; std::exit(static_cast\u003cint\u003e(errors + 2)); }\n",
+                             "cs":  "long errors = 3;\nSystem.Console.Write(\"scan finished\\n\");\nSystem.Environment.Exit((int)(errors + 2));\n",
+                             "py":  "import sys\nerrors = 3\nprint(\"scan finished\\n\", end=\"\")\nsys.exit(errors + 2)\n"
+                         },
+    "stdlib/print-error":  {
+                               "title":  "Write a warning to standard error",
+                               "ouro":  "node main\n    \"report ready\\n\" -\u003e Print\n    [\"warning: \", 2, \" files skipped\\n\"] -\u003c PrintError\nend\n",
+                               "output":  "report ready\n",
+                               "exit":  0,
+                               "cpp":  "#include \u003ciostream\u003e\nint main() { std::cout \u003c\u003c \"report ready\\n\"; std::cerr \u003c\u003c \"warning: \" \u003c\u003c 2 \u003c\u003c \" files skipped\\n\"; }\n",
+                               "cs":  "System.Console.Write(\"report ready\\n\");\nSystem.Console.Error.Write(\"warning: \" + 2 + \" files skipped\\n\");\n",
+                               "py":  "import sys\nprint(\"report ready\\n\", end=\"\")\nprint(\"warning: \", 2, \" files skipped\\n\", sep=\"\", end=\"\", file=sys.stderr)\n"
+                           },
     "cookbook/pallet-manifest":  {
                                      "title":  "Warehouse pallet audit with struct, range loop, and guard",
                                      "ouro":  "struct node PalletSlot\n    Int64 crateCount\n    Int64 weightKg\nend\n\ntotalMass := 0\nheavyCount := 0\n\nnode BumpHeavy\n    heavyCount++\nend\n\nnode AuditSlot In[slotIdx]\n    box := [slotIdx + 2, (slotIdx + 1) * 180] -\u003c PalletSlot\n    totalMass = totalMass + box.weightKg\n    -[ box.weightKg \u003e 400 -\u003e BumpHeavy ]-\nend\n\nnode main\n    0..4 ~\u003e AuditSlot\n    [\"Mass=\", totalMass, \"kg heavy=\", heavyCount, \"\\n\"] -\u003c Print\nend\n",
@@ -1903,6 +2170,80 @@ window.OURO_EXAMPLES = {
                                       "cs":  "double EstimateTax(long inc) {\n    double f = inc;\n    return f \u003c= 20000.0 ? f * 0.10 : f \u003c= 50000.0 ? 2000.0 + (f - 20000.0) * 0.20 : 8000.0 + (f - 50000.0) * 0.30;\n}\nSystem.Console.Write($\"15k-\u003e{EstimateTax(15000)} 35k-\u003e{EstimateTax(35000)} 60k-\u003e{EstimateTax(60000)}\\n\");\n",
                                       "py":  "def estimate_tax(inc):\n    f = float(inc)\n    if f \u003c= 20000.0: return f * 0.10\n    if f \u003c= 50000.0: return 2000.0 + (f - 20000.0) * 0.20\n    return 8000.0 + (f - 50000.0) * 0.30\nprint(f\"15k-\u003e{estimate_tax(15000):g} 35k-\u003e{estimate_tax(35000):g} 60k-\u003e{estimate_tax(60000):g}\\n\", end=\"\")\n"
                                   },
+    "cookbook/word-frequency":  {
+    "title":  "Word frequency with Split, a map and a sorted key list",
+    "ouro":  "node main\n    text := \"the quick brown fox jumps over the lazy dog the end\"\n    words := \" \" -\u003e text.Split\n    counts := string Int64 Map[]\n    ~[ w : words ]~\u003e\n        n := w -\u003e counts.TryGet\n        counts[w] = (n ?? 0) + 1\n    end\n    names := counts.Keys\n    names.Sort\n    ~[ name : names ]~\u003e [name, \" \", counts[name], \"\\n\"] -\u003c Print\nend\n",
+    "output":  "brown 1\ndog 1\nend 1\nfox 1\njumps 1\nlazy 1\nover 1\nquick 1\nthe 3\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cmap\u003e\n#include \u003csstream\u003e\n#include \u003cstring\u003e\nint main() {\n    std::string text = \"the quick brown fox jumps over the lazy dog the end\";\n    std::map\u003cstd::string, long long\u003e counts;\n    std::istringstream words(text);\n    std::string w;\n    while (words \u003e\u003e w) counts[w] += 1;\n    for (auto\u0026 [name, n] : counts) std::cout \u003c\u003c name \u003c\u003c \" \" \u003c\u003c n \u003c\u003c \"\\n\";\n}",
+    "cs":  "var counts = new SortedDictionary\u003cstring, long\u003e(StringComparer.Ordinal);\nforeach (var w in \"the quick brown fox jumps over the lazy dog the end\".Split(\u0027 \u0027))\n    counts[w] = (counts.TryGetValue(w, out var n) ? n : 0) + 1;\nforeach (var (name, times) in counts) Console.WriteLine($\"{name} {times}\");",
+    "py":  "counts = {}\nfor w in \"the quick brown fox jumps over the lazy dog the end\".split(\" \"):\n    counts[w] = counts.get(w, 0) + 1\nfor name in sorted(counts):\n    print(name, counts[name])"
+},
+    "cookbook/age-check":  {
+    "title":  "Check inputs with TryParse and Result, then exit with the failure count",
+    "ouro":  "node ParseAge In[string text] Out[Int64 Result r]\n    message := [text, \" is not a number\"] -\u003c Text\n    r := message -\u003e Err\n    ok := false\n    age := 0\n    text -\u003e Int64.TryParse \u003e- [ok, age]\n    -[ ok == false -\u003e return ]-\n    r = \"age is negative\" -\u003e Err\n    -[ age \u003c 0 -\u003e return ]-\n    r = age -\u003e Ok\nend\n\nnode main\n    inputs := string List[\"42\", \"x7\", \"-3\", \"18\"]\n    failures := 0\n    total := 0\n    ~[ text : inputs ]~\u003e\n        r := text -\u003e ParseAge\n        value := 0 -\u003e r.ValueOr\n        total = total + value\n        shown := \"ok\"\n        shown -[ r.IsOk == false \u003c- r.Error ]\n        failures -[ r.IsOk == false \u003c- failures + 1 ]\n        [text, \": \", shown, \"\\n\"] -\u003c Print\n    end\n    [\"total \", total, \"\\n\"] -\u003c Print\n    failures -\u003e Exit\nend\n",
+    "output":  "42: ok\nx7: x7 is not a number\n-3: age is negative\n18: ok\ntotal 60\n",
+    "exit":  2,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nstruct Result { bool ok; long long value; std::string error; };\nResult parseAge(const std::string\u0026 text) {\n    try {\n        size_t used = 0;\n        long long age = std::stoll(text, \u0026used);\n        if (used != text.size()) return {false, 0, text + \" is not a number\"};\n        if (age \u003c 0) return {false, 0, \"age is negative\"};\n        return {true, age, \"\"};\n    } catch (...) {\n        return {false, 0, text + \" is not a number\"};\n    }\n}\nint main() {\n    std::vector\u003cstd::string\u003e inputs{\"42\", \"x7\", \"-3\", \"18\"};\n    long long failures = 0, total = 0;\n    for (auto\u0026 text : inputs) {\n        auto r = parseAge(text);\n        if (r.ok) total += r.value; else failures++;\n        std::cout \u003c\u003c text \u003c\u003c \": \" \u003c\u003c (r.ok ? \"ok\" : r.error) \u003c\u003c \"\\n\";\n    }\n    std::cout \u003c\u003c \"total \" \u003c\u003c total \u003c\u003c \"\\n\";\n    return (int)failures;\n}",
+    "cs":  "(bool Ok, long Value, string Error) ParseAge(string text)\n{\n    if (!long.TryParse(text, out var age)) return (false, 0, text + \" is not a number\");\n    if (age \u003c 0) return (false, 0, \"age is negative\");\n    return (true, age, \"\");\n}\nlong failures = 0, total = 0;\nforeach (var text in new[] { \"42\", \"x7\", \"-3\", \"18\" })\n{\n    var r = ParseAge(text);\n    if (r.Ok) total += r.Value; else failures++;\n    Console.WriteLine($\"{text}: {(r.Ok ? \"ok\" : r.Error)}\");\n}\nConsole.WriteLine($\"total {total}\");\nreturn (int)failures;",
+    "py":  "import sys\n\ndef parse_age(text):\n    try:\n        age = int(text)\n    except ValueError:\n        return None, text + \" is not a number\"\n    if age \u003c 0:\n        return None, \"age is negative\"\n    return age, None\n\nfailures = total = 0\nfor text in [\"42\", \"x7\", \"-3\", \"18\"]:\n    age, error = parse_age(text)\n    if error is None:\n        total += age\n    else:\n        failures += 1\n    print(f\"{text}: {\u0027ok\u0027 if error is None else error}\")\nprint(f\"total {total}\")\nsys.exit(failures)"
+},
+    "cookbook/seat-grid":  {
+    "title":  "Find the first free seat in each row of a grid, leaving the node early",
+    "ouro":  "node FirstFree In[Int64 List row] Out[Int64 seat]\n    seat := -1\n    ~[i := 0]~[i \u003c row.Count]~[i++]~\u003e\n        seat -[ row[i] == 0 \u003c- i ]\n        -[ row[i] == 0 -\u003e return ]-\n    end\nend\n\nnode main\n    rows := Int64 List[List[1, 1, 0], List[1, 1, 1], List[0, 1, 1]]\n    ~[ r, row : rows ]~\u003e\n        seat := row -\u003e FirstFree\n        [r, \" \", seat, \"\\n\"] -\u003c Print\n    end\nend\n",
+    "output":  "0 2\n1 -1\n2 0\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nlong long firstFree(const std::vector\u003clong long\u003e\u0026 row) {\n    for (size_t i = 0; i \u003c row.size(); i++)\n        if (row[i] == 0) return (long long)i;\n    return -1;\n}\nint main() {\n    std::vector\u003cstd::vector\u003clong long\u003e\u003e rows{{1, 1, 0}, {1, 1, 1}, {0, 1, 1}};\n    for (size_t r = 0; r \u003c rows.size(); r++)\n        std::cout \u003c\u003c r \u003c\u003c \" \" \u003c\u003c firstFree(rows[r]) \u003c\u003c \"\\n\";\n}",
+    "cs":  "long FirstFree(List\u003clong\u003e row)\n{\n    for (int i = 0; i \u003c row.Count; i++)\n        if (row[i] == 0) return i;\n    return -1;\n}\nvar rows = new List\u003cList\u003clong\u003e\u003e { new() { 1, 1, 0 }, new() { 1, 1, 1 }, new() { 0, 1, 1 } };\nfor (int r = 0; r \u003c rows.Count; r++)\n    Console.WriteLine($\"{r} {FirstFree(rows[r])}\");",
+    "py":  "def first_free(row):\n    for i, seat in enumerate(row):\n        if seat == 0:\n            return i\n    return -1\n\nrows = [[1, 1, 0], [1, 1, 1], [0, 1, 1]]\nfor r, row in enumerate(rows):\n    print(r, first_free(row))"
+},
+    "guide/try-typed-result":  {
+    "title":  "Typed try that yields a Result",
+    "ouro":  "node main\n    text := \"42\"\n    r := try Int64\n        n := text -\u003e Int64.Parse\n        -[ n \u003c 0 -\u003e Raise ]-\n        n -\u003e Ok\n    catch msg\n        msg -\u003e Err\n    finally\n        \"audited\\n\" -\u003e Print\n    end\n    v := 0 -\u003e r.ValueOr\n    [v, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "audited\n42\n",
+    "exit":  0,
+    "cpp":  "long long n = 42; std::cout \u003c\u003c \"audited\\n\" \u003c\u003c n \u003c\u003c \"\\n\";",
+    "cs":  "long n = 42; Console.WriteLine(\"audited\"); Console.WriteLine(n);",
+    "py":  "n = 42\nprint(\"audited\")\nprint(n)"
+},
+    "guide/try-bare-catch":  {
+    "title":  "Bare try with catch, finally and Exit",
+    "ouro":  "node main\n    try\n        \"boom\" -\u003e Raise\n        \"never\" -\u003e Print\n    catch msg\n        [msg, \"\\n\"] -\u003c PrintError\n        1 -\u003e Exit\n    finally\n        \"done\\n\" -\u003e Print\n    end\nend\n",
+    "output":  "done\n",
+    "exit":  1,
+    "cpp":  "std::cerr \u003c\u003c \"boom\\n\"; std::cout \u003c\u003c \"done\\n\"; return 1;",
+    "cs":  "Console.Error.WriteLine(\"boom\"); Console.WriteLine(\"done\"); return 1;",
+    "py":  "import sys\nprint(\"boom\", file=sys.stderr)\nprint(\"done\")\nsys.exit(1)"
+},
+    "errors/ch2325-bare-try-as-value":  {
+    "title":  "CH2325 bare try as a value",
+    "ouro":  "node main\n    r := try\n        1 -\u003e Print\n    end\nend\n",
+    "errorCode":  "CH2325",
+    "errorLine":  2,
+    "output":  "main.ouro:2:10: error CH2325: a bare try is a statement, not a value\n   |\n 2 |     r := try\n   |          ^^^\n   |\n reason: A typed try is a T Result value (r := try T ... end). A bare try is a statement. Ok and Err\n         as yields belong only inside a typed try or its catch.\n   help: give a type for a Result try: r := try Int64\n             1 -\u003e Ok\n         end\n\n1 error\n",
+    "cpp":  "// compile error: a bare try is a statement",
+    "cs":  "// compile error: a bare try is a statement",
+    "py":  "# compile error: a bare try is a statement"
+},
+    "errors/ch2326-missing-yield":  {
+    "title":  "CH2326 typed try without a yield",
+    "ouro":  "node main\n    r := try Int64\n        n := 1\n    end\n    v := 0 -\u003e r.ValueOr\n    v -\u003e Print\nend\n",
+    "errorCode":  "CH2326",
+    "errorLine":  2,
+    "output":  "main.ouro:2:10: error CH2326: this try path must yield a Result with \u0027-\u003e Ok\u0027 or \u0027-\u003e Err\u0027\n   |\n 2 |     r := try Int64\n   |          ^^^\n   |\n reason: A typed try expression is a T Result, so every normal leave of the try body or of a catch\n         that does not rethrow must yield with v -\u003e Ok or msg -\u003e Err.\n   help: end the section with a yield: n -\u003e Ok\n\n1 error\n",
+    "cpp":  "// compile error: typed try needs a yield",
+    "cs":  "// compile error: typed try needs a yield",
+    "py":  "# compile error: typed try needs a yield"
+},
+    "errors/ch3015-uncaught-raise":  {
+    "title":  "CH3015 uncaught Raise",
+    "ouro":  "node main\n    try\n        \"bye\" -\u003e Raise\n    end\nend\n",
+    "output":  "",
+    "exit":  2,
+    "cpp":  "// runtime abort: uncaught raise",
+    "cs":  "// runtime abort: uncaught raise",
+    "py":  "# runtime abort: uncaught raise"
+},
     "opt/concat-before":  {
                               "title":  "Before (less memory): repeated string + inside loop allocates each join",
                               "ouro":  "lineOut := \"\"\n\nnode AppendItem In[itemNo]\n    lineOut = lineOut + \"[#\"\n    lineOut = lineOut + \"ok]\"\nend\n\nnode main\n    0..4 ~\u003e AppendItem\n    [lineOut, \"\\n\"] -\u003c Print\nend\n",
@@ -2132,14 +2473,14 @@ window.OURO_EXAMPLES = {
                                     "py":  "# Python functions without return yield None\n"
                                 },
     "errors/ch2227-exit-input":  {
-                                     "title":  "CH2227: wiring an input value into Exit",
-                                     "ouro":  "node main\n    0 -\u003e Exit\nend\n",
+                                     "title":  "CH2227: an exit code that is not an integer",
+                                     "ouro":  "node main\n    \"2\" -\u003e Exit\nend\n",
                                      "errorCode":  "CH2227",
                                      "errorLine":  2,
-                                     "output":  "main.ouro:2:5: error CH2227: \u0027Exit\u0027 takes no input; write it alone on a line\n   |\n 2 |     0 -\u003e Exit\n   |     ^\n   |\n reason: \u0027Exit\u0027 stops the program and accepts no value, so nothing may be wired into it.\n   help: write it alone on its own line: Exit\n\n1 error\n",
-                                     "cpp":  "// C++ std::exit(0) takes a status; Ouroboros Exit takes no input and exits 1\n",
-                                     "cs":  "// C# Environment.Exit(0) takes a status; Ouroboros Exit takes none\n",
-                                     "py":  "# Python sys.exit(0) takes a status; Ouroboros Exit takes none\n"
+                                     "output":  "main.ouro:2:5: error CH2227: the exit code must be an integer, not string\n   |\n 2 |     \"2\" -\u003e Exit\n   |     ^^^ string\n   |\n reason: \u0027Exit\u0027 sets the process status, which is a whole number, and this value has type string.\n   help: wire an integer: 2 -\u003e Exit\n\n1 error\n",
+                                     "cpp":  "// C++ std::exit(int) does not accept a string status\n",
+                                     "cs":  "// C# Environment.Exit(int) does not accept a string status\n",
+                                     "py":  "# Python sys.exit(\"2\") compiles, prints the text and exits with status 1\n"
                                  },
     "errors/ch2241-record-mut":  {
                                      "title":  "CH2241: mutating a field on a record node",
@@ -2592,5 +2933,298 @@ window.OURO_EXAMPLES = {
                                      "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003clong long\u003e xs;\n    for (long long i = 0; i \u003c 100000; ++i) xs.insert(xs.begin() + xs.size(), i * 2);\n    long long last = xs[xs.size() - 1];\n    std::cout \u003c\u003c xs.size() \u003c\u003c \u0027 \u0027 \u003c\u003c last \u003c\u003c \"\\n\";\n}\n",
                                      "cs":  "var xs = new List\u003clong\u003e();\nfor (long i = 0; i \u003c 100000; i++) xs.Insert(xs.Count, i * 2);\nlong last = xs[xs.Count - 1];\nConsole.Write($\"{xs.Count} {last}\\n\");\n",
                                      "py":  "xs = []\nfor i in range(100000):\n    xs.insert(len(xs), i * 2)\nlast = xs[len(xs) - 1]\nprint(len(xs), last)\n"
-    }
+    },
+    "guide/wire-chain":  {
+    "title":  "Wire chain: inputs in, several outputs out",
+    "ouro":  "node DivMod In[a, b] Out[quotient, remainder]\n    quotient := a / b\n    remainder := a % b\nend\n\nnode main\n    q := 0\n    r := 0\n    [17, 5] -\u003c DivMod \u003e- [q, r]\n    [\"17/5 = \", q, \" rem \", r, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "17/5 = 3 rem 2\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003ctuple\u003e\nstd::tuple\u003clong long, long long\u003e DivMod(long long a, long long b) { return {a / b, a % b}; }\nint main() {\n    auto [q, r] = DivMod(17, 5);\n    std::cout \u003c\u003c \"17/5 = \" \u003c\u003c q \u003c\u003c \" rem \" \u003c\u003c r \u003c\u003c \"\\n\";\n}\n",
+    "cs":  "var (q, r) = DivMod(17, 5);\nConsole.Write($\"17/5 = {q} rem {r}\\n\");\n\nstatic (long Quotient, long Remainder) DivMod(long a, long b) =\u003e (a / b, a % b);\n",
+    "py":  "def div_mod(a, b):\n    return a // b, a % b\n\nq, r = div_mod(17, 5)\nprint(f\"17/5 = {q} rem {r}\")\n"
+},
+    "errors/ch2217-chain-needs-two-outputs":  {
+    "title":  "Compile error: a chain after a node with one output",
+    "ouro":  "node Double In[n] Out[twice]\n    twice := n * 2\nend\n\nnode main\n    a := 0\n    b := 0\n    3 -\u003e Double \u003e- [a, b]\nend\n",
+    "errorCode":  "CH2217",
+    "errorLine":  8,
+    "output":  "main.ouro:8:5: error CH2217: a wire chain \u0027\u003e-\u0027 requires multiple outputs from the node\n   |\n 8 |     3 -\u003e Double \u003e- [a, b]\n   |     ^\n   |\n reason: \u0027\u003e-\u0027 splits the outputs of \u0027Double\u0027 into bindings, but \u0027Double\u0027 declares 1 output.\n   help: take one value with a value wire: result := value -\u003e Double\n\n1 error\n",
+    "cpp":  "// C++: a function that returns one value cannot be unpacked into two names.\n// auto [a, b] = Double(3);   // error: type \u0027long long\u0027 decomposes into 0 elements\n",
+    "cs":  "// C#: a method that returns one value cannot be deconstructed into two names.\n// var (a, b) = Double(3);   // error CS1061: no Deconstruct method\n",
+    "py":  "# Python: unpacking one value into two names fails when it runs (TypeError).\n# a, b = double(3)\n"
+},
+    "guide/conversions-text-format":  {
+    "title":  "Text and Format: values as text",
+    "ouro":  "node main\n    price := 4.5\n    count := 3\n    label := [\"Items: \", count, \", price \", price] -\u003c Text\n    shown := [price, \"F2\"] -\u003c Format\n    hex := [255, \"X4\"] -\u003c Format\n    padded := [7, \"D3\"] -\u003c Format\n    [label, \" | \", shown, \" | \", hex, \" | \", padded, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "Items: 3, price 4.5 | 4.50 | 00FF | 007\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciomanip\u003e\n#include \u003ciostream\u003e\n#include \u003csstream\u003e\nint main() {\n    double price = 4.5;\n    long long count = 3;\n    std::ostringstream label;\n    label \u003c\u003c \"Items: \" \u003c\u003c count \u003c\u003c \", price \" \u003c\u003c price;\n    std::ostringstream shown, hex, padded;\n    shown \u003c\u003c std::fixed \u003c\u003c std::setprecision(2) \u003c\u003c price;\n    hex \u003c\u003c std::uppercase \u003c\u003c std::hex \u003c\u003c std::setw(4) \u003c\u003c std::setfill(\u00270\u0027) \u003c\u003c 255;\n    padded \u003c\u003c std::setw(3) \u003c\u003c std::setfill(\u00270\u0027) \u003c\u003c 7;\n    std::cout \u003c\u003c label.str() \u003c\u003c \" | \" \u003c\u003c shown.str() \u003c\u003c \" | \" \u003c\u003c hex.str() \u003c\u003c \" | \" \u003c\u003c padded.str() \u003c\u003c \"\\n\";\n}\n",
+    "cs":  "double price = 4.5;\nlong count = 3;\nstring label = $\"Items: {count}, price {price}\";\nConsole.Write($\"{label} | {price:F2} | {255:X4} | {7:D3}\\n\");\n",
+    "py":  "price = 4.5\ncount = 3\nlabel = f\"Items: {count}, price {price}\"\nprint(f\"{label} | {price:.2f} | {255:04X} | {7:03d}\")\n"
+},
+    "guide/conversions-casts":  {
+    "title":  "Numeric and char casts",
+    "ouro":  "node main\n    whole := 7.9 -\u003e Int64\n    wrapped := 300 -\u003e UInt8\n    letter := 65 -\u003e char\n    code := \u0027A\u0027 -\u003e Int64\n    ratio := 7 -\u003e Float64\n    [whole, \" \", wrapped, \" \", letter, \" \", code, \" \", ratio, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "7 44 A 65 7\n",
+    "exit":  0,
+    "cpp":  "#include \u003ccstdint\u003e\n#include \u003ciostream\u003e\nint main() {\n    long long whole = (long long)7.9;\n    std::uint8_t wrapped = (std::uint8_t)300;\n    char letter = (char)65;\n    long long code = \u0027A\u0027;\n    double ratio = 7;\n    std::cout \u003c\u003c whole \u003c\u003c \" \" \u003c\u003c (int)wrapped \u003c\u003c \" \" \u003c\u003c letter \u003c\u003c \" \" \u003c\u003c code \u003c\u003c \" \" \u003c\u003c ratio \u003c\u003c \"\\n\";\n}\n",
+    "cs":  "long whole = (long)7.9;\nbyte wrapped = unchecked((byte)300);\nchar letter = (char)65;\nlong code = \u0027A\u0027;\ndouble ratio = 7;\nConsole.Write($\"{whole} {wrapped} {letter} {code} {ratio}\\n\");\n",
+    "py":  "whole = int(7.9)\nwrapped = 300 \u0026 0xFF\nletter = chr(65)\ncode = ord(\"A\")\nratio = float(7)\nprint(whole, wrapped, letter, code, f\"{ratio:g}\")\n"
+},
+    "guide/conversions-parse":  {
+    "title":  "Int64.Parse and Int64.TryParse",
+    "ouro":  "node main\n    n := \"42\" -\u003e Int64.Parse\n    ok := false\n    v := 0\n    \"4x2\" -\u003e Int64.TryParse \u003e- [ok, v]\n    [n + 1, \" \", ok, \" \", v, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "43 false 0\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main() {\n    long long n = std::stoll(\"42\");\n    bool ok = true;\n    long long v = 0;\n    try {\n        std::size_t used = 0;\n        v = std::stoll(\"4x2\", \u0026used);\n        ok = used == 4;\n    } catch (...) {\n        ok = false;\n    }\n    if (!ok) v = 0;\n    std::cout \u003c\u003c n + 1 \u003c\u003c \" \" \u003c\u003c std::boolalpha \u003c\u003c ok \u003c\u003c \" \" \u003c\u003c v \u003c\u003c \"\\n\";\n}\n",
+    "cs":  "long n = long.Parse(\"42\");\nbool ok = long.TryParse(\"4x2\", out long v);\nConsole.Write($\"{n + 1} {ok.ToString().ToLower()} {v}\\n\");\n",
+    "py":  "n = int(\"42\")\ntry:\n    v = int(\"4x2\")\n    ok = True\nexcept ValueError:\n    v, ok = 0, False\nprint(n + 1, str(ok).lower(), v)\n"
+},
+    "errors/ch2276-format-decimal-of-a-float":  {
+    "title":  "Compile error: a whole-number format for a float",
+    "ouro":  "node main\n    text := [2.5, \"D2\"] -\u003c Format\n    text -\u003e Print\nend\n",
+    "errorCode":  "CH2276",
+    "errorLine":  2,
+    "output":  "main.ouro:2:14: error CH2276: format \"D2\" does not apply to a value of type Float64\n   |\n 2 |     text := [2.5, \"D2\"] -\u003c Format\n   |              ^^^\n   |\n reason: D and X format whole numbers, and F formats any number; a value of type Float64 cannot take\n         \"D2\".\n   help: pass a number of the right kind, or convert it first: [x -\u003e Int64, \"D3\"] -\u003c Format\n\n1 error\n",
+    "cpp":  "// C++: nothing is checked: std::cout << std::hex << 2.5 prints 2.5 and the mistake shows only in the output.\n",
+    "cs":  "// C#: 2.5.ToString(\"D2\") throws FormatException when it runs.\n",
+    "py":  "# Python: f\"{2.5:d}\" raises ValueError when it runs.\n"
+},
+    "errors/ch2277-convert-text-to-integer":  {
+    "title":  "Compile error: a string cannot be cast to an integer",
+    "ouro":  "node main\n    n := \"12\" -\u003e Int64\n    n -\u003e Print\nend\n",
+    "errorCode":  "CH2277",
+    "errorLine":  2,
+    "output":  "main.ouro:2:10: error CH2277: cannot convert string to Int64\n   |\n 2 |     n := \"12\" -\u003e Int64\n   |          ^^^^\n   |\n reason: Conversion with \u0027-\u003e Int64\u0027 works between the numeric types and char; string is not one of\n         them or Int64 cannot hold it.\n   help: convert between numbers, or use Text and Int64.Parse for text\n\n1 error\n",
+    "cpp":  "// C++: (long long)\"12\" is an error: a string literal is not a number; use std::stoll.\n",
+    "cs":  "// C#: (long)\"12\" is error CS0030; use long.Parse(\"12\").\n",
+    "py":  "# Python: int(\"12\") parses the text when it runs; Ouroboros keeps a numeric cast and a text parse apart.\n"
+},
+    "guide/strings-members":  {
+    "title":  "String members: Trim, Split, Join, Substring and friends",
+    "ouro":  "node main\n    raw := \"  alpha,beta,,gamma  \"\n    trimmed := raw.Trim\n    parts := \",\" -\u003e trimmed.SplitNonEmpty\n    joined := [\"|\", parts] -\u003c Join\n    hasBeta := \"beta\" -\u003e trimmed.Contains\n    head := [0, 5] -\u003c trimmed.Substring\n    gammaAt := \"gamma\" -\u003e trimmed.IndexOf\n    squeezed := [\",,\", \",\"] -\u003c trimmed.Replace\n    firstIsDigit := (trimmed[0]) -\u003e IsDigit\n    [trimmed.Length, \"\\n\", joined, \"\\n\", hasBeta, \"\\n\", head, \"\\n\", gammaAt, \"\\n\", squeezed, \"\\n\", firstIsDigit, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "17\nalpha|beta|gamma\ntrue\nalpha\n12\nalpha,beta,gamma\nfalse\n",
+    "exit":  0,
+    "cpp":  "#include \u003ccctype\u003e\n#include \u003ciostream\u003e\n#include \u003csstream\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nint main() {\n    std::string raw = \"  alpha,beta,,gamma  \";\n    auto first = raw.find_first_not_of(\u0027 \u0027);\n    auto last = raw.find_last_not_of(\u0027 \u0027);\n    std::string trimmed = raw.substr(first, last - first + 1);\n    std::vector\u003cstd::string\u003e parts;\n    std::stringstream stream(trimmed);\n    for (std::string piece; std::getline(stream, piece, \u0027,\u0027);) {\n        if (!piece.empty()) parts.push_back(piece);\n    }\n    std::string joined;\n    for (size_t i = 0; i \u003c parts.size(); i++) joined += (i ? \"|\" : \"\") + parts[i];\n    bool hasBeta = trimmed.find(\"beta\") != std::string::npos;\n    std::string head = trimmed.substr(0, 5);\n    auto gammaAt = trimmed.find(\"gamma\");\n    std::string squeezed = trimmed;\n    for (size_t at = 0; (at = squeezed.find(\",,\", at)) != std::string::npos; at++) squeezed.replace(at, 2, \",\");\n    bool firstIsDigit = std::isdigit((unsigned char)trimmed[0]) != 0;\n    std::cout \u003c\u003c trimmed.size() \u003c\u003c \"\\n\" \u003c\u003c joined \u003c\u003c \"\\n\" \u003c\u003c std::boolalpha \u003c\u003c hasBeta \u003c\u003c \"\\n\" \u003c\u003c head \u003c\u003c \"\\n\"\n              \u003c\u003c gammaAt \u003c\u003c \"\\n\" \u003c\u003c squeezed \u003c\u003c \"\\n\" \u003c\u003c firstIsDigit \u003c\u003c \"\\n\";\n}",
+    "cs":  "string raw = \"  alpha,beta,,gamma  \";\nstring trimmed = raw.Trim();\nstring[] parts = trimmed.Split(\u0027,\u0027, StringSplitOptions.RemoveEmptyEntries);\nstring joined = string.Join(\"|\", parts);\nbool hasBeta = trimmed.Contains(\"beta\");\nstring head = trimmed.Substring(0, 5);\nint gammaAt = trimmed.IndexOf(\"gamma\", StringComparison.Ordinal);\nstring squeezed = trimmed.Replace(\",,\", \",\");\nbool firstIsDigit = char.IsDigit(trimmed[0]);\nConsole.Write($\"{trimmed.Length}\\n{joined}\\n{hasBeta.ToString().ToLower()}\\n{head}\\n{gammaAt}\\n{squeezed}\\n{firstIsDigit.ToString().ToLower()}\\n\");",
+    "py":  "raw = \"  alpha,beta,,gamma  \"\ntrimmed = raw.strip()\nparts = [p for p in trimmed.split(\",\") if p]\njoined = \"|\".join(parts)\nhas_beta = \"beta\" in trimmed\nhead = trimmed[0:5]\ngamma_at = trimmed.find(\"gamma\")\nsqueezed = trimmed.replace(\",,\", \",\")\nfirst_is_digit = trimmed[0].isdigit()\nprint(len(trimmed), joined, str(has_beta).lower(), head, gamma_at, squeezed, str(first_is_digit).lower(), sep=\"\\n\")"
+},
+    "guide/strings-split-words":  {
+    "title":  "Split a sentence and find the longest word",
+    "ouro":  "node main\n    line := \"the quick brown fox\"\n    words := \" \" -\u003e line.Split\n    longest := \"\"\n    ~[ w : words ]~\u003e longest -[ w.Length \u003e longest.Length \u003c- w ]\n    [words.Count, \" words, longest \", longest, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "4 words, longest quick\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003csstream\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nint main() {\n    std::string line = \"the quick brown fox\";\n    std::vector\u003cstd::string\u003e words;\n    std::stringstream stream(line);\n    for (std::string w; std::getline(stream, w, \u0027 \u0027);) words.push_back(w);\n    std::string longest;\n    for (const auto\u0026 w : words) {\n        if (w.size() \u003e longest.size()) longest = w;\n    }\n    std::cout \u003c\u003c words.size() \u003c\u003c \" words, longest \" \u003c\u003c longest \u003c\u003c \"\\n\";\n}",
+    "cs":  "string line = \"the quick brown fox\";\nstring[] words = line.Split(\u0027 \u0027);\nstring longest = \"\";\nforeach (string w in words)\n{\n    if (w.Length \u003e longest.Length) longest = w;\n}\nConsole.Write($\"{words.Length} words, longest {longest}\\n\");",
+    "py":  "line = \"the quick brown fox\"\nwords = line.split(\" \")\nlongest = \"\"\nfor w in words:\n    if len(w) \u003e len(longest):\n        longest = w\nprint(len(words), \"words, longest\", longest)"
+},
+    "guide/strings-char-classes":  {
+    "title":  "Index a string and test each character",
+    "ouro":  "node main\n    text := \"R2-D2 and C-3PO\"\n    letters := 0\n    digits := 0\n    ~[i := 0]~[i \u003c text.Length]~[i++]~\u003e\n        c := text[i]\n        isLetter := c -\u003e IsLetter\n        isDigit := c -\u003e IsDigit\n        letters -[ isLetter \u003c- letters + 1 ]\n        digits -[ isDigit \u003c- digits + 1 ]\n    end\n    [letters, \" letters, \", digits, \" digits\\n\"] -\u003c Print\nend\n",
+    "output":  "8 letters, 3 digits\n",
+    "exit":  0,
+    "cpp":  "#include \u003ccctype\u003e\n#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main() {\n    std::string text = \"R2-D2 and C-3PO\";\n    int letters = 0, digits = 0;\n    for (unsigned char c : text) {\n        if (std::isalpha(c)) letters++;\n        if (std::isdigit(c)) digits++;\n    }\n    std::cout \u003c\u003c letters \u003c\u003c \" letters, \" \u003c\u003c digits \u003c\u003c \" digits\\n\";\n}",
+    "cs":  "string text = \"R2-D2 and C-3PO\";\nint letters = 0, digits = 0;\nforeach (char c in text)\n{\n    if (char.IsLetter(c)) letters++;\n    if (char.IsDigit(c)) digits++;\n}\nConsole.Write($\"{letters} letters, {digits} digits\\n\");",
+    "py":  "text = \"R2-D2 and C-3PO\"\nletters = sum(c.isalpha() for c in text)\ndigits = sum(c.isdigit() for c in text)\nprint(f\"{letters} letters, {digits} digits\")"
+},
+    "errors/ch2279-unknown-string-member":  {
+    "title":  "Compile error: a string has no such member",
+    "ouro":  "node main\n    name := \"Ada\"\n    shout := name.Shout\n    shout -\u003e Print\nend\n",
+    "errorCode":  "CH2279",
+    "errorLine":  3,
+    "output":  "main.ouro:3:18: error CH2279: a string has no member \u0027Shout\u0027\n   |\n 3 |     shout := name.Shout\n   |                  ^\n   |\n reason: The members of a string are Length, Trim, ToUpper and ToLower (written like fields) and\n         Split, SplitNonEmpty, Contains, IndexOf, Substring, Replace and PadLeft (fed through a\n         wire).\n   help: use one of these members, or build the text with + and compare it with ==\n\n1 error\n",
+    "cpp":  "// C++: std::string has no member Shout; error: no member named \u0027Shout\u0027 in \u0027std::string\u0027.\n",
+    "cs":  "// C#: error CS1061: \u0027string\u0027 does not contain a definition for \u0027Shout\u0027.\n",
+    "py":  "# Python: AttributeError: \u0027str\u0027 object has no attribute \u0027Shout\u0027 when it runs.\n"
+},
+    "guide/io-console-and-files":  {
+    "title":  "Arguments, a line of input and a text file",
+    "ouro":  "node main\n    argv := string List[]\n    argv \u003c- Args\n    who := \"world\"\n    who -[ argv.Count \u003e 0 \u003c- argv[0] ]\n    \"Your age? \" -\u003e Print\n    answer := \"\"\n    answer \u003c- ReadLine\n    ok := false\n    age := 0\n    answer -\u003e Int64.TryParse \u003e- [ok, age]\n    tmp := \"\"\n    tmp \u003c- TempDir\n    path := [tmp, \"greeting.txt\"] -\u003c PathJoin\n    first := [\"hello \", who] -\u003c Text\n    second := [\"age \", age] -\u003c Text\n    lines := string List[first, second]\n    [path, lines] -\u003c WriteLines\n    back := path -\u003e ReadLines\n    ~[ line : back ]~\u003e [line, \"\\n\"] -\u003c Print\n    path -\u003e DeleteFile\nend\n",
+    "output":  "Your age? hello world\nage 0\n",
+    "exit":  0,
+    "cpp":  "#include \u003cfilesystem\u003e\n#include \u003cfstream\u003e\n#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main(int argc, char** argv) {\n    std::string who = argc \u003e 1 ? argv[1] : \"world\";\n    std::cout \u003c\u003c \"Your age? \";\n    std::string answer;\n    std::getline(std::cin, answer);\n    long long age = 0;\n    try { age = std::stoll(answer); } catch (...) { age = 0; }\n    auto path = std::filesystem::temp_directory_path() / \"greeting.txt\";\n    {\n        std::ofstream out(path);\n        out \u003c\u003c \"hello \" \u003c\u003c who \u003c\u003c \"\\n\" \u003c\u003c \"age \" \u003c\u003c age \u003c\u003c \"\\n\";\n    }\n    std::ifstream in(path);\n    for (std::string line; std::getline(in, line);) std::cout \u003c\u003c line \u003c\u003c \"\\n\";\n    in.close();\n    std::filesystem::remove(path);\n}",
+    "cs":  "string who = args.Length \u003e 0 ? args[0] : \"world\";\nConsole.Write(\"Your age? \");\nstring answer = Console.ReadLine() ?? \"\";\nlong.TryParse(answer, out long age);\nstring path = Path.Combine(Path.GetTempPath(), \"greeting.txt\");\nFile.WriteAllLines(path, new[] { $\"hello {who}\", $\"age {age}\" });\nforeach (string line in File.ReadAllLines(path)) Console.WriteLine(line);\nFile.Delete(path);",
+    "py":  "import os, sys, tempfile\nwho = sys.argv[1] if len(sys.argv) \u003e 1 else \"world\"\ntry:\n    answer = input(\"Your age? \")\nexcept EOFError:\n    answer = \"\"\ntry:\n    age = int(answer)\nexcept ValueError:\n    age = 0\npath = os.path.join(tempfile.gettempdir(), \"greeting.txt\")\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    f.write(f\"hello {who}\\nage {age}\\n\")\nwith open(path, encoding=\"utf-8\") as f:\n    for line in f.read().splitlines():\n        print(line)\nos.remove(path)"
+},
+    "guide/io-sum-file":  {
+    "title":  "Write numbers to a file, read them back and add them up",
+    "ouro":  "node main\n    tmp := \"\"\n    tmp \u003c- TempDir\n    path := [tmp, \"numbers.txt\"] -\u003c PathJoin\n    numbers := string List[\"10\", \"20\", \"30\"]\n    [path, numbers] -\u003c WriteLines\n    back := path -\u003e ReadLines\n    total := 0\n    ~[ line : back ]~\u003e\n        n := line -\u003e Int64.Parse\n        total -[ true \u003c- total + n ]\n    end\n    path -\u003e DeleteFile\n    [back.Count, \" lines, sum \", total, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "3 lines, sum 60\n",
+    "exit":  0,
+    "cpp":  "#include \u003cfilesystem\u003e\n#include \u003cfstream\u003e\n#include \u003ciostream\u003e\n#include \u003cstring\u003e\nint main() {\n    auto path = std::filesystem::temp_directory_path() / \"numbers.txt\";\n    {\n        std::ofstream out(path);\n        out \u003c\u003c \"10\\n20\\n30\\n\";\n    }\n    std::ifstream in(path);\n    long long total = 0;\n    int count = 0;\n    for (std::string line; std::getline(in, line);) {\n        total += std::stoll(line);\n        count++;\n    }\n    in.close();\n    std::filesystem::remove(path);\n    std::cout \u003c\u003c count \u003c\u003c \" lines, sum \" \u003c\u003c total \u003c\u003c \"\\n\";\n}",
+    "cs":  "string path = Path.Combine(Path.GetTempPath(), \"numbers.txt\");\nFile.WriteAllLines(path, new[] { \"10\", \"20\", \"30\" });\nstring[] back = File.ReadAllLines(path);\nlong total = 0;\nforeach (string line in back) total += long.Parse(line);\nFile.Delete(path);\nConsole.Write($\"{back.Length} lines, sum {total}\\n\");",
+    "py":  "import os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"numbers.txt\")\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    f.write(\"10\\n20\\n30\\n\")\nwith open(path, encoding=\"utf-8\") as f:\n    back = f.read().splitlines()\ntotal = sum(int(line) for line in back)\nos.remove(path)\nprint(f\"{len(back)} lines, sum {total}\")"
+},
+    "errors/ch2271-node-named-like-readline":  {
+    "title":  "Compile error: a node named like a built-in",
+    "ouro":  "node ReadLine\n    \"x\\n\" -\u003e Print\nend\n\nnode main\n    \"y\\n\" -\u003e Print\nend\n",
+    "errorCode":  "CH2271",
+    "errorLine":  1,
+    "output":  "main.ouro:1:1: error CH2271: \u0027ReadLine\u0027 is a built-in name and cannot be declared as a node\n   |\n 1 | node ReadLine\n   | ^^^^\n   |\n reason: \u0027ReadLine\u0027 already names a built-in node, conversion or constant that every program can\n         use, so a node declared with that name would hide it.\n   help: rename the node, for example \u0027ReadLine2\u0027, or use the built-in \u0027ReadLine\u0027 as it is\n\n1 error\n",
+    "cpp":  "// C++: defining a function named like one already declared in the same scope is error: redefinition.\n",
+    "cs":  "// C#: declaring a second method with the same name and signature is error CS0111.\n",
+    "py":  "# Python: def readline() simply replaces the earlier name; Ouroboros reserves its built-in names.\n"
+},
+    "guide/math-nodes":  {
+    "title":  "Absolute value, smaller, larger and clamped to a range",
+    "ouro":  "node main\n    a := -7 -\u003e Abs\n    smaller := [3, 9] -\u003c Min\n    larger := [3.5, 2.0] -\u003c Max\n    inRange := [15, 0, 10] -\u003c Clamp\n    [a, \" \", smaller, \" \", larger, \" \", inRange, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "7 3 3.5 10\n",
+    "exit":  0,
+    "cpp":  "#include \u003calgorithm\u003e\n#include \u003ccmath\u003e\n#include \u003ciostream\u003e\nint main() {\n    long long a = std::llabs(-7);\n    long long smaller = std::min(3LL, 9LL);\n    double larger = std::max(3.5, 2.0);\n    long long inRange = std::clamp(15LL, 0LL, 10LL);\n    std::cout \u003c\u003c a \u003c\u003c \" \" \u003c\u003c smaller \u003c\u003c \" \" \u003c\u003c larger \u003c\u003c \" \" \u003c\u003c inRange \u003c\u003c \"\\n\";\n}",
+    "cs":  "long a = Math.Abs(-7);\nlong smaller = Math.Min(3, 9);\ndouble larger = Math.Max(3.5, 2.0);\nlong inRange = Math.Clamp(15, 0, 10);\nConsole.Write($\"{a} {smaller} {larger} {inRange}\\n\");",
+    "py":  "a = abs(-7)\nsmaller = min(3, 9)\nlarger = max(3.5, 2.0)\nin_range = max(0, min(15, 10))\nprint(a, smaller, larger, in_range)"
+},
+    "guide/math-rounding":  {
+    "title":  "Square root, floor, ceiling and rounding",
+    "ouro":  "node main\n    root := 2.0 -\u003e Sqrt\n    down := -2.5 -\u003e Floor\n    up := 2.1 -\u003e Ceil\n    nearest := 2.5 -\u003e Round\n    [root, \" \", down, \" \", up, \" \", nearest, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "1.4142135623730951 -3 3 3\n",
+    "exit":  0,
+    "cpp":  "#include \u003ccmath\u003e\n#include \u003ciostream\u003e\nint main() {\n    double root = std::sqrt(2.0);\n    double down = std::floor(-2.5);\n    double up = std::ceil(2.1);\n    double nearest = std::round(2.5);\n    std::cout \u003c\u003c root \u003c\u003c \" \" \u003c\u003c down \u003c\u003c \" \" \u003c\u003c up \u003c\u003c \" \" \u003c\u003c nearest \u003c\u003c \"\\n\";\n}",
+    "cs":  "double root = Math.Sqrt(2.0);\ndouble down = Math.Floor(-2.5);\ndouble up = Math.Ceiling(2.1);\ndouble nearest = Math.Round(2.5, MidpointRounding.AwayFromZero);\nConsole.Write($\"{root} {down} {up} {nearest}\\n\");",
+    "py":  "import math\nroot = math.sqrt(2.0)\ndown = math.floor(-2.5)\nup = math.ceil(2.1)\nnearest = math.floor(2.5 + 0.5)\nprint(root, down, up, nearest)"
+},
+    "guide/math-circle-area":  {
+    "title":  "The constant Pi in a node",
+    "ouro":  "node Area In[Float64 radius] Out[Float64 area]\n    area := Pi * radius * radius\nend\n\nnode main\n    a := 10.0 -\u003e Area\n    [a, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "314.1592653589793\n",
+    "exit":  0,
+    "cpp":  "#include \u003ccmath\u003e\n#include \u003ciostream\u003e\ndouble area(double radius) { return M_PI * radius * radius; }\nint main() {\n    std::cout \u003c\u003c area(10.0) \u003c\u003c \"\\n\";\n}",
+    "cs":  "static double Area(double radius) =\u003e Math.PI * radius * radius;\nConsole.Write($\"{Area(10.0)}\\n\");",
+    "py":  "import math\ndef area(radius):\n    return math.pi * radius * radius\nprint(area(10.0))"
+},
+    "errors/ch2284-min-of-mixed-types":  {
+    "title":  "Compile error: a math node given values of two types",
+    "ouro":  "node main\n    r := [1, 2.5] -\u003c Min\n    r -\u003e Print\nend\n",
+    "errorCode":  "CH2284",
+    "errorLine":  2,
+    "output":  "main.ouro:2:14: error CH2284: \u0027Min\u0027 takes values of one type, but gets Int64 and Float64\n   |\n 2 |     r := [1, 2.5] -\u003c Min\n   |              ^^^\n   |\n reason: Min returns one of its inputs, so every input has the same numeric type; Int64 and Float64\n         differ, and a bare literal does not change to the type of the other values.\n   help: convert one value so the types agree: [x, 3 -\u003e Int64] -\u003c Min\n\n1 error\n",
+    "cpp":  "// C++: std::min(1, 2.5) does not compile: the two arguments must have the same type.\n",
+    "cs":  "// C#: Math.Min(1, 2.5) converts the integer to double silently; Ouroboros asks for the conversion.\n",
+    "py":  "# Python: min(1, 2.5) compares an int and a float without complaint.\n"
+},
+    "errors/ch2285-binding-named-pi":  {
+    "title":  "Compile error: a binding named like the constant Pi",
+    "ouro":  "node main\n    Pi := 3\n    Pi -\u003e Print\nend\n",
+    "errorCode":  "CH2285",
+    "errorLine":  2,
+    "output":  "main.ouro:2:5: error CH2285: \u0027Pi\u0027 is the constant 3.14159... and cannot name a binding\n   |\n 2 |     Pi := 3\n   |     ^^\n   |\n reason: \u0027Pi\u0027 already stands for the built-in Float64 constant, and a binding with the same spelling\n         would hide it.\n   help: choose another name, for example pi or circlePi\n\n1 error\n",
+    "cpp":  "// C++: a local named like a macro or constant is allowed and hides it.\n",
+    "cs":  "// C#: a local named Pi is allowed and hides a field of that name.\n",
+    "py":  "# Python: pi = 3 replaces math.pi silently; Ouroboros reserves the name Pi.\n"
+},
+    "errors/ch2286-min-with-one-value":  {
+    "title":  "Compile error: a math node given too few values",
+    "ouro":  "node main\n    r := 5 -\u003e Min\n    r -\u003e Print\nend\n",
+    "errorCode":  "CH2286",
+    "errorLine":  2,
+    "output":  "main.ouro:2:10: error CH2286: \u0027Min\u0027 needs 2 values, but 1 was supplied\n   |\n 2 |     r := 5 -\u003e Min\n   |          ^\n   |\n reason: Min has no answer until all 2 of its inputs have a value.\n   help: list both values: [3, 9] -\u003c Min\n\n1 error\n",
+    "cpp":  "// C++: std::min(5) is error: no matching function for call.\n",
+    "cs":  "// C#: Math.Min(5) is error CS7036: no argument given for the second parameter.\n",
+    "py":  "# Python: min(5) is TypeError: \u0027int\u0027 object is not iterable.\n"
+},
+    "guide/nested-lists":  {
+    "title":  "A list of lists: a grid",
+    "ouro":  "node main\n    grid := Int64 List[Int64 List[1, 2, 3], Int64 List[4, 5, 6]]\n    same := Int64 List[List[1, 2, 3], List[4, 5, 6]]\n    grid[1][2] = 60\n    [grid[0][1], \" \", grid[1][2], \" \", same[1][2], \"\\n\"] -\u003c Print\n    [grid.Count, \" \", grid[1].Count, \"\\n\"] -\u003c Print\n    grid -\u003e Print\nend\n",
+    "output":  "2 60 6\n2 3\nIndex 0 [Index 0 [1]\nIndex 1 [2]\nIndex 2 [3]\n]\nIndex 1 [Index 0 [4]\nIndex 1 [5]\nIndex 2 [60]\n]\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003cstd::vector\u003clong long\u003e\u003e grid{{1, 2, 3}, {4, 5, 6}};\n    std::vector\u003cstd::vector\u003clong long\u003e\u003e same{{1, 2, 3}, {4, 5, 6}};\n    grid[1][2] = 60;\n    std::cout \u003c\u003c grid[0][1] \u003c\u003c \" \" \u003c\u003c grid[1][2] \u003c\u003c \" \" \u003c\u003c same[1][2] \u003c\u003c \"\\n\";\n    std::cout \u003c\u003c grid.size() \u003c\u003c \" \" \u003c\u003c grid[1].size() \u003c\u003c \"\\n\";\n    for (size_t i = 0; i \u003c grid.size(); i++) {\n        std::cout \u003c\u003c \"Index \" \u003c\u003c i \u003c\u003c \" [\";\n        for (size_t j = 0; j \u003c grid[i].size(); j++) std::cout \u003c\u003c \"Index \" \u003c\u003c j \u003c\u003c \" [\" \u003c\u003c grid[i][j] \u003c\u003c \"]\\n\";\n        std::cout \u003c\u003c \"]\\n\";\n    }\n}",
+    "cs":  "var grid = new List\u003cList\u003clong\u003e\u003e { new() { 1, 2, 3 }, new() { 4, 5, 6 } };\nvar same = new List\u003cList\u003clong\u003e\u003e { new() { 1, 2, 3 }, new() { 4, 5, 6 } };\ngrid[1][2] = 60;\nConsole.WriteLine($\"{grid[0][1]} {grid[1][2]} {same[1][2]}\");\nConsole.WriteLine($\"{grid.Count} {grid[1].Count}\");\nfor (var i = 0; i \u003c grid.Count; i++)\n{\n    Console.Write($\"Index {i} [\");\n    for (var j = 0; j \u003c grid[i].Count; j++) Console.WriteLine($\"Index {j} [{grid[i][j]}]\");\n    Console.WriteLine(\"]\");\n}",
+    "py":  "grid = [[1, 2, 3], [4, 5, 6]]\nsame = [[1, 2, 3], [4, 5, 6]]\ngrid[1][2] = 60\nprint(grid[0][1], grid[1][2], same[1][2])\nprint(len(grid), len(grid[1]))\nfor i, row in enumerate(grid):\n    print(f\"Index {i} [\", end=\"\")\n    for j, v in enumerate(row):\n        print(f\"Index {j} [{v}]\")\n    print(\"]\")"
+},
+    "guide/nested-lists-rows":  {
+    "title":  "Rows are values: build a table, copy it, total it",
+    "ouro":  "node main\n    table := Int64 List[List]\n    ~[i := 0]~[i \u003c 3]~[i++]~\u003e\n        row := Int64 List[]\n        ~[j := 0]~[j \u003c 3]~[j++]~\u003e\n            [row.Count, (i + 1) * (j + 1)] -\u003c row.Insert\n        end\n        [table.Count, row] -\u003c table.Insert\n    end\n    copy := table\n    copy[0][0] = 99\n    total := 0\n    ~[ row : table ]~\u003e\n        total = total + row.Sum\n    end\n    [table[2][2], \" \", table[0][0], \" \", copy[0][0], \" \", total, \"\\n\"] -\u003c Print\nend\n",
+    "output":  "9 1 99 36\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cnumeric\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003cstd::vector\u003clong long\u003e\u003e table;\n    for (int i = 0; i \u003c 3; i++) {\n        std::vector\u003clong long\u003e row;\n        for (int j = 0; j \u003c 3; j++) row.push_back((i + 1) * (j + 1));\n        table.push_back(row);\n    }\n    auto copy = table;\n    copy[0][0] = 99;\n    long long total = 0;\n    for (auto\u0026 row : table) total += std::accumulate(row.begin(), row.end(), 0LL);\n    std::cout \u003c\u003c table[2][2] \u003c\u003c \" \" \u003c\u003c table[0][0] \u003c\u003c \" \" \u003c\u003c copy[0][0] \u003c\u003c \" \" \u003c\u003c total \u003c\u003c \"\\n\";\n}",
+    "cs":  "var table = new List\u003cList\u003clong\u003e\u003e();\nfor (var i = 0; i \u003c 3; i++)\n{\n    var row = new List\u003clong\u003e();\n    for (var j = 0; j \u003c 3; j++) row.Add((i + 1) * (j + 1));\n    table.Add(row);\n}\nvar copy = table.Select(r =\u003e new List\u003clong\u003e(r)).ToList();\ncopy[0][0] = 99;\nvar total = table.Sum(r =\u003e r.Sum());\nConsole.WriteLine($\"{table[2][2]} {table[0][0]} {copy[0][0]} {total}\");",
+    "py":  "table = [[(i + 1) * (j + 1) for j in range(3)] for i in range(3)]\ncopy = [row[:] for row in table]\ncopy[0][0] = 99\ntotal = sum(sum(row) for row in table)\nprint(table[2][2], table[0][0], copy[0][0], total)"
+},
+    "errors/ch2318-list-is-a-reserved-name":  {
+    "title":  "Compile error: List is reserved",
+    "ouro":  "node main\n    List := 1\n    List -\u003e Print\nend\n",
+    "errorCode":  "CH2318",
+    "errorLine":  2,
+    "output":  "main.ouro:2:5: error CH2318: \u0027List\u0027 is the list keyword and cannot name a binding\n   |\n 2 |     List := 1\n   |     ^^^^\n   |\n reason: \u0027List\u0027 is written in list types and literals such as Int64 List[List[1, 2]], so a binding\n         with the same spelling would be read as a list.\n   help: choose another name, for example rows or items\n\n1 error\n",
+    "cpp":  "// C++: a variable named List is allowed, but it hides nothing; Ouroboros keeps List for list types and rows.\n",
+    "cs":  "// C#: a local named List is allowed and hides the type name List\u003cT\u003e only in generic-free code.\n",
+    "py":  "# Python: list = 1 shadows the built-in silently; Ouroboros reserves the name List.\n"
+},
+    "errors/ch1161-row-shorthand-outside-a-list":  {
+    "title":  "Compile error: List[...] outside a list literal",
+    "ouro":  "node main\n    row := List[1, 2, 3]\n    row -\u003e Print\nend\n",
+    "errorCode":  "CH1161",
+    "errorLine":  2,
+    "output":  "main.ouro:2:12: error CH1161: a \u0027List[...]\u0027 row needs the element type of the list it is in\n   |\n 2 |     row := List[1, 2, 3]\n   |            ^^^^\n   |\n reason: The short form List[1, 2] takes its element type from the list literal around it, so it is\n         written only as an element of a list literal such as Int64 List[List[1, 2], List[3, 4]].\n   help: give the type here: Int64 List[1, 2]\n\n1 error\n",
+    "cpp":  "// C++: std::vector{1, 2, 3} deduces its type; Ouroboros needs Int64 List[1, 2, 3] outside a list literal.\n",
+    "cs":  "// C#: new List\u003clong\u003e { 1, 2, 3 } names the element type; Ouroboros does too, outside a list literal.\n",
+    "py":  "# Python: [1, 2, 3] needs no type; Ouroboros writes Int64 List[1, 2, 3] outside a list literal.\n\n"
+},
+    "guide/maps-and-sets":  {
+    "title":  "A map: stock by name",
+    "ouro":  "node main\n    stock := string Int64 Map[\"bolt\" : 40, \"nut\" : 25]\n    stock[\"washer\"] = 100\n    stock[\"bolt\"] = stock[\"bolt\"] - 5\n    [stock[\"bolt\"], \" \", stock.Count, \"\\n\"] -\u003c Print\n    has := \"nut\" -\u003e stock.ContainsKey\n    rivets := \"rivet\" -\u003e stock.TryGet\n    [has, \" \", rivets ?? 0, \"\\n\"] -\u003c Print\n    stock -\u003e Print\nend\n",
+    "output":  "35 3\ntrue 0\nKey bolt [35]\nKey nut [25]\nKey washer [100]\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cmap\u003e\n#include \u003cstring\u003e\nint main() {\n    std::map\u003cstd::string, long long\u003e stock{{\"bolt\", 40}, {\"nut\", 25}};\n    stock[\"washer\"] = 100;\n    stock[\"bolt\"] = stock[\"bolt\"] - 5;\n    std::cout \u003c\u003c stock[\"bolt\"] \u003c\u003c \" \" \u003c\u003c stock.size() \u003c\u003c \"\\n\";\n    bool has = stock.count(\"nut\") \u003e 0;\n    auto it = stock.find(\"rivet\");\n    std::cout \u003c\u003c has \u003c\u003c \" \" \u003c\u003c (it == stock.end() ? 0 : it-\u003esecond) \u003c\u003c \"\\n\";\n    for (auto\u0026 [k, v] : stock) std::cout \u003c\u003c \"Key \" \u003c\u003c k \u003c\u003c \" [\" \u003c\u003c v \u003c\u003c \"]\\n\";\n}",
+    "cs":  "var stock = new Dictionary\u003cstring, long\u003e { [\"bolt\"] = 40, [\"nut\"] = 25 };\nstock[\"washer\"] = 100;\nstock[\"bolt\"] = stock[\"bolt\"] - 5;\nConsole.WriteLine($\"{stock[\"bolt\"]} {stock.Count}\");\nbool has = stock.ContainsKey(\"nut\");\nlong rivets = stock.TryGetValue(\"rivet\", out var r) ? r : 0;\nConsole.WriteLine($\"{has} {rivets}\");\nforeach (var (k, v) in stock) Console.WriteLine($\"Key {k} [{v}]\");",
+    "py":  "stock = {\"bolt\": 40, \"nut\": 25}\nstock[\"washer\"] = 100\nstock[\"bolt\"] = stock[\"bolt\"] - 5\nprint(stock[\"bolt\"], len(stock))\nhas = \"nut\" in stock\nrivets = stock.get(\"rivet\", 0)\nprint(has, rivets)\nfor k, v in stock.items():\n    print(f\"Key {k} [{v}]\")"
+},
+    "guide/maps-loops":  {
+    "title":  "Count words with a map, then list them",
+    "ouro":  "node main\n    words := string List[\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"]\n    counts := string Int64 Map[]\n    ~[ w : words ]~\u003e\n        n := w -\u003e counts.TryGet\n        counts[w] = (n ?? 0) + 1\n    end\n    ~[ word, times : counts ]~\u003e [word, \"=\", times, \" \"] -\u003c Print\n    \"\\n\" -\u003e Print\n    names := counts.Keys\n    names.Sort\n    names -\u003e Print\nend\n",
+    "output":  "to=2 be=2 or=1 not=1 \nIndex 0 [be]\nIndex 1 [not]\nIndex 2 [or]\nIndex 3 [to]\n",
+    "exit":  0,
+    "cpp":  "#include \u003calgorithm\u003e\n#include \u003ciostream\u003e\n#include \u003cmap\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\nint main() {\n    std::vector\u003cstd::string\u003e words{\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"};\n    std::vector\u003cstd::string\u003e order;\n    std::map\u003cstd::string, long long\u003e counts;\n    for (auto\u0026 w : words) {\n        if (!counts.count(w)) order.push_back(w);\n        counts[w] = counts[w] + 1;\n    }\n    for (auto\u0026 w : order) std::cout \u003c\u003c w \u003c\u003c \"=\" \u003c\u003c counts[w] \u003c\u003c \" \";\n    std::cout \u003c\u003c \"\\n\";\n    std::sort(order.begin(), order.end());\n    for (size_t i = 0; i \u003c order.size(); i++) std::cout \u003c\u003c \"Index \" \u003c\u003c i \u003c\u003c \" [\" \u003c\u003c order[i] \u003c\u003c \"]\\n\";\n}",
+    "cs":  "var words = new List\u003cstring\u003e { \"to\", \"be\", \"or\", \"not\", \"to\", \"be\" };\nvar counts = new Dictionary\u003cstring, long\u003e();\nforeach (var w in words)\n    counts[w] = (counts.TryGetValue(w, out var n) ? n : 0) + 1;\nforeach (var (word, times) in counts) Console.Write($\"{word}={times} \");\nConsole.WriteLine();\nvar names = counts.Keys.ToList();\nnames.Sort(StringComparer.Ordinal);\nfor (int i = 0; i \u003c names.Count; i++) Console.WriteLine($\"Index {i} [{names[i]}]\");",
+    "py":  "words = [\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"]\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nfor word, times in counts.items():\n    print(f\"{word}={times}\", end=\" \")\nprint()\nfor i, name in enumerate(sorted(counts)):\n    print(f\"Index {i} [{name}]\")"
+},
+    "guide/sets-membership":  {
+    "title":  "A set: distinct values, test and remove",
+    "ouro":  "node main\n    seen := Int64 Set[]\n    data := Int64 List[3, 1, 3, 2, 1]\n    ~[ x : data ]~\u003e x -\u003e seen.Add\n    [seen.Count, \"\\n\"] -\u003c Print\n    2 -\u003e seen.Remove\n    has := 2 -\u003e seen.Contains\n    [has, \"\\n\"] -\u003c Print\n    seen -\u003e Print\nend\n",
+    "output":  "3\nfalse\nItem [3]\nItem [1]\n",
+    "exit":  0,
+    "cpp":  "#include \u003ciostream\u003e\n#include \u003cvector\u003e\n#include \u003calgorithm\u003e\nint main() {\n    std::vector\u003clong long\u003e seen;\n    for (long long x : {3, 1, 3, 2, 1})\n        if (std::find(seen.begin(), seen.end(), x) == seen.end()) seen.push_back(x);\n    std::cout \u003c\u003c seen.size() \u003c\u003c \"\\n\";\n    seen.erase(std::remove(seen.begin(), seen.end(), 2), seen.end());\n    bool has = std::find(seen.begin(), seen.end(), 2) != seen.end();\n    std::cout \u003c\u003c has \u003c\u003c \"\\n\";\n    for (long long x : seen) std::cout \u003c\u003c \"Item [\" \u003c\u003c x \u003c\u003c \"]\\n\";\n}",
+    "cs":  "var seen = new List\u003clong\u003e();\nforeach (var x in new long[] { 3, 1, 3, 2, 1 })\n    if (!seen.Contains(x)) seen.Add(x);\nConsole.WriteLine(seen.Count);\nseen.Remove(2);\nConsole.WriteLine(seen.Contains(2));\nforeach (var x in seen) Console.WriteLine($\"Item [{x}]\");",
+    "py":  "seen = {}\nfor x in [3, 1, 3, 2, 1]:\n    seen[x] = True\nprint(len(seen))\nseen.pop(2, None)\nprint(2 in seen)\nfor x in seen:\n    print(f\"Item [{x}]\")"
+},
+    "errors/ch1162-map-entry-without-a-colon":  {
+    "title":  "Compile error: a map entry needs a colon",
+    "ouro":  "node main\n    m := string Int64 Map[\"a\" 1]\nend\n",
+    "errorCode":  "CH1162",
+    "errorLine":  2,
+    "output":  "main.ouro:2:31: error CH1162: a map entry is written key : value\n   |\n 2 |     m := string Int64 Map[\"a\" 1]\n   |                               ^\n   |\n reason: Every entry of a map literal pairs a key with a value, and the colon between them is how\n         the two are told apart.\n   help: write the pair with a colon: string Int64 Map[\"bolt\" : 40]\n\n1 error\n",
+    "cpp":  "// C++: {{\"a\", 1}} pairs each key with its value; Ouroboros writes key : value.\n",
+    "cs":  "// C#: [\"a\"] = 1 or {\"a\", 1}; Ouroboros writes key : value.\n",
+    "py":  "# Python: {\"a\": 1}; Ouroboros writes key : value.\n\n"
+},
+    "errors/ch2319-map-key-of-a-float":  {
+    "title":  "Compile error: a float cannot be a map key",
+    "ouro":  "node main\n    m := Float64 string Map[]\nend\n",
+    "errorCode":  "CH2319",
+    "errorLine":  2,
+    "output":  "main.ouro:2:10: error CH2319: \u0027Float64\u0027 cannot be a map key\n   |\n 2 |     m := Float64 string Map[]\n   |          ^^^^^^^\n   |\n reason: Map keys are compared for equality, so they are an integer type, bool, char or string; a\n         float, a struct, a list or another collection has no key equality.\n   help: use a key of an integer type, bool, char or string: string Int64 Map[]\n\n1 error\n",
+    "cpp":  "// C++: std::map\u003cdouble, std::string\u003e compiles; Ouroboros keys are integers, bool, char or string.\n",
+    "cs":  "// C#: Dictionary\u003cdouble, string\u003e compiles; Ouroboros keys are integers, bool, char or string.\n",
+    "py":  "# Python: {1.5: \u0027x\u0027} works; Ouroboros keys are integers, bool, char or string.\n\n"
+},
+    "errors/ch2321-remove-with-a-value":  {
+    "title":  "Compile error: Remove gives no value",
+    "ouro":  "node main\n    m := string Int64 Map[\"a\" : 1]\n    x := \"a\" -\u003e m.Remove\nend\n",
+    "errorCode":  "CH2321",
+    "errorLine":  3,
+    "output":  "main.ouro:3:10: error CH2321: \u0027Remove\u0027 changes the map and gives no value\n   |\n 3 |     x := \"a\" -\u003e m.Remove\n   |          ^^^\n   |\n reason: A member of a map or set takes the value it works on through a wire, or is read like Count,\n         and this use does neither.\n   help: write it as a statement: x -\u003e m.Remove\n\n1 error\n",
+    "cpp":  "// C++: erase returns a count; Ouroboros Remove is a statement.\n",
+    "cs":  "// C#: Remove returns a bool; Ouroboros Remove is a statement (test with ContainsKey first).\n",
+    "py":  "# Python: pop returns the value; Ouroboros Remove is a statement.\n\n"
+},
+    "errors/ch2322-key-written-twice":  {
+    "title":  "Compile error: the same key twice in a literal",
+    "ouro":  "node main\n    m := string Int64 Map[\"a\" : 1, \"a\" : 2]\nend\n",
+    "errorCode":  "CH2322",
+    "errorLine":  2,
+    "output":  "main.ouro:2:36: error CH2322: the key \"a\" is written twice in the literal\n   |\n 2 |     m := string Int64 Map[\"a\" : 1, \"a\" : 2]\n   |                                    ^^^\n   |\n reason: A map holds each key once, so a literal with the same key twice has no single meaning.\n   help: remove one of them, or assign the later value after the literal: m[key] = value\n\n1 error\n",
+    "cpp":  "// C++: the second pair is silently ignored; Ouroboros refuses the repeated key.\n",
+    "cs":  "// C#: a collection initializer throws at run time; Ouroboros refuses it at compile time.\n",
+    "py":  "# Python: the later value wins silently; Ouroboros refuses the repeated key.\n\n"
+}
 };

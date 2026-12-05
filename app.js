@@ -103,7 +103,7 @@
     const source = node.textContent;
     let pattern;
     if (lang === 'ouro') {
-      pattern = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:node|end|In|Out|struct|record|main|List|Print|Exit|and|or|not|true|false|bool|string|char|Int8|Int16|Int32|Int64|UInt8|UInt16|UInt32|UInt64|Float32|Float64)\b|\b\d+(?:\.\d+)?\b/g;
+      pattern = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:node|end|return|enum|none|Result|Ok|Err|In|Out|struct|record|main|List|Print|PrintError|Exit|and|or|not|true|false|bool|string|char|Int8|Int16|Int32|Int64|UInt8|UInt16|UInt32|UInt64|Float32|Float64)\b|\b\d+(?:\.\d+)?\b/g;
     } else if (lang === 'cpp') {
       pattern = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:int|long|short|char|bool|float|double|void|auto|const|constexpr|struct|if|else|while|for|return|true|false|std|cout|cerr|endl|vector|string|int8_t|int16_t|int32_t|int64_t|uint8_t|uint16_t|uint32_t|uint64_t|size_t)\b|\b\d+(?:\.\d+)?\b/g;
     } else if (lang === 'cs') {
@@ -122,7 +122,7 @@
           ? 'string'
           : /^\d/.test(token)
             ? 'number'
-            : (token === 'Print' || token === 'Exit' || token === 'print' || token === 'Console' || token === 'cout')
+            : (token === 'Print' || token === 'PrintError' || token === 'Exit' || token === 'print' || token === 'Console' || token === 'cout')
               ? 'call'
               : 'keyword';
       result += esc(source.slice(last, m.index)) + `<span class="tok-${kind}">${esc(token)}</span>`;
@@ -149,7 +149,7 @@
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const filtered = api.filter(a => terms.every(t => `${a.name} ${a.signature} ${a.family} ${a.description} ${a.status}`.toLowerCase().includes(t)));
     $('api-count').textContent = `${filtered.length} of ${api.length} builtins`;
-    $('api-list').innerHTML = filtered.map(a => `<section class="api-entry" id="api-${a.name}"><h3>${esc(a.signature)}</h3><div class="api-meta">${esc(a.family)}${a.returns ? ' · ' + esc(a.returns) : ''}${a.status ? ' · ' + esc(a.status) : ''}</div><p>${esc(a.description)}</p><a href="#${a.guide}" class="api-meta">Read the ${esc(a.family.toLowerCase())} guide →</a></section>`).join('') || '<p>No matching entries. Try a builtin name or API family.</p>';
+    $('api-list').innerHTML = filtered.map(a => `<section class="api-entry" id="api-${a.name.replace(/[^A-Za-z0-9]+/g, '-')}"><h3>${esc(a.signature)}</h3><div class="api-meta">${esc(a.family)}${a.returns ? ' · ' + esc(a.returns) : ''}${a.status ? ' · ' + esc(a.status) : ''}</div><p>${esc(a.description)}</p><a href="#${a.guide}" class="api-meta">Read the ${esc(a.family.toLowerCase())} guide →</a></section>`).join('') || '<p>No matching entries. Try a builtin name or API family.</p>';
   }
 
   // ------------------------------------------------------------ pages

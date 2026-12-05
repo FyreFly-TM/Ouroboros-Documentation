@@ -4,11 +4,11 @@
 
   const KW = [
     ['kw-node', 'node', 'Keyword',
-      'Declares a named computation unit (node) or begins a <code>struct node</code> / <code>record node</code> definition. Execution starts at <code>node main</code>.',
-      'node Name\n  In[param1, param2]\n  Out[result]\n  // body\nend',
+      'Declares a named computation unit (node) or begins a <code>struct node</code> / <code>record node</code> definition. Execution starts at <code>node main</code>. Written after <code>:=</code> with no name it is a value: <code>f := node In[Int64 x] Out[Int64 y] ... end</code>.',
+      'node Name In[param1, param2] Out[result]\n  // body\nend',
       ex('tokens-kw/node-min'), ex('tokens-kw/node-real'),
       '<p>Omitting <code>end</code> triggers <code>CH1104</code>; declaring two nodes with the same name triggers <code>CH2003</code>. Imported <code>.nod</code> files (<code>Import "File.nod"</code>) are compiled first and cannot call nodes of the <code>.ouro</code> file (<code>CH2006</code>); a <code>.nod</code> file may hold only <code>Import</code> lines and node declarations (<code>CH1135</code> otherwise) and never <code>main</code> (<code>CH1136</code>). A node that calls itself, directly or through other nodes, must type every <code>Out</code> port (<code>CH2257</code>).</p>',
-      [['tokens-keywords/kw-end', 'end'], ['tokens-keywords/kw-main', 'main'], ['tokens-keywords/kw-in', 'In'], ['tokens-keywords/kw-out', 'Out'], ['nodes', 'Nodes Guide']]],
+      [['tokens-keywords/kw-end', 'end'], ['tokens-keywords/kw-main', 'main'], ['tokens-keywords/kw-in', 'In'], ['tokens-keywords/kw-out', 'Out'], ['nodes', 'Nodes Guide'], ['nodes/node-values', 'Node values']]],
 
     ['kw-end', 'end', 'Keyword',
       'Closes a <code>node</code>, <code>struct node</code>, or <code>record node</code> block. Ouroboros does not use braces or indentation to close blocks.',
@@ -45,6 +45,41 @@
       '<p>Attempting <code>r.field = newValue</code> on a <code>record node</code> instance is rejected with <code>CH2241</code>.</p>',
       [['tokens-keywords/kw-struct', 'struct'], ['tokens-operators/op-forkin', '-<'], ['tokens-operators/op-dot', '.'], ['structs', 'Structs Guide']]],
 
+    ['kw-enum', 'enum', 'Keyword',
+      'Defines a fixed set of named states when paired with <code>node</code> (<code>enum node Name</code>). One member name is written per line; members are numbered from <code>0</code> in the order written.',
+      'enum node Light\n  Red\n  Yellow\n  Green\nend\n// use a member:\nc := Light.Red',
+      ex('guide/enum-states'), ex('errors/ch2291-unknown-enum-member'),
+      '<p>Enum values compare with <code>==</code> and <code>!=</code> against the same enum only (<code>CH2294</code> otherwise). <code>Print</code> and <code>Text</code> give the member name; <code>-&gt; Int64</code> gives its number. An enum name used as a value is <code>CH2292</code>.</p>',
+      [['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record'], ['structs/enums', 'Enum nodes']]],
+
+    ['kw-none', 'none', 'Keyword',
+      'The absent value of an optional type. It takes the optional type of the binding, port or comparison it is used with.',
+      'Int64? index := none\nindex = 5\nindex = none\nmissing := index == none',
+      ex('guide/optional-find'), ex('errors/ch2296-none-without-a-type'),
+      '<p>A <code>none</code> with no optional type to take, such as <code>x := none</code>, is <code>CH2296</code>. Test with <code>x == none</code> and <code>x != none</code>; read the value with <code>??</code> or <code>?.</code>. The word is reserved, so a binding, port, loop name or struct field named <code>none</code> is <code>CH2313</code>.</p>',
+      [['tokens-operators/op-fallback', '??'], ['tokens-operators/op-optional-member', '?.'], ['types/optionals', 'Optional values']]],
+
+    ['kw-result', 'Result', 'Type modifier keyword',
+      'Makes the type of a value that is either a value or an error message: <code>Int64 Result</code>. It follows a number type, <code>bool</code>, <code>char</code> or <code>string</code>. A result has the members <code>IsOk</code>, <code>Error</code> and <code>Value</code>, and <code>r.ValueOr</code> takes a fallback.',
+      'Int64 Result outcome := 5 -> Ok\nIn[string Result input]\nOut[Float64 Result answer]',
+      ex('guide/result-safe-divide'), ex('guide/result-pass-error-up'),
+      '<p>A payload that is not a number, <code>bool</code>, <code>char</code> or <code>string</code> is <code>CH2301</code>. A whole result cannot be printed (<code>CH2304</code>); print its members. A binding may still be called <code>Result</code>.</p>',
+      [['tokens-keywords/kw-ok', 'Ok'], ['tokens-keywords/kw-err', 'Err'], ['types/results', 'Result values']]],
+
+    ['kw-ok', 'Ok', 'Builtin node',
+      'Makes a result that holds the value: <code>5 -&gt; Ok</code>. The result type is the type of the value.',
+      'Int64 Result r := 5 -> Ok\nr = n / 2 -> Ok',
+      ex('guide/result-safe-divide'), ex('guide/result-pass-error-up'),
+      '<p><code>Ok</code> takes exactly one number, <code>bool</code>, <code>char</code> or <code>string</code> (<code>CH2302</code>). A value of another type than the result it is stored into is <code>CH2213</code>. A node of your own called <code>Ok</code> is used instead of this one.</p>',
+      [['tokens-keywords/kw-result', 'Result'], ['tokens-keywords/kw-err', 'Err'], ['types/results', 'Result values']]],
+
+    ['kw-err', 'Err', 'Builtin node',
+      'Makes an error that carries a message: <code>"divide by zero" -&gt; Err</code>. It takes the result type of the binding, port or guard target it is stored into.',
+      'Int64 Result r := "divide by zero" -> Err\nOut[Int64 Result r]',
+      ex('guide/result-safe-divide'), ex('errors/ch2303-err-without-a-type'),
+      '<p><code>x := "message" -&gt; Err</code> says no result type and is <code>CH2303</code>. The input must be a <code>string</code> (<code>CH2302</code>). Reading <code>Value</code> of an error stops the program with <code>CH3012</code>.</p>',
+      [['tokens-keywords/kw-result', 'Result'], ['tokens-keywords/kw-ok', 'Ok'], ['types/results', 'Result values']]],
+
     ['kw-main', 'main', 'Contextual entry name',
       'Entry-point node name of every program (<code>node main</code>). Program execution starts at <code>node main</code> before any top-level wires run; <code>node main</code> may also declare <code>Out[...]</code> ports that top-level wires read after it finishes.',
       'node main\n  // entry statements\nend',
@@ -56,8 +91,71 @@
       'Creates a growable dynamic list type (<code>T List</code>) or an empty typed list literal (<code>T List[]</code>). Elements can be appended with <code>&lt;~</code> and scattered with <code>&gt;~</code>.',
       'xs := Int32 List[]\nIn[string List items]',
       ex('tokens-kw/list-min'), ex('tokens-kw/list-real'),
-      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> preserves value semantics (mutating <code>b</code> never changes <code>a</code>).</p>',
+      '<p>Writing untyped <code>List[]</code> without an element type is invalid; always qualify it (e.g. <code>Int64 List[]</code>). Copying a list with <code>b := a</code> preserves value semantics (mutating <code>b</code> never changes <code>a</code>). A list can hold lists, <code>Int64 List[List[1, 2], List[3]]</code>; the word is reserved, so a binding, port or loop name spelled <code>List</code> is <code>CH2318</code>.</p>',
       [['tokens-operators/op-itertake', '<~'], ['tokens-operators/op-iterforkout', '>~'], ['tokens-literals/lit-emptycoll', 'T List[]'], ['collections', 'Collections Guide']]],
+
+    ['kw-map', 'Map', 'Type modifier keyword',
+      'Makes the type of a table from keys to values: <code>string Int64 Map</code> maps strings to <code>Int64</code>. With entries it builds a map, and <code>string Int64 Map[]</code> is the empty one. A key is an integer, <code>bool</code>, <code>char</code> or <code>string</code>.',
+      'stock := string Int64 Map["bolt" : 40, "nut" : 25]\nstock["washer"] = 100\nhas := "nut" -> stock.ContainsKey',
+      ex('guide/maps-and-sets'), ex('errors/ch2319-map-key-of-a-float'),
+      '<p>A key of another type is <code>CH2319</code>, an entry without the colon <code>CH1162</code>, a key written twice <code>CH2322</code>, and a member a map does not have <code>CH2320</code>. Reading a key that is not there stops the program with <code>CH3014</code>; ask with <code>ContainsKey</code> or <code>TryGet</code> first.</p>',
+      [['tokens-keywords/kw-set', 'Set'], ['tokens-punctuation/punct-colon', ':'], ['tokens-literals/lit-map-set', 'Map and Set literals'], ['collections/maps', 'Maps and sets']]],
+
+    ['kw-set', 'Set', 'Type modifier keyword',
+      'Makes the type of a collection that holds each value once: <code>Int64 Set</code>. With items it builds a set, and <code>Int64 Set[]</code> is the empty one. <code>Add</code> and <code>Remove</code> change it and <code>Contains</code> asks.',
+      'seen := Int64 Set[3, 1]\n4 -> seen.Add\nhas := 3 -> seen.Contains',
+      ex('guide/sets-membership'), ex('errors/ch2321-remove-with-a-value'),
+      '<p><code>Add</code> and <code>Remove</code> give no value, so using one as a value is <code>CH2321</code>. A set has no <code>==</code>, is not an element of an array or list, and cannot be a struct field, an optional or a result. A for-each walks it in insertion order with <code>~[ item : seen ]~&gt;</code>.</p>',
+      [['tokens-keywords/kw-map', 'Map'], ['tokens-keywords/kw-list', 'List'], ['tokens-literals/lit-map-set', 'Map and Set literals'], ['collections/maps', 'Maps and sets']]],
+
+    ['kw-pi', 'Pi', 'Constant',
+      'The <code>Float64</code> constant <code>3.141592653589793</code>. It is read as a value, with no arrow: <code>area := Pi * r * r</code>.',
+      'circumference := 2.0 * Pi * radius',
+      ex('guide/math-circle-area'), ex('errors/ch2285-binding-named-pi'),
+      '<p>The word is reserved, so a binding, port, loop counter or struct field named <code>Pi</code> is <code>CH2285</code>; write <code>pi</code> or <code>circlePi</code> instead. <code>Pi</code> is a value, not a node, so <code>x -&gt; Pi</code> is <code>CH2005</code>.</p>',
+      [['tokens-keywords/kw-none', 'none'], ['tokens-keywords/kw-list', 'List'], ['types/math', 'Math']]],
+
+    ['kw-text', 'Text', 'Builtin conversion',
+      'Joins any number of scalars into one <code>string</code>: <code>[name, " is ", age] -&lt; Text</code>. A single value is fed with <code>-&gt;</code>. A number, <code>bool</code>, <code>char</code>, <code>string</code>, enum member and optional are accepted and written as <code>Print</code> writes them.',
+      'line := [name, " is ", age] -< Text\nlabel := n -> Text',
+      ex('guide/conversions-text-format'), ex('guide/conversions-parse'),
+      '<p><code>Text</code> produces a value, so it must feed a binding: used as a statement it is <code>CH2272</code>, and a node of your own cannot take the name (<code>CH2271</code>). A struct, list or other collection has no single text form (<code>CH2273</code>); join its elements one by one.</p>',
+      [['tokens-keywords/kw-format', 'Format'], ['tokens-operators/op-arrow', '->'], ['types/conversions', 'Text, formatting, casts and parsing']]],
+
+    ['kw-format', 'Format', 'Builtin conversion',
+      'Shapes a number as text with a specification written as a string literal: <code>D</code> pads decimal digits, <code>X</code> and <code>x</code> write hexadecimal, and <code>F</code> fixes the digits after the point, each with an optional count.',
+      'padded := [42, "D5"] -< Format\nhex := [255, "X"] -< Format\nfixed := [3.14159, "F2"] -< Format',
+      ex('guide/conversions-text-format'), ex('errors/ch2276-format-decimal-of-a-float'),
+      '<p>A specification that does not fit the value, such as <code>"D2"</code> for a float, is <code>CH2276</code>; an unknown letter or a count above 30 is <code>CH2275</code>; a specification that is not a literal is <code>CH2274</code>.</p>',
+      [['tokens-keywords/kw-text', 'Text'], ['tokens-operators/op-forkin', '-<'], ['types/conversions', 'Text, formatting, casts and parsing']]],
+
+    ['kw-try', 'try', 'Keyword',
+      'Opens a try section. <code>try T</code> yields a <code>T Result</code>; bare <code>try</code> is a statement. Closed by <code>end</code>, with optional <code>catch</code> and <code>finally</code>.',
+      'r := try Int64\n    n -> Ok\ncatch msg\n    msg -> Err\nfinally\n    "done" -> Print\nend',
+      ex('guide/try-typed-result'), ex('guide/try-bare-catch'),
+      '<p>There is no <code>catch (Type)</code>: the message is always a <code>string</code>. A bare try used as a value is <code>CH2325</code>.</p>',
+      [['tokens-keywords/kw-catch', 'catch'], ['tokens-keywords/kw-finally', 'finally'], ['tokens-keywords/kw-raise', 'Raise'], ['types/try-catch', 'Try / catch']]],
+
+    ['kw-catch', 'catch', 'Keyword',
+      'Binds the raised string for the catch body: <code>catch msg</code>.',
+      'catch msg\n    msg -> Err',
+      ex('guide/try-typed-result'), ex('guide/try-bare-catch'),
+      '<p>A bad catch name is <code>CH2327</code>. Rethrow with <code>msg -&gt; Raise</code>; turn the failure into a Result with <code>msg -&gt; Err</code>.</p>',
+      [['tokens-keywords/kw-try', 'try'], ['tokens-keywords/kw-raise', 'Raise']]],
+
+    ['kw-finally', 'finally', 'Keyword',
+      'Runs on every leave of the try or catch (Raise, rethrow, <code>return</code>, <code>Exit</code>, fall-through), then the leave continues.',
+      'finally\n    "done" -> Print',
+      ex('guide/try-typed-result'), ex('guide/try-bare-catch'),
+      '<p><code>Exit</code> and <code>return</code> still run <code>finally</code> first.</p>',
+      [['tokens-keywords/kw-try', 'try']]],
+
+    ['kw-raise', 'Raise', 'Builtin sink',
+      'Raises a string message. <code>"s" -&gt; Raise</code> raises that string; a guard arm <code>-&gt; Raise</code> uses the message <code>raised</code>.',
+      '"boom" -> Raise\n-[ bad -> Raise ]-',
+      ex('guide/try-bare-catch'), ex('errors/ch3015-uncaught-raise'),
+      '<p>A Raise that is not one string is <code>CH2324</code>. An uncaught Raise is <code>CH3015</code> (exit 2).</p>',
+      [['tokens-keywords/kw-try', 'try'], ['tokens-keywords/kw-catch', 'catch']]],
 
     ['kw-print', 'Print', 'Builtin sink',
       'Writes one value via <code>-&gt; Print</code> or multiple values in sequence via <code>[a, b] -&lt; Print</code> to standard output without inserting spaces or trailing newlines automatically.',
@@ -66,11 +164,25 @@
       '<p>Calling <code>Print(x)</code> like C/Python is a syntax error; always wire into <code>Print</code> with <code>-&gt;</code> or <code>-&lt;</code>. Assigning <code>x &lt;- Print</code> fails because <code>Print</code> has no outputs.</p>',
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-forkin', '-<'], ['stdlib-print', 'Print Reference']]],
 
+    ['kw-printerror', 'PrintError', 'Builtin sink',
+      'Writes like <code>Print</code>, but to standard error. It takes the same forms as <code>Print</code> and produces no outputs.',
+      'expr -> PrintError\n[a, "\\\\n", b] -< PrintError',
+      ex('stdlib/print-error'), ex('guide/exit-codes'),
+      '<p>Assigning <code>x := 1 -&gt; PrintError</code> fails (<code>CH2221</code>) because <code>PrintError</code> has no outputs, and a guard arm cannot run it without a value (<code>CH2255</code>).</p>',
+      [['tokens-keywords/kw-print', 'Print'], ['tokens-keywords/kw-exit', 'Exit'], ['stdlib-printerror', 'PrintError Reference']]],
+
+    ['kw-return', 'return', 'Statement',
+      'Leaves the node it is written in. The statements after it do not run, in any enclosing loop or block of that node, and the node completes with its outputs as they are. It takes no value.',
+      'return\n-[ cond -> return ]-',
+      ex('guide/return-early'), ex('errors/ch2287-return-before-output'),
+      '<p>Every <code>Out</code> port must already have a value where <code>return</code> stands (<code>CH2287</code>). <code>x -&gt; return</code> is <code>CH2288</code>, and <code>return</code> outside a node is <code>CH2289</code>. A node never hands back a value by naming it after <code>return</code>: its results are its <code>Out</code> bindings.</p>',
+      [['tokens-keywords/kw-exit', 'Exit'], ['nodes/return', 'Leaving a node early']]],
+
     ['kw-exit', 'Exit', 'Builtin sink',
-      'Terminates the process immediately with exit code <code>1</code>. <code>Exit</code> takes no inputs and produces no outputs.',
-      'Exit\n-[ badState -> Exit ]-',
+      'Terminates the process immediately. Written alone or as a guard arm it exits with status <code>1</code>; <code>code -&gt; Exit</code> exits with the integer <code>code</code>. It produces no outputs.',
+      'Exit\n2 -> Exit\n-[ badState -> Exit ]-',
       ex('tokens-kw/exit-min'), ex('tokens-kw/exit-real'),
-      '<p>Feeding a code like <code>2 -&gt; Exit</code> triggers <code>CH2227</code> because <code>Exit</code> takes zero inputs in Stage 0.</p>',
+      '<p>A code that is not an integer, such as <code>"2" -&gt; Exit</code>, or any arrow other than a single <code>-&gt;</code>, triggers <code>CH2227</code>.</p>',
       [['tokens-keywords/kw-print', 'Print'], ['tokens-punctuation/punct-guardopen', '-['], ['stdlib-exit', 'Exit Reference']]],
 
     ['kw-and', 'and', 'Keyword operator',
@@ -223,7 +335,7 @@
       [['tokens-operators/op-coloneq', ':='], ['tokens-operators/op-eq', '=='], ['bindings', 'Bindings Guide']]],
 
     ['op-arrow', '->', 'Wiring operator',
-      'Single feed-in wire: sends one expression into a single-input node or <code>Print</code>, and evaluates to the node&#39;s single output when used in a binding/expression.',
+      'Single feed-in wire: sends one expression into a single-input node or <code>Print</code>, and evaluates to the node&#39;s single output when used in a binding/expression. It also casts a number or <code>char</code> to a type (<code>x -&gt; Int64</code>), reads text (<code>s -&gt; Int64.Parse</code>), calls a member (<code>&quot;,&quot; -&gt; line.Split</code>) and calls a node value (<code>v -&gt; f</code>).',
       'expr -> TargetNode\nresult := expr -> Transform',
       ex('tokens-op/arrow-min'), ex('tokens-op/arrow-real'),
       '<p>Feeding two values like <code>a, b -&gt; Node</code> fails; multi-input calls require <code>[a, b] -&lt; Node</code>. Wrapping a single value in brackets (<code>[single] -&gt; Node</code>) is rejected with <code>CH2216</code> (it is an array literal, not a single feed-in).</p>',
@@ -244,10 +356,10 @@
       [['tokens-operators/op-arrow', '->'], ['tokens-operators/op-iterforkin', '~<'], ['wiring', 'Wiring Guide']]],
 
     ['op-forkout', '>-', 'Wiring operator',
-      'Fork-out wire: unpacks multiple <code>Out[...]</code> ports from a zero-input node into already-declared mutable variables.',
-      'SourceNode >- [outVar1, outVar2]',
+      'Fork-out wire: stores the <code>Out[...]</code> ports of a node into already-declared mutable variables. After a feed wire it makes a wire chain: <code>[17, 5] -&lt; DivMod &gt;- [q, r]</code> passes the inputs and stores the outputs in one statement.',
+      'SourceNode >- [outVar1, outVar2]\n[17, 5] -< DivMod >- [q, r]',
       ex('tokens-op/forkout-min'), ex('tokens-op/forkout-real'),
-      '<p>Targets inside <code>[...]</code> must already be declared mutable variables (not immutable <code>=:</code> bindings or nodes) and match the node&#39;s <code>Out[...]</code> count.</p>',
+      '<p>Targets inside <code>[...]</code> must already be declared mutable variables (not immutable <code>=:</code> bindings or nodes) and match the node&#39;s <code>Out[...]</code> count. The chain also follows a single feed, <code>x -&gt; Node &gt;- [a, b]</code>, and a built-in such as <code>text -&gt; Int64.TryParse &gt;- [ok, value]</code>.</p>',
       [['tokens-operators/op-arrowfrom', '<-'], ['tokens-operators/op-iterforkout', '>~'], ['wiring', 'Wiring Guide']]],
 
     ['op-iterfeed', '~>', 'Iteration operator',
@@ -426,11 +538,25 @@
       [['tokens-operators/op-iterfeed', '~>'], ['loops', 'Loops Guide']]],
 
     ['op-dot', '.', 'Member access operator',
-      'Reads or assigns a field on a <code>struct node</code> or reads a field on a <code>record node</code>.',
+      'Reads or assigns a field on a <code>struct node</code> or reads a field on a <code>record node</code>. It also names an enum member (<code>Light.Red</code>) and a member of a string, list, map, set or result (<code>s.Length</code>, <code>xs.Count</code>, <code>r.IsOk</code>).',
       'item.field\nitem.field = value',
       ex('tokens-op/dot-min'), ex('tokens-op/dot-real'),
-      '<p>Ouroboros does not have methods on structs; define a <code>node</code> that takes the struct via <code>In[...]</code> instead.</p>',
-      [['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record'], ['structs', 'Structs Guide']]]
+      '<p>A struct has fields only, so behaviour on a struct is a <code>node</code> that takes it through <code>In[...]</code>. The members of strings, lists, maps, sets and results are fixed; a string member that does not exist is <code>CH2279</code> and a map or set member that does not exist is <code>CH2320</code>. On an optional write <code>?.</code>; a plain <code>.</code> is <code>CH2298</code>.</p>',
+      [['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record'], ['structs', 'Structs Guide']]],
+
+    ['op-fallback', '??', 'Fallback operator',
+      'Gives the value of an optional when it has one, and the value on the right otherwise. The right side is only evaluated when the left is absent.',
+      'index ?? -1\nfirst ?? second ?? 0',
+      ex('guide/optional-find'), ex('guide/optional-members'),
+      '<p>The left side must be an optional (<code>CH2297</code>) and the right side a value of its type or another optional of that type (<code>CH2299</code>). <code>??</code> binds more loosely than <code>or</code> and groups to the right.</p>',
+      [['tokens-keywords/kw-none', 'none'], ['tokens-operators/op-optional-member', '?.'], ['types/optionals', 'Optional values']]],
+
+    ['op-optional-member', '?.', 'Optional member operator',
+      'Reads a field or string member of an optional: absent when the optional is absent, otherwise the member of its value wrapped as an optional.',
+      'nickname?.Length\nperson?.name',
+      ex('guide/optional-members'), ex('guide/optional-find'),
+      '<p>Reading a member of an optional with a plain <code>.</code> is <code>CH2298</code>, so chain with <code>?.</code> each time and finish with <code>??</code> to get a plain value.</p>',
+      [['tokens-keywords/kw-none', 'none'], ['tokens-operators/op-fallback', '??'], ['types/optionals', 'Optional values']]]
   ];
 
   const PUNCT = [
@@ -470,11 +596,18 @@
       [['tokens-punctuation/punct-lbracket', '['], ['wiring', 'Wiring Guide']]],
 
     ['punct-colon', ':', 'Punctuation',
-      'Separates the names from the collection in a for-each header: <code>~[ s : xs ]~&gt;</code> or <code>~[ i, s : xs ]~&gt;</code>. Write spaces around it; <code>:=</code> and <code>=:</code> are separate tokens.',
-      '~[ s : scores ]~> body',
+      'Separates the names from the collection in a for-each header: <code>~[ s : xs ]~&gt;</code> or <code>~[ i, s : xs ]~&gt;</code>. In a map it separates a key from its value, <code>string Int64 Map[&quot;a&quot; : 1]</code>, and in a for-each over a map it follows the key and value names. Write spaces around it; <code>:=</code> and <code>=:</code> are separate tokens.',
+      '~[ s : scores ]~> body\n~[ key, value : stock ]~> body\nstring Int64 Map["a" : 1]',
       ex('tokens-punct/colon-min'), ex('tokens-punct/colon-real'),
-      '<p>A colon anywhere else is a syntax error. A header names one or two plain names before the colon (<code>CH1157</code>), and the part after it must be a list, an array or a range (<code>CH2268</code>).</p>',
+      '<p>A map entry without the colon is <code>CH1162</code>, and a for-each over a map needs exactly two names (<code>CH2323</code>). A colon anywhere else is a syntax error. A header names one or two plain names before the colon (<code>CH1157</code>), and the part after it must be a list, an array or a range (<code>CH2268</code>).</p>',
       [['tokens-punctuation/punct-whileopen', '~['], ['loops', 'Loops Guide']]],
+
+    ['punct-question', '?', 'Punctuation',
+      'Follows a type to make it optional: <code>Int64?</code> holds a value or <code>none</code>. Doubled it is the fallback operator <code>??</code>, and before a dot it is the optional member operator <code>?.</code>.',
+      'Int64? index := none\nnode Pick In[Int64? limit] Out[Int64 v]',
+      ex('guide/optional-find'), ex('guide/optional-members'),
+      '<p>Write the <code>?</code> directly after the type, with no space. A stray <code>?</code> is <code>CH1160</code>, and an optional list, array, struct field or <code>T??</code> is <code>CH2295</code>.</p>',
+      [['tokens-keywords/kw-none', 'none'], ['tokens-operators/op-fallback', '??'], ['tokens-operators/op-optional-member', '?.'], ['types/optionals', 'Optional values']]],
 
     ['punct-guardopen', '-[', 'Guard delimiter',
       'Begins either a statement guard (<code>-[ cond -&gt; ZeroArgNode | Default ]-</code>) or a variable-assignment guard (<code>Dest -[ cond &lt;- val1 | &lt;- val2 ]</code>).',
@@ -566,28 +699,42 @@
       'Bracketed comma-separated values of a uniform element type: <code>[e1, e2, e3]</code>. Iterate elements with <code>~&gt;</code> or <code>~&lt;</code>, or print with <code>-&gt; Print</code>.',
       'nums := [10, 20, 30]\nnums ~> Print',
       ex('tokens-lit/array-min'), ex('tokens-lit/array-real'),
-      '<p>Mixing element types in one array literal fails with <code>CH2250</code>. Stage 0 does not have bracket indexing syntax (<code>nums[1]</code>); iterate elements with <code>~&gt;</code> instead.</p>',
+      '<p>Mixing element types in one array literal fails with <code>CH2250</code>. Read one element with <code>nums[1]</code>, counting from 0; a position outside the array stops the program with <code>CH3003</code>. Iterate all elements with <code>~&gt;</code>.</p>',
       [['tokens-literals/lit-emptycoll', 'Empty collections'], ['collections', 'Collections Guide'], ['errors', 'Errors (CH2250)']]],
 
     ['lit-emptycoll', 'Typed empty collections', 'Literal form',
-      'Empty arrays and growable lists must state their element type upfront: <code>T[]</code> for an empty array, <code>T List[]</code> for an empty growable list.',
-      'Int32[]\nstring List[]',
+      'Empty collections must state their types upfront: <code>T[]</code> for an empty array, <code>T List[]</code> for an empty growable list, <code>K V Map[]</code> for an empty map and <code>T Set[]</code> for an empty set.',
+      'Int32[]\nstring List[]\nstring Int64 Map[]\nInt64 Set[]',
       ex('tokens-lit/emptycoll-min'), ex('tokens-lit/emptycoll-real'),
       '<p>Writing bare <code>[]</code> or <code>List[]</code> without an element type is invalid because Ouroboros needs the element type at declaration time.</p>',
-      [['tokens-keywords/kw-list', 'List'], ['tokens-literals/lit-array', 'Array literals'], ['collections', 'Collections Guide']]]
+      [['tokens-keywords/kw-list', 'List'], ['tokens-literals/lit-array', 'Array literals'], ['tokens-literals/lit-map-set', 'Map and Set literals'], ['collections', 'Collections Guide']]],
+
+    ['lit-list', 'List literals', 'Literal form',
+      'A growable list written with its element type and values: <code>Int64 List[70, 85, 92]</code>. A list can hold lists, and a short <code>List[...]</code> inside a list literal is a row of the element type.',
+      'scores := Int64 List[70, 85, 92]\ngrid := Int64 List[List[1, 2], List[3]]',
+      ex('guide/collections-list-literal'), ex('guide/nested-lists'),
+      '<p>Every element must have the element type. A short <code>List[...]</code> outside a list literal is <code>CH1161</code>, and a name spelled <code>List</code> is <code>CH2318</code>. Read an element with <code>scores[i]</code> and a cell with <code>grid[i][j]</code>, counting from 0.</p>',
+      [['tokens-keywords/kw-list', 'List'], ['tokens-literals/lit-emptycoll', 'T List[]'], ['collections/nested', 'Lists of lists']]],
+
+    ['lit-map-set', 'Map and Set literals', 'Literal form',
+      'A map written with its key and value types and colon-separated entries, <code>string Int64 Map["a" : 1, "b" : 2]</code>, and a set written with its element type, <code>Int64 Set[3, 1]</code>. A repeated item of a set is kept once.',
+      'stock := string Int64 Map["bolt" : 40]\nseen := Int64 Set[3, 1, 3]',
+      ex('guide/maps-and-sets'), ex('guide/sets-membership'),
+      '<p>A map entry without the colon is <code>CH1162</code>, a key written twice <code>CH2322</code>, and a key of a type other than an integer, <code>bool</code>, <code>char</code> or <code>string</code> <code>CH2319</code>. <code>string Int64 Map[]</code> and <code>Int64 Set[]</code> are the empty ones.</p>',
+      [['tokens-keywords/kw-map', 'Map'], ['tokens-keywords/kw-set', 'Set'], ['tokens-punctuation/punct-colon', ':'], ['collections/maps', 'Maps and sets']]]
   ];
 
   const renderGroup = items => items.map(([anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks]) =>
     tokEntry(anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks));
 
-  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 28 keywords and contextual identifiers in Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
+  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 44 keywords and contextual identifiers in Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
     section('kw-intro', 'Overview',
-      `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Print</code>, and <code>Exit</code> use PascalCase.</p>`
+      `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Map</code>, <code>Set</code>, <code>Print</code>, and <code>Exit</code> use PascalCase. <code>none</code>, <code>Pi</code> and <code>List</code> are reserved: no binding, port, loop name or struct field may be spelled like them.</p>`
       + compBar()),
     section('kw-entries', 'Keyword entries', renderGroup(KW).join(''))
   ]);
 
-  add('tokens-operators', 'Token Reference', 'Operators', 'All 33 binding, wiring, iteration, arithmetic, comparison, and bitwise operators in Ouroboros.', [
+  add('tokens-operators', 'Token Reference', 'Operators', 'All 35 binding, wiring, iteration, arithmetic, comparison, and bitwise operators in Ouroboros.', [
     section('op-intro', 'Overview',
       `<p>Three rules differ from C++, C#, and Python: <code>^</code> is XOR (not power; use <code>**</code>), shifts <code>&lt;&lt;</code>/<code>&gt;&gt;</code> bind tighter than <code>+</code>/<code>-</code>, and bitwise <code>&amp;</code>/<code>^</code>/<code>|</code> bind looser than comparisons.</p>`
       + compBar()),
@@ -601,7 +748,7 @@
     section('punct-entries', 'Punctuation entries', renderGroup(PUNCT).join(''))
   ]);
 
-  add('tokens-literals', 'Token Reference', 'Literals', 'All 7 literal forms: integers, floats, strings, characters, booleans, arrays, and typed empty collections.', [
+  add('tokens-literals', 'Token Reference', 'Literals', 'All 9 literal forms: integers, floats, strings, characters, booleans, arrays, lists, maps and sets, and typed empty collections.', [
     section('lit-intro', 'Overview',
       `<p>Every literal has a default type (<code>Int64</code>, <code>Float64</code>, <code>string</code>, <code>char</code>, <code>bool</code>) or explicit typed-empty form (<code>T[]</code>, <code>T List[]</code>).</p>`
       + compBar()),

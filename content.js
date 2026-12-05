@@ -94,7 +94,7 @@ window.OURO_DOCS = (() => {
       + `${card('quickstart', '01', 'Overview & Getting Started', 'Open the Playground, write your first program, and run it in your browser.')}`
       + `${card('tokens-keywords', 'Aa', 'Token Reference', 'Every keyword, operator, punctuation mark, and literal, with two examples each.')}`
       + `${card('nodes', '◇', 'Language Guide', 'Nodes, bindings, types, wiring, guards, loops, structs, and lists.')}`
-      + `${card('api', 'λ', 'Standard Library Reference', 'Print and Exit in detail, with a searchable index.')}`
+      + `${card('api', 'λ', 'Standard Library Reference', 'Print, PrintError and Exit in detail, with a searchable index.')}`
       + `${card('cookbook', '⚙', 'Patterns & Cookbook', 'Short programs that combine several features.')}`
       + `${card('optimization', '⚡', 'Optimization Guide', 'Before-and-after pairs that use less memory, run faster, or read better.')}`
       + `</div>`
@@ -149,7 +149,21 @@ window.OURO_DOCS = (() => {
       ['Print wire <code>-[ expr ]-&gt; Print</code> and guard-assign <code>]-&gt; Print</code>', '<a href="#wiring">Wiring</a> &middot; <a href="#guards">Guards</a>'],
       ['For loops, for-each loops, <code>break</code> and <code>continue</code>', '<a href="#loops">Loops</a>'],
       ['List literals, indexing, <code>Insert</code>, <code>RemoveAt</code>, <code>Contains</code> and <code>Count</code>', '<a href="#collections">Collections</a>'],
-      ['Builtins <code>Print</code> and <code>Exit</code>', '<a href="#api">Standard Library</a>']
+      ['Wire chain <code>[a, b] -&lt; Node &gt;- [x, y]</code>', '<a href="#wiring/chain">Wiring</a>'],
+      ['<code>Text</code>, <code>Format</code>, casts, <code>Int64.Parse</code> and <code>Int64.TryParse</code>', '<a href="#types/conversions">Types</a>'],
+      ['String members, <code>Join</code>, <code>IsDigit</code> and <code>IsLetter</code>', '<a href="#types/strings">Types</a>'],
+      ['<code>Args</code>, <code>ReadLine</code>, <code>ReadLines</code>, <code>WriteLines</code> and file nodes', '<a href="#types/io">Types</a>'],
+      ['<code>Abs</code>, <code>Min</code>, <code>Max</code>, <code>Clamp</code>, <code>Sqrt</code>, rounding and <code>Pi</code>', '<a href="#types/math">Types</a>'],
+      ['Early <code>return</code>', '<a href="#nodes/return">Nodes</a>'],
+      ['Node values <code>f := node ... end</code>', '<a href="#nodes/node-values">Nodes</a>'],
+      ['<code>enum node</code>', '<a href="#structs/enums">Structs</a>'],
+      ['Optional values <code>Int64?</code>, <code>none</code>, <code>??</code> and <code>?.</code>', '<a href="#types/optionals">Types</a>'],
+      ['<code>T Result</code> with <code>Ok</code> and <code>Err</code>', '<a href="#types/results">Types</a>'],
+      ['List queries, lists of lists, maps and sets', '<a href="#collections/queries">Collections</a>'],
+      ['Exit codes <code>code -&gt; Exit</code>', '<a href="#types/exit-codes">Types</a>'],
+      ['Reserved names <code>none</code>, <code>Pi</code> and <code>List</code>', '<a href="#bindings/node-names">Bindings</a>'],
+      ['<code>try</code> / <code>catch</code> / <code>finally</code> / <code>Raise</code>', '<a href="#types/try-catch">Types</a>'],
+      ['Builtins <code>Print</code>, <code>PrintError</code> and <code>Exit</code>, and the builtin index', '<a href="#api">Standard Library</a>']
     ])),
     section('out-subset', 'Not in Stage 0', li([
       'A full memory management model.',
@@ -186,7 +200,9 @@ window.OURO_DOCS = (() => {
     ['Print', '… -> Print / -< Print', OK, 'stdlib-print'],
     ['Print wire', '-[ expr ]-> Print', OK, 'wiring', true],
     ['Guard-assign print', 'x -[ c <- v ]-> Print', OK, 'guards', true],
+    ['PrintError', '… -> PrintError / -< PrintError', OK, 'stdlib-printerror', true],
     ['Exit', 'Exit / -[ c -> Exit ]-', OK, 'stdlib-exit'],
+    ['Exit code', 'n -> Exit', OK, 'stdlib-exit', true],
     ['Guards (statement)', '-[ cond -> N | M ]-', OK, 'guards'],
     ['Guards (assign)', 'x -[ cond <- v | … ]', OK, 'guards'],
     ['While loop', '~[ cond ]~> Node', OK, 'loops'],
@@ -194,6 +210,7 @@ window.OURO_DOCS = (() => {
     ['For loop', '~[i := 0]~[i < 3]~[i++]~> body', OK, 'loops', true],
     ['For-each loop', '~[ s : xs ]~> body / ~[ i, s : xs ]~> body', OK, 'loops', true],
     ['break / continue', 'break / continue in a loop body', OK, 'loops', true],
+    ['return', 'return / -[ c -> return ]-', OK, 'nodes/return', true],
     ['Increment / decrement', 'x++ / x--', OK, 'loops'],
     ['Arrays', '[1, 2, 3]', OK, 'collections'],
     ['Typed empties', 'Float64[] / string List[]', OK, 'collections'],
@@ -201,12 +218,30 @@ window.OURO_DOCS = (() => {
     ['Index and element assignment', 'xs[i] / xs[i] = v', OK, 'collections', true],
     ['Insert / RemoveAt / Contains', '[i, v] -< xs.Insert / i -> xs.RemoveAt / v -> xs.Contains', OK, 'collections', true],
     ['Count', 'xs.Count', OK, 'collections', true],
+    ['List queries', 'f -> xs.Where / xs.Sum / xs.Sort', OK, 'collections/queries', true],
+    ['Lists of lists', 'Int64 List[List[1, 2], List[3]] / grid[i][j]', OK, 'collections/nested', true],
+    ['Maps and sets', 'string Int64 Map["a" : 1] / m[k] / s.Add', OK, 'collections/maps', true],
     ['Zip feed', '[as, bs] ~< Node', OK, 'collections'],
     ['Append / refill', 'xs <~ Producer', OK, 'collections'],
     ['Scatter outs', 'Producer >~ [as, bs]', OK, 'collections'],
     ['struct node', 'struct node P … end', OK, 'structs'],
     ['record node', 'record node R … end', OK, 'structs'],
+    ['enum node', 'enum node Light … end', OK, 'structs/enums', true],
+    ['Optional values', 'Int64? x := none / x ?? 0 / x?.Length', OK, 'types/optionals', true],
+    ['Result values', 'Int64 Result / x -> Ok / msg -> Err / r.ValueOr', OK, 'types/results', true],
+    ['Node values', 'f := node In[Int64 x] Out[Int64 y] ... end / v -> f', OK, 'nodes/node-values', true],
     ['Field read / write', 'p.x / p.x = 1', OK, 'structs'],
+    ['Wire chain', '[17, 5] -< DivMod >- [q, r]', OK, 'wiring/chain', true],
+    ['Text', '[a, " ", b] -< Text', OK, 'types/conversions', true],
+    ['Format', '[x, "F2"] -< Format', OK, 'types/conversions', true],
+    ['Casts', 'x -> Int64 / n -> char', OK, 'types/conversions', true],
+    ['Parse', 'text -> Int64.Parse / text -> Int64.TryParse >- [ok, v]', OK, 'types/conversions', true],
+    ['String members', 's.Length / "," -> s.Split / s[i] / Join', OK, 'types/strings', true],
+    ['Console and files', 'Args / ReadLine / ReadLines / WriteLines', OK, 'types/io', true],
+    ['Math nodes', 'Abs Min Max Clamp Sqrt Floor Ceil Round', OK, 'types/math', true],
+    ['Pi', 'Pi', OK, 'types/math', true],
+    ['Try / catch / finally', 'try T / catch msg / finally / -> Raise', OK, 'types/try-catch', true],
+    ['Reserved names', 'none / Pi / List cannot name a binding', OK, 'bindings/node-names', true],
     ['.ent / .var / .dom', '(post-bootstrap)', NO, 'bootstrap']
   ];
   const letters = [...new Set(FEATURES.map(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase()))].sort();
