@@ -52,6 +52,13 @@
       '<p>Enum values compare with <code>==</code> and <code>!=</code> against the same enum only (<code>CH2294</code> otherwise). <code>Print</code> and <code>Text</code> give the member name; <code>-&gt; Int64</code> gives its number. An enum name used as a value is <code>CH2292</code>.</p>',
       [['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record'], ['structs/enums', 'Enum nodes']]],
 
+    ['kw-interface', 'interface', 'Keyword',
+      'Defines a set of member signatures when paired with <code>node</code> (<code>interface node Name</code>). Each line is a member name with <code>In[...]</code> and/or <code>Out[...]</code> and no body. A <code>struct</code> or <code>record</code> opts in with <code>Implements[Name]</code>.',
+      'interface node IShape\n  Name Out[string name]\n  Area Out[Float64 area]\nend\n\nrecord node Circle Implements[IShape]\n  Float64 radius\n  node Name Out[string name]\n    name := \"circle\"\n  end\n  node Area Out[Float64 area]\n    area := Pi * radius * radius\n  end\nend',
+      ex('guide/interfaces'), ex('errors/ch1166-empty-interface'),
+      '<p>An empty interface is <code>CH1166</code>. A missing or mismatched member on an implementer is <code>CH2338</code>. An unknown or non-interface name in <code>Implements</code> is <code>CH2339</code>. Storing a non-implementer into an interface-typed list is <code>CH2340</code>.</p>',
+      [['tokens-keywords/kw-struct', 'struct'], ['tokens-keywords/kw-record', 'record'], ['structs/interfaces', 'Interfaces']]],
+
     ['kw-none', 'none', 'Keyword',
       'The absent value of an optional type. It takes the optional type of the binding, port or comparison it is used with.',
       'Int64? index := none\nindex = 5\nindex = none\nmissing := index == none',
@@ -206,6 +213,13 @@
       '<p><code>not a == b</code> parses as <code>not (a == b)</code>, and applying <code>not</code> or <code>!</code> to an integer fails type checking (<code>CH2203</code>).</p>',
       [['tokens-keywords/kw-and', 'and'], ['tokens-keywords/kw-or', 'or'], ['tokens-operators/op-bang', '!'], ['operators', 'Operators Guide']]],
 
+    ['kw-is', 'is', 'Keyword operator',
+      'Tests a subject against a pattern: a value (<code>code is 200</code> means <code>code == 200</code>) or a comparison without its left side (<code>code is &gt;= 500 and &lt; 600</code>), joined with <code>and</code> / <code>or</code>.',
+      'code is 200\ncode is >= 500 and < 600',
+      ex('guide/is-patterns'), ex('guide/expr-guard'),
+      '<p>Patterns never contain <code>&lt;-</code> or <code>|</code>. Use <code>is</code> in any <code>bool</code> place, including statement and expression guards.</p>',
+      [['tokens-keywords/kw-and', 'and'], ['tokens-keywords/kw-or', 'or'], ['guards', 'Guards Guide']]],
+
     ['kw-true', 'true', 'Boolean literal keyword',
       'The positive <code>bool</code> literal. Also valid as an explicit always-true condition in an assignment guard (<code>| true &lt;- val</code>, the same as the conditionless fallback <code>| &lt;- val</code>).',
       'flag =: true\nx -[ c <- a | <- b ]',
@@ -332,7 +346,77 @@
       'name = newExpr\npoint.x = newX',
       ex('tokens-op/assign-min'), ex('tokens-op/assign-real'),
       '<p>Using <code>=</code> on an undeclared name fails with <code>CH2211</code>; use <code>:=</code> to declare first. Using <code>=</code> as equality inside an expression fails; equality is <code>==</code>. At file scope, <code>=</code> after <code>node main</code> is <code>CH1134</code>; write it above <code>node main</code> or inside a node body.</p>',
-      [['tokens-operators/op-coloneq', ':='], ['tokens-operators/op-eq', '=='], ['bindings', 'Bindings Guide']]],
+      [['tokens-operators/op-coloneq', ':='], ['tokens-operators/op-eq', '=='], ['tokens-operators/op-plus-eq', '+='], ['bindings', 'Bindings Guide']]],
+
+    ['op-plus-eq', '+=', 'Compound assignment operator',
+      'Adds the right-hand value into a mutable binding, field or element: <code>x += y</code> means <code>x = x + y</code> (also string concatenation).',
+      'total += 5\ns += "!"\nxs[i] += 1',
+      ex('guide/compound-assign'), ex('tokens-op/assign-real'),
+      '<p>Also legal in a for-loop step slot. An immutable binding is still <code>CH2212</code>.</p>',
+      [['tokens-operators/op-assign', '='], ['tokens-operators/op-plus', '+'], ['bindings', 'Bindings Guide']]],
+
+    ['op-minus-eq', '-=', 'Compound assignment operator',
+      'Subtracts into a mutable target: <code>x -= y</code> means <code>x = x - y</code>.',
+      'total -= 3',
+      ex('guide/compound-assign'), ex('tokens-op/assign-min'),
+      '<p>Same places as <code>=</code>: bindings, fields, elements and for-loop steps.</p>',
+      [['tokens-operators/op-plus-eq', '+='], ['tokens-operators/op-minus', '-'], ['bindings', 'Bindings Guide']]],
+
+    ['op-star-eq', '*=', 'Compound assignment operator',
+      'Multiplies into a mutable target: <code>x *= y</code> means <code>x = x * y</code>.',
+      'total *= 2',
+      ex('guide/compound-assign'), ex('tokens-op/star-min'),
+      '',
+      [['tokens-operators/op-plus-eq', '+='], ['tokens-operators/op-star', '*'], ['bindings', 'Bindings Guide']]],
+
+    ['op-slash-eq', '/=', 'Compound assignment operator',
+      'Divides into a mutable target: <code>x /= y</code> means <code>x = x / y</code>.',
+      'total /= 2',
+      ex('guide/compound-assign'), ex('tokens-op/slash-min'),
+      '',
+      [['tokens-operators/op-percent-eq', '%='], ['tokens-operators/op-slash', '/'], ['bindings', 'Bindings Guide']]],
+
+    ['op-percent-eq', '%=', 'Compound assignment operator',
+      'Takes remainder into a mutable target: <code>x %= y</code> means <code>x = x % y</code>.',
+      'total %= 7',
+      ex('guide/compound-assign'), ex('tokens-op/percent-min'),
+      '',
+      [['tokens-operators/op-slash-eq', '/='], ['tokens-operators/op-percent', '%'], ['bindings', 'Bindings Guide']]],
+
+    ['op-amp-eq', '&=', 'Compound assignment operator',
+      'Bitwise-and into a mutable integer target: <code>flags &= mask</code> means <code>flags = flags &amp; mask</code>.',
+      'flags &= 3',
+      ex('guide/compound-assign'), ex('tokens-op/amp-min'),
+      '',
+      [['tokens-operators/op-pipe-eq', '|='], ['tokens-operators/op-amp', '&'], ['bindings', 'Bindings Guide']]],
+
+    ['op-pipe-eq', '|=', 'Compound assignment operator',
+      'Bitwise-or into a mutable integer target: <code>flags |= 4</code> means <code>flags = flags | 4</code>.',
+      'flags |= 4',
+      ex('guide/compound-assign'), ex('tokens-op/pipe-min'),
+      '',
+      [['tokens-operators/op-amp-eq', '&='], ['tokens-operators/op-pipe', '|'], ['bindings', 'Bindings Guide']]],
+
+    ['op-caret-eq', '^=', 'Compound assignment operator',
+      'Bitwise-xor into a mutable integer target: <code>flags ^= 1</code> means <code>flags = flags ^ 1</code>.',
+      'flags ^= 1',
+      ex('guide/compound-assign'), ex('tokens-op/caret-min'),
+      '',
+      [['tokens-operators/op-pipe-eq', '|='], ['tokens-operators/op-caret', '^'], ['bindings', 'Bindings Guide']]],
+
+    ['op-shl-eq', '<<=', 'Compound assignment operator',
+      'Shift-left into a mutable integer target: <code>flags <<= 1</code> means <code>flags = flags &lt;&lt; 1</code>.',
+      'flags <<= 1',
+      ex('guide/compound-assign'), ex('tokens-op/shl-min'),
+      '',
+      [['tokens-operators/op-shr-eq', '>>='], ['tokens-operators/op-shl', '<<'], ['bindings', 'Bindings Guide']]],
+
+    ['op-shr-eq', '>>=', 'Compound assignment operator',
+      'Shift-right into a mutable integer target: <code>flags >>= 1</code> means <code>flags = flags &gt;&gt; 1</code>.',
+      'flags >>= 1',
+      ex('guide/compound-assign'), ex('tokens-op/shr-min'),
+      '',
+      [['tokens-operators/op-shl-eq', '<<='], ['tokens-operators/op-shr', '>>'], ['bindings', 'Bindings Guide']]],
 
     ['op-arrow', '->', 'Wiring operator',
       'Single feed-in wire: sends one expression into a single-input node or <code>Print</code>, and evaluates to the node&#39;s single output when used in a binding/expression. It also casts a number or <code>char</code> to a type (<code>x -&gt; Int64</code>), reads text (<code>s -&gt; Int64.Parse</code>), calls a member (<code>&quot;,&quot; -&gt; line.Split</code>) and calls a node value (<code>v -&gt; f</code>).',
@@ -502,12 +586,12 @@
       '<p>Writing <code>mask &amp; 1 == 1</code> parses as <code>mask &amp; (1 == 1)</code> and fails type checking; wrap <code>(mask &amp; 1)</code> in parentheses.</p>',
       [['tokens-operators/op-pipe', '|'], ['tokens-operators/op-caret', '^'], ['operators', 'Operators Guide']]],
 
-    ['op-caret', '^', 'Bitwise operator',
-      'Bitwise exclusive OR (XOR) on integer operands. Binds between <code>&amp;</code> and <code>|</code>.',
-      'a ^ b',
+    ['op-caret', '^', 'Bitwise / from-end operator',
+      'Bitwise exclusive OR (XOR) on integer operands. Binds between <code>&amp;</code> and <code>|</code>. As a prefix at the start of an index bound, <code>^n</code> means from-the-end (<code>xs[^1]</code>, <code>s[^2]</code>).',
+      'a ^ b\nxs[^1]',
       ex('tokens-op/caret-min'), ex('tokens-op/caret-real'),
-      '<p><code>^</code> is XOR, not exponentiation. Exponentiation is <code>**</code>.</p>',
-      [['tokens-operators/op-amp', '&'], ['tokens-operators/op-pow', '**'], ['operators', 'Operators Guide']]],
+      '<p><code>^</code> is XOR in expressions, not exponentiation (<code>**</code>). Prefix <code>^n</code> is only legal inside <code>[ ]</code> after a collection or string.</p>',
+      [['tokens-operators/op-amp', '&'], ['tokens-operators/op-pow', '**'], ['collections/slicing', 'Slices'], ['operators', 'Operators Guide']]],
 
     ['op-pipe', '|', 'Bitwise / guard separator',
       'In expressions, computes bitwise OR on integers. Inside <code>-[ ... ]</code> or <code>-[ ... ]-</code> guards, separates guard arms.',
@@ -530,12 +614,12 @@
       '<p>Use unsigned types when shifting bitmasks right so the sign bit does not smear into high bits.</p>',
       [['tokens-operators/op-shl', '<<'], ['operators', 'Operators Guide']]],
 
-    ['op-dotdot', '..', 'Range operator',
-      'Forms a half-open integer range <code>start..end</code> yielding integers from <code>start</code> up to <code>end - 1</code> when wired with <code>~&gt;</code>.',
-      '0..limit ~> TargetNode',
+    ['op-dotdot', '..', 'Range / slice operator',
+      'Forms a half-open integer range <code>start..end</code> yielding integers from <code>start</code> up to <code>end - 1</code> when wired with <code>~&gt;</code>. Inside an index, <code>xs[a..b]</code>, <code>xs[..b]</code> and <code>xs[a..]</code> take a slice with the same half-open meaning.',
+      '0..limit ~> TargetNode\nxs[1..4]',
       ex('tokens-op/dotdot-min'), ex('tokens-op/dotdot-real'),
-      '<p><code>..</code> is not a general array value; it drives a <code>~&gt;</code> range loop (or <code>0..n</code> is empty when <code>start &gt;= end</code>).</p>',
-      [['tokens-operators/op-iterfeed', '~>'], ['loops', 'Loops Guide']]],
+      '<p>Outside <code>[ ]</code>, <code>..</code> is not a standalone array value; it drives a <code>~&gt;</code> range loop (or <code>0..n</code> is empty when <code>start &gt;= end</code>). Inside <code>[ ]</code> it is a slice.</p>',
+      [['tokens-operators/op-iterfeed', '~>'], ['collections/slicing', 'Slices'], ['loops', 'Loops Guide']]],
 
     ['op-dot', '.', 'Member access operator',
       'Reads or assigns a field on a <code>struct node</code> or reads a field on a <code>record node</code>. It also names an enum member (<code>Light.Red</code>) and a member of a string, list, map, set or result (<code>s.Length</code>, <code>xs.Count</code>, <code>r.IsOk</code>).',
@@ -661,17 +745,17 @@
 
   const LIT = [
     ['lit-int', 'Integer literals', 'Literal form',
-      'Unsuffixed base-10 integer literals infer <code>Int64</code> (up to <code>9223372036854775807</code>), or adopt any explicit integer annotation (<code>Int8</code>..<code>UInt64</code>) that can hold the literal. Literals from <code>9223372036854775808</code> to <code>18446744073709551615</code> require an explicit <code>UInt64</code> target.',
-      '0\n42\nInt64 big := 9000000000',
+      'Unsuffixed integer literals infer <code>Int64</code> (up to <code>9223372036854775807</code>), or adopt any explicit integer annotation (<code>Int8</code>..<code>UInt64</code>) that can hold the literal. Forms: decimal (<code>42</code>, <code>1_000</code>), hex (<code>0xFF</code>), binary (<code>0b1010_0101</code>). Literals from <code>9223372036854775808</code> to <code>18446744073709551615</code> require an explicit <code>UInt64</code> target.',
+      '0\n0xFF\n0b1010_0101\n1_000_000',
       ex('tokens-lit/int-min'), ex('tokens-lit/int-real'),
-      '<p>Hex (<code>0x</code>) and binary (<code>0b</code>) integer literals are not in Stage 0. Exceeding the annotated type&#39;s range triggers <code>CH2210</code>, including negative literals such as <code>Int8 x := -129</code> or <code>UInt8 x := -1</code>; the exact signed minimum (<code>Int8 -128</code>) is accepted.</p>',
+      '<p>Also: hex <code>0xFF</code>, binary <code>0b1010_0101</code>, separators <code>1_000</code> (see <a href="#whats-new/wn-numeric-lits">What\'s New</a>). A <code>_</code> may sit only between digits. Bad forms are <code>CH1118</code>. Exceeding the annotated type&#39;s range triggers <code>CH2210</code>, including negative literals such as <code>Int8 x := -129</code>; the exact signed minimum (<code>Int8 -128</code>) is accepted.</p>',
       [['tokens-keywords/kw-int32', 'Int32'], ['tokens-keywords/kw-int64', 'Int64'], ['types', 'Types Guide']]],
 
     ['lit-float', 'Floating-point literals', 'Literal form',
-      'Decimal literals containing a fractional dot infer <code>Float64</code> by default, or adopt <code>Float32</code> when bound with a <code>Float32</code> annotation.',
-      '0.5\n3.14159\nFloat32 scale := 1.25',
+      'Decimal floats infer <code>Float64</code> by default, or adopt <code>Float32</code> when bound with a <code>Float32</code> annotation. A fractional dot needs a digit on both sides; an exponent uses <code>e</code>/<code>E</code> with an optional sign (<code>1e-3</code>, <code>2.5E+10</code>). Digit separators <code>_</code> are allowed between digits.',
+      '0.5\n1e-3\nFloat32 scale := 1.25',
       ex('tokens-lit/float-min'), ex('tokens-lit/float-real'),
-      '<p>Scientific notation (<code>1e-5</code>) and leading/trailing dots (<code>.5</code>, <code>5.</code>) are not supported; always write digits on both sides of <code>.</code>.</p>',
+      '<p>Leading/trailing dots (<code>.5</code>, <code>5.</code>) stay unsupported so <code>1..4</code> remains a range. A bad float form is <code>CH1119</code>. See <a href="#whats-new/wn-numeric-lits">What\'s New</a> for exponents.</p>',
       [['tokens-keywords/kw-float64', 'Float64'], ['tokens-keywords/kw-float32', 'Float32'], ['types', 'Types Guide']]],
 
     ['lit-string', 'String literals', 'Literal form',
@@ -727,14 +811,14 @@
   const renderGroup = items => items.map(([anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks]) =>
     tokEntry(anchorId, token, kind, what, syntax, minHtml, realHtml, mistakes, relLinks));
 
-  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 44 keywords and contextual identifiers in Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
+  add('tokens-keywords', 'Token Reference', 'Keywords', 'All 46 keywords and contextual identifiers in Stage 0, each with Ouroboros examples and their C++, C#, and Python equivalents.', [
     section('kw-intro', 'Overview',
-      `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Map</code>, <code>Set</code>, <code>Print</code>, and <code>Exit</code> use PascalCase. <code>none</code>, <code>Pi</code> and <code>List</code> are reserved: no binding, port, loop name or struct field may be spelled like them.</p>`
+      `<p>Ouroboros keywords are case-sensitive. Structural keywords (<code>node</code>, <code>end</code>, <code>struct</code>, <code>record</code>, <code>interface</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>bool</code>, <code>string</code>, <code>char</code>) are lowercase, while port/type/builtin names like <code>In</code>, <code>Out</code>, <code>Int32</code>, <code>Float64</code>, <code>List</code>, <code>Map</code>, <code>Set</code>, <code>Print</code>, and <code>Exit</code> use PascalCase. <code>none</code>, <code>Pi</code> and <code>List</code> are reserved: no binding, port, loop name or struct field may be spelled like them.</p>`
       + compBar()),
     section('kw-entries', 'Keyword entries', renderGroup(KW).join(''))
   ]);
 
-  add('tokens-operators', 'Token Reference', 'Operators', 'All 35 binding, wiring, iteration, arithmetic, comparison, and bitwise operators in Ouroboros.', [
+  add('tokens-operators', 'Token Reference', 'Operators', 'All 45 binding, wiring, iteration, arithmetic, comparison, bitwise and compound-assignment operators in Ouroboros.', [
     section('op-intro', 'Overview',
       `<p>Three rules differ from C++, C#, and Python: <code>^</code> is XOR (not power; use <code>**</code>), shifts <code>&lt;&lt;</code>/<code>&gt;&gt;</code> bind tighter than <code>+</code>/<code>-</code>, and bitwise <code>&amp;</code>/<code>^</code>/<code>|</code> bind looser than comparisons.</p>`
       + compBar()),

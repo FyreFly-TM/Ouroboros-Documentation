@@ -13,10 +13,10 @@
   /* Lines drawn above and below the visible ones, so fast scrolling never shows undrawn text. */
   const OVERSCAN_LINES = 6;
 
-  const KEYWORDS = new Set(['node', 'end', 'In', 'Out', 'struct', 'record', 'Import', 'and', 'or', 'not', 'true', 'false']);
+  const KEYWORDS = new Set(['node', 'end', 'In', 'Out', 'struct', 'record', 'Import', 'and', 'or', 'not', 'is', 'true', 'false']);
   const TYPES = new Set(['bool', 'string', 'char', 'List', 'Int8', 'Int16', 'Int32', 'Int64', 'UInt8', 'UInt16', 'UInt32', 'UInt64', 'Float32', 'Float64']);
   const CALLS = new Set(['Print', 'Exit', 'main']);
-  const TOKEN = /\/\/.*|"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|\]~>|->|<-|~>|:=|-\[|\]-|~\[|\.\.|\*\*|<<|>>|[-+*/%=<>!&|^]/g;
+  const TOKEN = /\/\/.*|"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|\]~>|->|<-|~>|:=|=:|-\[|\]-|~\[|\.\.|\*\*|<<=|>>=|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<|>>|[-+*/%=<>!&|^]/g;
   const WORD = /[A-Za-z0-9_]/;
 
   const escapeHtml = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));

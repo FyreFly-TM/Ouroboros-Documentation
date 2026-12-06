@@ -32,6 +32,19 @@
         ['Maps and sets', '<code>string Int64 Map["a" : 1]</code> <code>m[k]</code> <code>Int64 Set[1, 2]</code> <code>.TryGet</code>', '<a href="#collections/maps">Collections</a>', jump('wn-maps')],
         ['Exit code and PrintError', `${C('code -> Exit')} ${C('PrintError')}`, '<a href="#types/exit-codes">Types</a>', jump('wn-exit')],
         ['Try / catch / finally', '<code>try T</code> <code>catch msg</code> <code>finally</code> <code>-&gt; Raise</code>', '<a href="#types/try-catch">Types</a>', jump('wn-try')],
+        ['Compound assignment', `${C('+=')} ${C('-=')} ${C('*=')} ${C('/=')} ${C('%=')} ${C('&=')} ${C('|=')} ${C('^=')} ${C('<<=')} ${C('>>=')}`, '<a href="#bindings/compound">Bindings</a>', jump('wn-compound')],
+        ['`is` patterns', C('code is 200'), '<a href="#guards/is-patterns">Guards</a>', jump('wn-is')],
+        ['Expression guards', C('(-[ c <- a | <- b ])'), '<a href="#guards/expr-guard">Guards</a>', jump('wn-expr-guard')],
+        ['Default / named args', `${C('tax := 20')} ${C('discount <- 5')}`, '<a href="#nodes/defaults">Nodes</a>', jump('wn-defaults')],
+        ['Overloads', C('node Describe In[...]'), '<a href="#nodes/overloads">Nodes</a>', jump('wn-overloads')],
+        ['Slices and ^ indexes', `${C('xs[1..4]')} ${C('xs[^1]')} ${C('word[..3]')}`, '<a href="#collections/slicing">Collections</a>', jump('wn-slicing')],
+        ['Numeric literals', `${C('0xFF')} ${C('0b1010_0101')} ${C('1_000')} ${C('1e-3')}`, '<a href="#tokens-literals/lit-int">Literals</a>', jump('wn-numeric-lits')],
+        ['Struct methods', `${C('r.Area')} ${C('2 -> r.Scale')}`, '<a href="#structs/methods">Structs</a>', jump('wn-struct-methods')],
+        ['Generics', C('For[Comparable T]'), '<a href="#nodes/generics">Nodes</a>', jump('wn-generics')],
+        ['Interfaces', `${C('interface node')} ${C('Implements[...]')}`, '<a href="#structs/interfaces">Structs</a>', jump('wn-interfaces')],
+        ['Visibility', `${C('private node')} ${C('Import ... As')}`, '<a href="#nodes/visibility">Nodes</a>', jump('wn-visibility')],
+        ['Inheritance', `${C('Extends[...]')} ${C('override node')}`, '<a href="#structs/inheritance">Structs</a>', jump('wn-inheritance')],
+        ['Async / tasks', `${C('async node')} ${C('Delay')} ${C('->>')} ${C('<<-')} ${C('~>>')} ${C('<<~')} ${C('>>-')} ${C('-<<')} ${C('~<<')} ${C('>>~')}`, '<a href="#types/async">Types</a>', jump('wn-async')],
         ['Reserved names', `${C('none')} ${C('Pi')} ${C('List')}`, '<a href="#bindings/node-names">Bindings</a>', jump('wn-reserved')],
         ['New errors', `${C('CH2269')} ${C('CH2270')} ${C('CH3003')} ${C('CH3004')} ${C('CH3005')}`, '<a href="#errors/err-catalog">Errors</a>', jump('wn-errors')]
       ])
@@ -133,6 +146,58 @@
       + ex('guide/try-typed-result')
       + ex('guide/try-bare-catch')
       + guide('types/try-catch', 'Types, Try / catch'), true),
+    section('wn-compound', 'Compound assignment',
+      `<p><code>x += y</code> means <code>x = x + y</code>. The same glue works for <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> <code>&amp;=</code> <code>|=</code> <code>^=</code> <code>&lt;&lt;=</code> <code>&gt;&gt;=</code> on bindings, fields, list elements and for-loop steps.</p>`
+      + ex('guide/compound-assign')
+      + guide('bindings/compound', 'Variables &amp; bindings, Compound assignment'), true),
+    section('wn-is', '`is` patterns',
+      `<p><code>code is 200</code> and <code>code is &gt;= 500 and &lt; 600</code> write the subject once inside a guard or any other <code>bool</code> expression.</p>`
+      + ex('guide/is-patterns')
+      + guide('guards/is-patterns', 'Conditionals &amp; guards, is patterns'), true),
+    section('wn-expr-guard', 'Expression guards',
+      `<p>Wrap an assignment guard in parentheses to use it as a value: <code>( -[ n % 2 == 0 &lt;- &quot;even&quot; | &lt;- &quot;odd&quot; ] )</code>. The last arm must be a fallback.</p>`
+      + ex('guide/expr-guard')
+      + guide('guards/expr-guard', 'Conditionals &amp; guards, Expression guard'), true),
+    section('wn-defaults', 'Default and named arguments',
+      `<p>An <code>In</code> port may end with <code>:= value</code>. Call sites may omit it or set another port with <code>name &lt;- value</code> inside the argument list.</p>`
+      + ex('guide/default-named-args')
+      + guide('nodes/defaults', 'Nodes &amp; programs, Defaults'), true),
+    section('wn-overloads', 'Overloads',
+      `<p>The same node name may be declared more than once when the <code>In</code> lists differ in count or types. The call picks the matching overload.</p>`
+      + ex('guide/overloads')
+      + guide('nodes/overloads', 'Nodes &amp; programs, Overloads'), true),
+    section('wn-slicing', 'Slices and from-the-end indexes',
+      `<p><code>xs[1..4]</code>, <code>xs[..3]</code>, <code>xs[2..]</code> and <code>xs[^1]</code> work on arrays and lists; the same forms work on strings. A slice is a copy. Bad bounds reuse <code>CH3003</code> / <code>CH3007</code>.</p>`
+      + ex('guide/slicing')
+      + guide('collections/slicing', 'Arrays &amp; lists, Slices'), true),
+    section('wn-numeric-lits', 'More numeric literal forms',
+      `<p>Hex <code>0xFF</code>, binary <code>0b1010_0101</code>, digit separators <code>1_000_000</code> and float exponents <code>1e-3</code> are literal forms. Bad spellings reuse <code>CH1118</code> / <code>CH1119</code>.</p>`
+      + ex('guide/numeric-literals')
+      + guide('tokens-literals/lit-int', 'Token Reference, Integer literals'), true),
+    section('wn-struct-methods', 'Methods on structs',
+      `<p>Nest a <code>node</code> inside a <code>struct node</code>: a zero-input <code>Out</code> member reads like a field, and an <code>In</code> member edits a <code>:=</code> receiver in place. Records reject mutating members (<code>CH2335</code>).</p>`
+      + ex('guide/struct-methods')
+      + guide('structs/methods', 'Structs &amp; records, Methods'), true),
+    section('wn-generics', 'Generics: For[Comparable T]',
+      `<p><code>For[T]</code> or <code>For[Comparable T]</code> declares type parameters for a node. Ports may use <code>T</code>, <code>T List</code> and <code>T?</code>; each call infers <code>T</code> from the fed values. Ordering needs <code>Comparable</code> (<code>CH2337</code>).</p>`
+      + ex('guide/generics')
+      + guide('nodes/generics', 'Nodes &amp; programs, Generics'), true),
+    section('wn-interfaces', 'Interfaces: interface node / Implements',
+      `<p>An <code>interface node</code> lists signatures; a type opts in with <code>Implements[...]</code>; an interface-typed list holds implementers. Missing members are <code>CH2338</code>; a non-implementer is <code>CH2340</code>.</p>`
+      + ex('guide/interfaces')
+      + guide('structs/interfaces', 'Structs &amp; records, Interfaces'), true),
+    section('wn-visibility', 'Private nodes and Import As',
+      `<p><code>private node</code> hides a helper inside one <code>.nod</code> file. <code>Import "file.nod" As Name</code> keeps that file&#39;s public nodes under <code>Name.</code>. Calling a private node from outside is <code>CH2341</code>; <code>private</code> in a <code>.ouro</code> file is <code>CH1167</code>.</p>`
+      + ex('guide/visibility')
+      + guide('nodes/visibility', 'Nodes &amp; programs, Private nodes and Import As'), true),
+    section('wn-inheritance', 'Inheritance: Extends and override',
+      `<p><code>Extends[Base]</code> inherits fields and members; <code>override node</code> replaces a base member. A <code>Base List</code> keeps each item&#39;s concrete type so <code>pet.Speak</code> picks the override.</p>`
+      + ex('guide/inheritance')
+      + guide('structs/inheritance', 'Structs &amp; records, Inheritance'), true),
+    section('wn-async', 'Async nodes and tasks',
+      `<p>An <code>async node</code> returns a <code>T Task</code> when fed; the body overlaps other work until an await arrow joins. <code>Delay</code> sleeps on interpreter and native. Placements cover unpack, append, fork, expression/guard await, Result outs, struct methods, and iterative wires.</p>`
+      + ex('guide/async')
+      + guide('types/async', 'Types, Async nodes and tasks'), true),
     section('wn-reserved', 'Reserved names: none, Pi and List',
       `<p>Three words already mean something, so no binding, port, loop name or struct field can be spelled like them: <code>none</code> is the absent value (<code>CH2313</code>), <code>Pi</code> is the constant (<code>CH2285</code>) and <code>List</code> starts a list type (<code>CH2318</code>). Pick another name, such as <code>nothing</code>, <code>pi</code> or <code>rows</code>.</p>`
       + ex('errors/ch2313-binding-named-none')
@@ -155,6 +220,13 @@
         [`${C('CH2295')}&ndash;${C('CH2300')} ${C('CH1160')}`, 'An unsupported optional type, <code>none</code> with no type, <code>??</code> or <code>?.</code> on a value that is not optional, an operator or plain <code>.</code> on an optional, a fallback of the wrong type, comparing a plain value with <code>none</code>, or a stray <code>?</code>', '<a href="#types/optionals">Optional values</a>'],
         [C('CH2313'), 'A binding, port, loop name or struct field named <code>none</code>', '<a href="#types/optionals">Optional values</a>'],
         [`${C('CH1163')} ${C('CH2324')}&ndash;${C('CH2327')} ${C('CH3015')}`, 'A malformed try/catch/finally, a bad Raise, a bare try used as a value or a typed try as a statement, a missing Result yield, a bad catch name, or an uncaught Raise', '<a href="#types/try-catch">Try / catch</a>'],
+        [`${C('CH1164')} ${C('CH2328')}`, 'An expression guard without a fallback, closed with <code>]-&gt;</code>, or with a node arm', '<a href="#guards/expr-guard">Expression guards</a>'],
+        [`${C('CH2332')}&ndash;${C('CH2335')}`, 'A struct member used the wrong way, a bad In/Out shape, or a mutating member on a record', '<a href="#structs/methods">Methods on structs</a>'],
+        [`${C('CH1165')} ${C('CH2336')} ${C('CH2337')}`, 'A bad <code>For[...]</code> clause, a type parameter that cannot be inferred, or ordering without <code>Comparable</code>', '<a href="#nodes/generics">Generics</a>'],
+        [`${C('CH1166')} ${C('CH2338')}&ndash;${C('CH2340')}`, 'An empty interface, a missing or mismatched <code>Implements</code> member, a bad interface name in <code>Implements</code>, or a value that does not implement the interface', '<a href="#structs/interfaces">Interfaces</a>'],
+        [`${C('CH1167')} ${C('CH2341')}&ndash;${C('CH2343')}`, 'A <code>private</code> node in a <code>.ouro</code> file, a private node called from outside its <code>.nod</code>, an unknown <code>Import As</code> member or alias, or a repeated alias', '<a href="#nodes/visibility">Private nodes and Import As</a>'],
+        [`${C('CH1168')} ${C('CH2344')}&ndash;${C('CH2348')}`, 'A bad <code>Extends</code> clause, unknown base, cycle, bad <code>override</code>, or a value that does not extend the base list type', '<a href="#structs/inheritance">Inheritance</a>'],
+        [`${C('CH1169')} ${C('CH2349')}&ndash;${C('CH2351')}`, 'A bad <code>async</code> form, an async node without one Out, a bad <code>T Task</code> payload, or await-arrow misuse', '<a href="#types/async">Async nodes and tasks</a>'],
         [`${C('CH2301')}&ndash;${C('CH2305')} ${C('CH3012')}`, 'A result with an unsupported payload type, <code>Ok</code> or <code>Err</code> given a value they cannot take, <code>Err</code> with no result type, a whole result printed, a misused <code>ValueOr</code> or field member, or the value of an error result read', '<a href="#types/results">Result values</a>'],
         [`${C('CH2306')}&ndash;${C('CH2312')}`, 'A node value with no input, no output or several, or an untyped port, a binding of one that is assigned, one used as a plain value, a call with the wrong number of inputs, or a call written where a node name stands', '<a href="#nodes/node-values">Node values</a>'],
         [`${C('CH2287')}&ndash;${C('CH2289')}`, 'A <code>return</code> before an output has a value, a value wired into <code>return</code>, or <code>return</code> outside a node', '<a href="#nodes/return">Leaving a node early</a>'],

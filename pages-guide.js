@@ -16,6 +16,21 @@
       + ex('guide/nodes-typed-ports')
       + `<p>Nodes can be split across files with <code>Import "File.nod"</code> lines at the top of a file, before any node (<code>CH1137</code> otherwise). The path is a quoted string relative to the importing file. Only imported <code>.nod</code> files are compiled; a <code>.nod</code> file that is not imported is ignored, even in the same directory. A <code>.nod</code> file may import other <code>.nod</code> files, and every file is loaded once, even through a cycle. A missing file is <code>CH2007</code>, a path that is not a relative <code>.nod</code> path is <code>CH2008</code>, and a malformed line, such as a lowercase <code>import</code>, is <code>CH1138</code>. The imported files are compiled first, together, and the <code>.ouro</code> file is compiled against them: <code>.nod</code> nodes are public helpers that the <code>.ouro</code> file and other <code>.nod</code> files can call, but a <code>.nod</code> node can never call a node or use a type that only the <code>.ouro</code> file declares (<code>CH2006</code>), because <code>.nod</code> files are not meant to call <code>.ouro</code> nodes. Errors in the <code>.nod</code> files are reported before errors in the <code>.ouro</code> file, and node names must be unique across the program (<code>CH2003</code>, reported at the later declaration, which is the <code>.ouro</code> copy when the other is in a <code>.nod</code> file). A node of one <code>.ouro</code> file is not visible to a different <code>.ouro</code> file, even in the same directory (<code>CH2005</code>). A <code>.nod</code> file may contain only <code>Import</code> lines, <code>node</code>, <code>struct node</code> and <code>record node</code> declarations and comments; any other file-scope content, such as a binding, a wire or <code>Exit</code>, is <code>CH1135</code>, and a node named <code>main</code> in a <code>.nod</code> file is <code>CH1136</code>: <code>main</code> belongs to the <code>.ouro</code> file.</p>`
       + ex('guide/nodes-multifile')),
+    section('defaults', 'Default and named arguments',
+      `<p>An <code>In</code> port may end with <code>:= value</code>. Callers may omit that port, or name another with <code>port &lt;- value</code> inside the argument list. Ports without a default stay required; too many values is still <code>CH2226</code>.</p>`
+      + ex('guide/default-named-args'), true),
+    section('overloads', 'Overloads',
+      `<p>The same node name may be declared more than once when the <code>In</code> lists differ in count or types. Identical lists stay <code>CH2003</code>. The call picks the matching overload from the fed values.</p>`
+      + ex('guide/overloads'), true),
+    section('generics', 'Generics',
+      `<p>A <code>For[...]</code> clause between the node name and <code>In</code> declares type parameters: <code>For[T]</code> or <code>For[Comparable T]</code>. Ports may use <code>T</code>, <code>T List</code> / <code>T[]</code> and <code>T?</code>. Each call infers <code>T</code> from the fed values. <code>Comparable</code> allows <code>&lt; &gt; &lt;= &gt;=</code> on <code>T</code>; without it, ordering is <code>CH2337</code>.</p>`
+      + ex('guide/generics')
+      + ex('errors/ch2337-generic-not-comparable'), true),
+    section('visibility', 'Private nodes and Import As',
+      `<p>A <code>.nod</code> file may hide helpers with <code>private node</code> (visible only in that file; <code>CH2341</code> from outside). <code>Import "file.nod" As Name</code> puts that file&#39;s public nodes under <code>Name.</code> instead of the flat namespace. Call them as <code>x -&gt; Name.Node</code>. <code>private</code> in a <code>.ouro</code> file is <code>CH1167</code>.</p>`
+      + ex('guide/visibility')
+      + ex('errors/ch2341-private-from-outside')
+      + ex('errors/ch1167-private-in-ouro'), true),
     section('return', 'Leaving a node early with return',
       `<p><code>return</code> on a line of its own stops the node at that point: nothing after it runs, even from inside loops, and the node completes with its outputs as they are. Write it as a guard arm, <code>-[ cond -&gt; return ]-</code>, to leave only when a condition holds. Every <code>Out</code> port must already have a value at the <code>return</code>, so set a default first.</p>`
       + ex('guide/return-early')
@@ -48,11 +63,15 @@
         [`${C('x := 10')}`, 'Declare mutable binding (type inferred as <code>Int64</code>)', 'Yes (with <code>=</code>)'],
         [`${C('x =: 10')}`, 'Declare immutable binding', 'No (<code>CH2212</code>)'],
         [`${C('Int64 n := 10')}`, 'Explicit type + mutable declare', 'Yes (same type)'],
-        [`${C('x = 20')}`, 'Reassign existing mutable binding', 'n/a']
+        [`${C('x = 20')}`, 'Reassign existing mutable binding', 'n/a'],
+        [`${C('x += 5')}`, 'Compound update (<code>x = x + 5</code>); also <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> <code>&amp;=</code> <code>|=</code> <code>^=</code> <code>&lt;&lt;=</code> <code>&gt;&gt;=</code>', 'Yes']
       ])
       + compBar()),
     section('minimal', 'Minimal example',
       ex('guide/bindings-mut-immut')),
+    section('compound', 'Compound assignment',
+      `<p>Each compound operator glues a binary operator to <code>=</code>: <code>x += y</code> means <code>x = x + y</code>. The same forms write struct fields and list or map elements, and they are legal in a for-loop step slot.</p>`
+      + ex('guide/compound-assign'), true),
     section('richer', 'Top-level bindings and explicit width types',
       `<p>Bindings and wires can also sit at top level, outside any <code>node</code>. Top-level bindings are initialized before <code>node main</code> runs, and top-level wires run after it finishes.</p>`
       + ex('guide/bindings-toplevel')
@@ -71,8 +90,8 @@
       + ex('errors/ch2285-binding-named-pi')
       + ex('errors/ch2318-list-is-a-reserved-name'), true),
     section('interactions', 'Interactions with other features',
-      `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
-      + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator']]))
+      `<p>Mutable bindings (including <code>In[...]</code> ports inside a node body) can be updated by <code>=</code>, compound operators such as <code>+=</code>, <code>++</code>/<code>--</code>, <code>x -[ cond &lt;- a | &lt;- b ]</code>, <code>Source &gt;- [a, b]</code>, and <code>xs &lt;~ Producer</code>.</p>`
+      + related([['types', 'Types & Sticky Typing'], ['guards', 'Conditionals & Guards'], ['tokens-operators/op-coloneq', ':= operator'], ['tokens-operators/op-plus-eq', '+=']]))
   ], {badge: 'NEW'});
 
   add('types', 'Language Guide', 'Types & sticky typing', 'Fixed-width integers, floats, bool, char, string, promotion rules, and sticky types.', [
@@ -145,6 +164,19 @@
       + ex('errors/ch2325-bare-try-as-value')
       + ex('errors/ch2326-missing-yield')
       + ex('errors/ch3015-uncaught-raise'), true),
+    section('async', 'Async nodes and tasks',
+      `<p>An <code>async node</code> starts when fed and immediately returns a <code>T Task</code> that may still be running. Use async arrows: <code>-&gt;&gt;</code> / <code>-&lt;&lt;</code> to spawn, <code>&lt;&lt;-</code> / <code>&gt;&gt;-</code> / <code>&gt;&gt;~</code> to await (join), and <code>~&gt;&gt;</code> / <code>~&lt;&lt;</code> / <code>&lt;&lt;~</code> for iterative async wires. <code>ms -&gt; Delay</code> sleeps on every engine. Concurrent tasks overlap — two equal Delays finish in about one Delay, not two. There is no <code>await</code> keyword.</p>`
+      + ex('guide/async')
+      + `<p>Await unpacks into many bindings with <code>&gt;&gt;-</code>, and <code>&gt;&gt;~</code> awaits a task collection into a list. Multi-feed spawn uses <code>-&lt;&lt;</code>.</p>`
+      + ex('guide/async-unpack')
+      + ex('guide/async-append')
+      + ex('guide/async-fork')
+      + `<p>Await works in expression position and inside a guard arm. An async node may yield a <code>T Result</code>; await the task, then read <code>.Value</code> / <code>.Error</code>.</p>`
+      + ex('guide/async-expr-guard')
+      + ex('guide/async-result')
+      + `<p>Struct methods stay sync, but they may spawn and await with the same arrows. Iterative forms fire work across a range, refill a list from a zero-in async node, or zip two lists into an async callee.</p>`
+      + ex('guide/async-struct-method')
+      + ex('guide/async-iter'), true),
     section('results', 'Result values: Int64 Result',
       `<p>A <code>T Result</code> holds a value or an error message. <code>value -&gt; Ok</code> makes a result that holds the value, and <code>&quot;message&quot; -&gt; Err</code> makes an error; an error takes the result type of the binding, port or guard target it is stored into. A result has three members: <code>r.IsOk</code>, <code>r.Error</code> (the message, empty for an ok result) and <code>r.Value</code>. <code>fallback -&gt; r.ValueOr</code> gives the value of an ok result and the fallback otherwise. Reading <code>r.Value</code> of an error stops the program with <code>CH3012</code>, so test <code>IsOk</code> first or use <code>ValueOr</code>.</p>`
       + ex('guide/result-safe-divide')
@@ -239,6 +271,12 @@
       + compBar()),
     section('minimal', 'Assignment guard',
       ex('guide/guards-inline')),
+    section('is-patterns', '`is` patterns',
+      `<p>Write the subject once: <code>code is 200</code> means <code>code == 200</code>, and <code>code is &gt;= 500 and &lt; 600</code> chains left-less comparisons. Use it in any <code>bool</code> place, including guard arms.</p>`
+      + ex('guide/is-patterns'), true),
+    section('expr-guard', 'Expression guard',
+      `<p>A parenthesized assignment guard is a value when every arm uses <code>&lt;-</code> and the last arm is a fallback: <code>( -[ n % 2 == 0 &lt;- &quot;even&quot; | &lt;- &quot;odd&quot; ] )</code>.</p>`
+      + ex('guide/expr-guard'), true),
     section('richer', 'Statement guards, Exit termination, and multi-condition grading',
       `<p>Statement guards evaluate conditions top-to-bottom and run the first matching branch, or the optional bare fallback arm before <code>]-</code>.</p>`
       + ex('guide/guards-statement')
@@ -314,6 +352,20 @@
       + compBar()),
     section('minimal', 'Mutable struct node',
       ex('guide/structs-mut')),
+    section('methods', 'Methods on structs',
+      `<p>A nested <code>node</code> inside a <code>struct node</code> is a member. Fields are plain names inside it. A zero-input member with one <code>Out</code> reads like a field (<code>r.Area</code>). A member with <code>In</code> ports edits a mutable <code>:=</code> receiver in place (<code>2 -&gt; r.Scale</code>), the same way as <code>scores.Insert</code>. A <code>record</code> may only declare field-like members; a mutating member is <code>CH2335</code>.</p>`
+      + ex('guide/struct-methods')
+      + ex('errors/ch2332-struct-method-as-field')
+      + ex('errors/ch2335-record-method-mutate'), true),
+    section('interfaces', 'Interfaces',
+      `<p>An <code>interface node</code> lists member signatures (name and ports, no body). A <code>struct</code> or <code>record</code> opts in with <code>Implements[IShape]</code> after its name and must provide a matching nested <code>node</code> for every signature (<code>CH2338</code>). An <code>IShape List</code> holds any implementer; a non-implementer is <code>CH2340</code>. Field-like members on an interface-typed value run the concrete type&#39;s member.</p>`
+      + ex('guide/interfaces')
+      + ex('errors/ch1166-empty-interface')
+      + ex('errors/ch2338-missing-interface-member')
+      + ex('errors/ch2340-not-implementer'), true),
+    section('inheritance', 'Inheritance: Extends and override',
+      `<p><code>Extends[Base]</code> inherits base fields and nested members. <code>override node</code> replaces a base member with the same ports. A <code>Base List</code> holds the base or any type that extends it; field-like members run the concrete override.</p>`
+      + ex('guide/inheritance'), true),
     section('richer', 'Immutable record node and value-copy semantics',
       `<p>Use <code>record node</code> when fields must never change after construction.</p>`
       + ex('guide/structs-record')
@@ -349,6 +401,9 @@
       + ex('guide/collections-list-literal')
       + `<p>A list also has three operations written as wire targets: <code>[0, 60] -&lt; scores.Insert</code> puts a value at an index, <code>(scores.Count - 1) -&gt; scores.RemoveAt</code> removes the element at an index, and <code>has := 85 -&gt; scores.Contains</code> answers whether a value is present. <code>(expr) -&gt; Node</code> feeds an expression to a node. A position outside the collection stops the program with the run-time error <code>CH3003</code>.</p>`
       + ex('guide/collections-list-edit'), true),
+    section('slicing', 'Slices and from-the-end indexes',
+      `<p>Inside <code>[ ]</code>, <code>xs[a..b]</code>, <code>xs[..b]</code> and <code>xs[a..]</code> take a half-open slice (same meaning as a loop range). <code>xs[^n]</code> counts from the end. Strings work the same way: <code>word[..3]</code> and <code>word[^1]</code>. A slice is a copy; a bad bound is <code>CH3003</code> on a collection and <code>CH3007</code> on a string. Binary <code>^</code> stays XOR.</p>`
+      + ex('guide/slicing'), true),
     section('growth', 'Lists grow as far as you need',
       `<p>A list has no fixed size: it makes room as elements arrive, so a loop can add a hundred thousand elements and edit or remove them again. Copies stay independent, so <code>b := a</code> followed by an edit of <code>b</code> never changes <code>a</code>, however large the list. <code>Insert</code> at the end is cheap; <code>Insert</code> at the front and <code>RemoveAt(0)</code> move every element and take time proportional to <code>Count</code>.</p>`
       + ex('guide/collections-growth'), true),
