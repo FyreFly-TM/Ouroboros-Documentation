@@ -199,7 +199,17 @@
     const collapsed = new Set(layout.collapsed);
 
     let blueprintTimer = 0;
-    const blueprint = BP.create(el.blueprintHost, {local});
+    const blueprint = BP.create(el.blueprintHost, {
+      local,
+      onEmit(text, filePath) {
+        if (!filePath || state.files[filePath] === undefined) return;
+        rememberView();
+        state = W.edit(state, filePath, text);
+        scheduleSave();
+        if (state.active === filePath) editor.setDocument(text, views.get(filePath) || null, `Source of ${filePath}`);
+        renderTabs();
+      }
+    });
 
     function scheduleBlueprint() {
       clearTimeout(blueprintTimer);
