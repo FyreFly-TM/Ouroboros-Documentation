@@ -1,10 +1,9 @@
-/* Playground IDE: explorer, editor tabs, code editor, blueprint view, run toolbar, Problems/Output/Terminal panel and status bar around a
+/* Playground IDE: explorer, editor tabs, code editor, run toolbar, Problems/Output/Terminal panel and status bar around a
    workspace (playground-workspace.js), run with the in-browser interpreter that playground.js unlocked. */
 (() => {
   const W = window.OURO_PLAYGROUND_WORKSPACE;
   const E = window.OURO_PLAYGROUND_EDITOR;
   const O = window.OURO_PLAYGROUND_OUTPUT;
-  const BP = window.OURO_PLAYGROUND_BLUEPRINT;
   const {esc, fmt, seconds} = O;
 
   const SAVE_DELAY_MS = 400;
@@ -88,11 +87,6 @@
 <div class="ide-rungroup"><button type="button" class="ide-btn ide-run" id="pg-run" data-pg="run" title="Run · F5 or Ctrl+Enter">${icon('run')}<span>Run</span></button><button type="button" class="ide-btn ide-stop" id="pg-stop" data-pg="stop" title="Stop · Shift+F5" hidden>${icon('stop')}<span>Stop</span></button>
 <label class="ide-entry" title="The .ouro file that runs"><span class="ide-entry-label">Entry</span><select id="pg-entry" aria-label="The .ouro file that runs"></select></label></div>
 <label class="ide-examples"><span class="ide-sr">Load an example</span><select id="pg-example" aria-label="Load an example from the handbook into the workspace"><option value="">Open an example…</option><option value="__hello__">Hello world (default program)</option>${exampleOptions()}</select></label>
-<div class="ide-viewmode" role="group" aria-label="Editor view">
-<button type="button" class="ide-btn ide-mode" data-pg="viewmode" data-mode="code" aria-pressed="true" title="Code only">Code</button>
-<button type="button" class="ide-btn ide-mode" data-pg="viewmode" data-mode="split" aria-pressed="false" title="Code and blueprint">Split</button>
-<button type="button" class="ide-btn ide-mode" data-pg="viewmode" data-mode="blueprint" aria-pressed="false" title="Blueprint only">Blueprint</button>
-</div>
 <span class="ide-spacer"></span>
 <button type="button" class="ide-btn" data-pg="reset" title="Delete every file and bring back the default program">${icon('reset')}<span>Reset</span></button>
 <button type="button" class="ide-btn ide-icon" data-pg="maximize" id="pg-max" aria-pressed="false" title="Fill the window · Esc to leave" aria-label="Fill the window">${icon('maximize')}</button>
@@ -118,10 +112,8 @@
 <div class="ide-split ide-split-v" id="pg-split-v" role="separator" aria-orientation="vertical" aria-label="Resize the explorer" aria-controls="pg-sidebar" tabindex="0"></div>
 <div class="ide-main">
 <div class="ide-tabs" id="pg-tabs" role="tablist" aria-label="Open files"></div>
-<div class="ide-workbench" id="pg-workbench" data-mode="code">
+<div class="ide-workbench" id="pg-workbench">
 <div class="ide-editor-host" id="pg-editor"></div>
-<div class="ide-split ide-split-wb" id="pg-split-wb" role="separator" aria-orientation="vertical" aria-label="Resize code and blueprint" tabindex="0" hidden></div>
-<div class="ide-blueprint-host" id="pg-blueprint" hidden></div>
 </div>
 <div class="ide-empty" id="pg-empty" hidden><p class="ide-empty-title">No file is open</p><p>Open a file from the explorer, or create one.</p><div class="ide-empty-actions"><button type="button" class="ide-btn" data-pg="new" data-kind="ouro">${icon('newOuro')}<span>New .ouro file</span></button><button type="button" class="ide-btn" data-pg="new" data-kind="nod">${icon('newOuro')}<span>New .nod file</span></button></div>
 <dl class="ide-keys"><dt>Run</dt><dd><kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd></dd><dt>Save</dt><dd><kbd>Ctrl</kbd>+<kbd>S</kbd></dd><dt>Explorer</dt><dd><kbd>Ctrl</kbd>+<kbd>B</kbd></dd><dt>Panel</dt><dd><kbd>Ctrl</kbd>+<kbd>J</kbd></dd></dl></div>
@@ -161,7 +153,7 @@
     const $ = id => root.querySelector(`#${id}`);
     const el = {
       run: $('pg-run'), stop: $('pg-stop'), entry: $('pg-entry'), max: $('pg-max'), tree: $('pg-tree'), tabs: $('pg-tabs'),
-      workbench: $('pg-workbench'), editorHost: $('pg-editor'), blueprintHost: $('pg-blueprint'), splitWb: $('pg-split-wb'),
+      workbench: $('pg-workbench'), editorHost: $('pg-editor'),
       empty: $('pg-empty'), sidebar: $('pg-sidebar'), splitV: $('pg-split-v'), splitH: $('pg-split-h'),
       panel: $('pg-panel'), panelToggle: $('pg-panel-toggle'), clear: $('pg-clear'), problemCount: $('pg-problem-count'),
       actBadge: $('pg-act-badge'), actExplorer: $('pg-act-explorer'), menu: $('pg-menu'), storageNote: $('pg-storage-note'),
@@ -198,43 +190,6 @@
     const layout = loadLayout(local);
     const collapsed = new Set(layout.collapsed);
 
-    let blueprintTimer = 0;
-    const blueprint = BP.create(el.blueprintHost, {
-      local,
-      onEmit(text, filePath) {
-        if (!filePath || state.files[filePath] === undefined) return;
-        rememberView();
-        state = W.edit(state, filePath, text);
-        scheduleSave();
-        if (state.active === filePath) editor.setDocument(text, views.get(filePath) || null, `Source of ${filePath}`);
-        renderTabs();
-      }
-    });
-
-    function scheduleBlueprint() {
-      clearTimeout(blueprintTimer);
-      blueprintTimer = setTimeout(() => {
-        if (!state.active) return;
-        blueprint.setSource(state.files[state.active] || '', state.active);
-      }, 220);
-    }
-
-    function applyViewMode(mode) {
-      const next = BP.MODES.includes(mode) ? mode : 'code';
-      blueprint.setMode(next);
-      el.workbench.dataset.mode = next;
-      el.workbench.style.setProperty('--ide-split-code', `${Math.round(blueprint.getSplitRatio() * 100)}%`);
-      const showCode = next === 'code' || next === 'split';
-      const showBp = next === 'blueprint' || next === 'split';
-      el.editorHost.hidden = !showCode;
-      el.blueprintHost.hidden = !showBp;
-      el.splitWb.hidden = next !== 'split';
-      root.querySelectorAll('[data-pg="viewmode"]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.mode === next));
-      });
-      if (showBp && state.active) blueprint.setSource(state.files[state.active] || '', state.active);
-      blueprint.resize();
-    }
 
     const editor = E.create(el.editorHost, {
       label: 'Source code',
@@ -243,7 +198,6 @@
         const wasDirty = W.isDirty(state, state.active);
         state = W.edit(state, state.active, text);
         scheduleSave();
-        scheduleBlueprint();
         if (marks.delete(state.active)) { renderTree(); renderTabs(); }
         else if (wasDirty !== W.isDirty(state, state.active)) renderTabs();
       },
@@ -324,7 +278,6 @@
       });
       el.clear.hidden = layout.view !== 'terminal' || !layout.panel;
       editor.refresh();
-      blueprint.resize();
     }
 
     function toggleSidebar(force) {
@@ -421,13 +374,11 @@
       el.empty.hidden = Boolean(path);
       editor.setDocument(path ? state.files[path] : null, views.get(path) || null, path ? `Source of ${path}` : '');
       editor.setDiagnostics(marks.get(path) || []);
-      applyViewMode(blueprint.getMode());
-      if (path) blueprint.setSource(state.files[path] || '', path);
       renderTabs();
       renderTree();
       renderEntry();
       renderStatus();
-      if (focus && path && (blueprint.getMode() === 'code' || blueprint.getMode() === 'split')) editor.focus();
+      if (focus && path) editor.focus();
     }
 
     function openFile(path, focus = true) {
@@ -1086,7 +1037,6 @@
         else if (action === 'clear-terminal') resetTerminal();
         else if (action === 'maximize') setMaximized(!root.classList.contains('is-max'));
         else if (action === 'reset') resetWorkspace();
-        else if (action === 'viewmode') applyViewMode(target.dataset.mode);
         else if (action === 'new') startNew(target.dataset.kind);
         else if (action === 'collapse-all') { W.folders(state).forEach(folder => collapsed.add(folder)); saveLayout(); renderTree(); }
         else if (action === 'jump') jumpTo(target.dataset.path, Number(target.dataset.line), Number(target.dataset.column));
@@ -1194,43 +1144,6 @@
     else window.addEventListener('resize', applyLayout);
     splitter(el.splitV, 'v');
     splitter(el.splitH, 'h');
-    (() => {
-      const handle = el.splitWb;
-      let live = null;
-      const onMove = event => {
-        if (!live) return;
-        const box = el.workbench.getBoundingClientRect();
-        if (box.width < 80) return;
-        const ratio = clamp((event.clientX - box.left) / box.width, 0.2, 0.8);
-        blueprint.setSplitRatio(ratio);
-        el.workbench.style.setProperty('--ide-split-code', `${Math.round(ratio * 100)}%`);
-      };
-      const onUp = () => {
-        if (!live) return;
-        live = null;
-        root.classList.remove('is-resizing');
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      };
-      handle.addEventListener('pointerdown', event => {
-        if (el.workbench.dataset.mode !== 'split') return;
-        live = true;
-        root.classList.add('is-resizing');
-        handle.setPointerCapture(event.pointerId);
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
-        event.preventDefault();
-      });
-      handle.addEventListener('keydown', event => {
-        if (el.workbench.dataset.mode !== 'split') return;
-        const step = event.key === 'ArrowRight' ? 0.02 : event.key === 'ArrowLeft' ? -0.02 : 0;
-        if (!step) return;
-        event.preventDefault();
-        const ratio = clamp(blueprint.getSplitRatio() + step, 0.2, 0.8);
-        blueprint.setSplitRatio(ratio);
-        el.workbench.style.setProperty('--ide-split-code', `${Math.round(ratio * 100)}%`);
-      });
-    })();
 
     resetTerminal();
     el.views.output.innerHTML = '<p class="ide-panel-empty">Press <kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, or choose Run. The program\'s output appears here while it runs.</p>';
@@ -1248,9 +1161,7 @@
         if (saveTimer) saveNow();
         clearInterval(ticker);
         clearTimeout(flashTimer);
-        clearTimeout(blueprintTimer);
         editor.destroy();
-        blueprint.destroy();
         if (resized) resized.disconnect();
         else window.removeEventListener('resize', applyLayout);
         document.removeEventListener('keydown', onGlobalKey, true);
