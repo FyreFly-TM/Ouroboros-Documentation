@@ -87,7 +87,7 @@ window.OURO_DOCS = (() => {
     compBar, ex, tokEntry, optPair
   };
 
-  add('overview', 'Overview & Getting Started', 'A language built to self-host.', 'Ouroboros is a language of nodes and arrows. Each example on this site shows the output the Playground prints for it, next to the same program in C++, C#, and Python.', [
+  add('overview', 'Overview & Getting Started', 'Coming Soon.', 'Ouroboros is a language of nodes and arrows. Each example on this site shows the output the Playground prints for it, next to the same program in C++, C#, and Python.', [
     section('choose-path', 'Choose your section',
       note('New in Stage 0', 'Print wires, list literals with indexing and editing, for and for-each loops, <code>break</code> and <code>continue</code>, and lists that grow as far as you need are all here now. <a href="#whats-new">See what&#39;s new</a>.')
       + `<div class="cards three">`
