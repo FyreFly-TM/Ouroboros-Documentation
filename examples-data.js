@@ -3484,5 +3484,128 @@ window.OURO_EXAMPLES = {
         "cpp": "for (auto x : range) async(Id, x);",
         "cs": "foreach (var x in range) _ = IdAsync(x);",
         "py": "for x in range(0, 2): asyncio.create_task(Id(x))"
+    },
+    "guide/import-native": {
+        "title": "ImportNative shared-library call",
+        "ouro": "ImportNative \"ouro_ffi_add\" As Native\nnode add_ints In[Int64 a, Int64 b] Out[Int64 sum]\nend\nnode main\n    sum := [40, 2] -< Native.add_ints\n    [sum, \"\\n\"] -< Print\nend\n",
+        "output": "",
+        "exit": 2,
+        "cpp": "// dlopen + dlsym(\"add_ints\"); call; Playground / missing lib -> CH3016",
+        "cs": "// NativeLibrary.Load + GetExport; Playground / missing lib -> CH3016",
+        "py": "# ctypes.CDLL(\"ouro_ffi_add\"); Playground / missing lib -> CH3016"
+    },
+    "errors/ch1170-bad-importnative": {
+        "title": "CH1170 bad ImportNative line",
+        "ouro": "ImportNative \"ouro_ffi_add\"\nnode main\n    1 -> Print\nend\n",
+        "errorCode": "CH1170",
+        "errorLine": 1,
+        "output": "ch1170-bad-importnative.ouro:1:1: error CH1170: bad ImportNative line\n   |\n 1 | ImportNative \"ouro_ffi_add\"\n   | ^^^^^^^^^^^^ ImportNative\n   |\n reason: ImportNative needs a library string and As Alias: ImportNative \"mylib\" As Native.\n   help: write: ImportNative \"ouro_ffi_add\" As Native\n\n1 error\n",
+        "cpp": "// compile error: ImportNative needs As Alias",
+        "cs": "// compile error: ImportNative needs As Alias",
+        "py": "# compile error: ImportNative needs As Alias"
+    },
+    "errors/ch2352-foreign-bad-type": {
+        "title": "CH2352 type not allowed for a native stub",
+        "ouro": "ImportNative \"ouro_ffi_add\" As Native\nnode add_ints In[string a, Int64 b] Out[Int64 sum]\nend\nnode main\n    sum := [\"x\", 2] -< Native.add_ints\nend\n",
+        "errorCode": "CH2352",
+        "errorLine": 2,
+        "output": "ch2352-foreign-bad-type.ouro:2:18: error CH2352: type not allowed for a native stub\n",
+        "cpp": "// compile error: string is not a foreign port type",
+        "cs": "// compile error: string is not a foreign port type",
+        "py": "# compile error: string is not a foreign port type"
+    },
+    "errors/ch3016-native-load-failed": {
+        "title": "CH3016 native library call failed",
+        "ouro": "ImportNative \"ouro_ffi_add\" As Native\nnode add_ints In[Int64 a, Int64 b] Out[Int64 sum]\nend\nnode main\n    sum := [40, 2] -< Native.add_ints\n    [sum, \"\\n\"] -< Print\nend\n",
+        "output": "",
+        "exit": 2,
+        "cpp": "// runtime: missing shared library or symbol",
+        "cs": "// runtime: missing shared library or symbol",
+        "py": "# runtime: missing shared library or symbol"
+    },
+    "guide/raw-memory": {
+        "title": "Buffer Alloc, StoreF32, LoadF32",
+        "ouro": "node main\n    buf := 16 -> Alloc\n    [buf, 0, 1.5] -< StoreF32\n    v := [buf, 0] -< LoadF32\n    [v, \" \", buf.Length, \"\\n\"] -< Print\n    buf -> Free\nend\n",
+        "output": "1.5 16\n",
+        "exit": 0,
+        "cpp": "auto* p = (float*)aligned_alloc(16, 16); p[0] = 1.5f; printf(\"%g %d\\n\", p[0], 16); free(p);",
+        "cs": "var buf = NativeMemory.AlignedAlloc(16, 16); *(float*)buf = 1.5f; Console.WriteLine(\"1.5 16\"); NativeMemory.AlignedFree(buf);",
+        "py": "import array\nb = array.array('f', [1.5]); print(b[0], 16)"
+    },
+    "errors/ch2354-bad-buffer": {
+        "title": "CH2354 bad Buffer or SIMD use",
+        "ouro": "node main\n    x := 1 -> Pin\nend\n",
+        "errorCode": "CH2354",
+        "errorLine": 2,
+        "output": "ch2354-bad-buffer.ouro:2:10: error CH2354: bad Buffer or SIMD use\n",
+        "cpp": "// compile error: Pin needs a Buffer",
+        "cs": "// compile error: Pin needs a Buffer",
+        "py": "# compile error: Pin needs a Buffer"
+    },
+    "guide/threads": {
+        "title": "Spawn, Join, atomics and Mutex",
+        "ouro": "hits := 0 -> AtomicInt64\nm := 0 -> Mutex\nguard := 0\n\nnode worker\n    _ := [hits, 1] -< AtomicAdd\n    m -> Lock\n    guard = guard + 1\n    m -> Unlock\nend\n\nnode main\n    t1 := worker -> Spawn\n    t2 := worker -> Spawn\n    t1 -> Join\n    t2 -> Join\n    a := hits -> AtomicLoad\n    [a, \" \", guard, \"\\n\"] -< Print\nend\n",
+        "output": "2 2\n",
+        "exit": 0,
+        "cpp": "// std::thread + std::atomic + std::mutex",
+        "cs": "// Thread + Interlocked + Mutex",
+        "py": "# threading.Thread + atomic-like int + Lock"
+    },
+    "errors/ch2355-bad-thread": {
+        "title": "CH2355 bad Thread, Mutex or atomic use",
+        "ouro": "node main\n    m := 0 -> Mutex\n    x := m -> AtomicLoad\nend\n",
+        "errorCode": "CH2355",
+        "errorLine": 3,
+        "output": "ch2355-bad-thread.ouro:3:10: error CH2355: bad Thread, Mutex or atomic use\n",
+        "cpp": "// compile error: AtomicLoad needs AtomicInt64 or AtomicPtr",
+        "cs": "// compile error: AtomicLoad needs AtomicInt64 or AtomicPtr",
+        "py": "# compile error: AtomicLoad needs AtomicInt64 or AtomicPtr"
+    },
+    "guide/var-files": {
+        "title": "Import a .var type and use fields",
+        "ouro": "Import \"vector.var\"\nnode main\n    v := Vector3\n    v.x = 1.0\n    v.y = 2.0\n    v -> Print\n    \"\\n\" -> Print\n    p := [3.0, 4.0] -< Vector3\n    p -> Print\n    \"\\n\" -> Print\nend\n",
+        "var": {
+            "vector.var": "variable Vector3\n    Float64 x := 0.0\n    Float64 y := 0.0\n    Float64 z := 0.0\nend\n"
+        },
+        "output": "120\n340\n",
+        "exit": 0,
+        "cpp": "// vector.hpp\nstruct Vector3 { double x=0, y=0, z=0; };\n// main.cpp\n#include <iostream>\nint main() {\n    Vector3 v; v.x = 1; v.y = 2;\n    std::cout << v.x << v.y << v.z << \"\\n\";\n    Vector3 p{3,4,0};\n    std::cout << p.x << p.y << p.z << \"\\n\";\n}\n",
+        "cs": "var v = new Vector3(); v.x = 1; v.y = 2;\nConsole.Write($\"{v.x}{v.y}{v.z}\\n\");\nvar p = new Vector3 { x = 3, y = 4 };\nConsole.Write($\"{p.x}{p.y}{p.z}\\n\");\n",
+        "py": "class Vector3:\n    def __init__(self, x=0.0, y=0.0, z=0.0):\n        self.x, self.y, self.z = x, y, z\nv = Vector3(); v.x = 1.0; v.y = 2.0\nprint(f\"{v.x}{v.y}{v.z}\\n\", end=\"\")\np = Vector3(3.0, 4.0)\nprint(f\"{p.x}{p.y}{p.z}\\n\", end=\"\")\n"
+    },
+    "errors/ch1171-var-in-ouro": {
+        "title": "CH1171 variable belongs in a .var file",
+        "ouro": "variable Point\n    Int64 x := 0\nend\nnode main\nend\n",
+        "errorCode": "CH1171",
+        "errorLine": 1,
+        "output": "ch1171-var-in-ouro.ouro:1:1: error CH1171: 'variable' belongs in a .var file\n",
+        "cpp": "// Put custom types in a .var file.\n",
+        "cs": "// Put custom types in a .var file.\n",
+        "py": "# Put custom types in a .var file.\n"
+    },
+    "errors/ch2356-var-missing-default": {
+        "title": "CH2356 variable field needs := default",
+        "ouro": "Import \"bad.var\"\nnode main\nend\n",
+        "var": {
+            "bad.var": "variable Point\n    Int64 x\nend\n"
+        },
+        "errorCode": "CH2356",
+        "errorLine": 2,
+        "output": "bad.var:2:11: error CH2356: variable 'Point' field needs ':= default'\n",
+        "cpp": "// Every variable field needs := default.\n",
+        "cs": "// Every variable field needs := default.\n",
+        "py": "# Every variable field needs := default.\n"
+    },
+    "guide/var-math": {
+        "title": "Vector math methods on a .var type",
+        "ouro": "Import \"vector.var\"\nnode main\n    a := [1.0, 2.0, 3.0] -< Vector3\n    b := [4.0, 5.0, 6.0] -< Vector3\n    sum := b -> a.Add\n    d := b -> a.Dot\n    c := b -> a.Cross\n    n := [3.0, 4.0, 0.0] -< Vector3\n    u := n.Normalize\n    [sum.x, \" \", sum.y, \" \", sum.z, \" \", d, \" \", c.z, \" \", u.x, \" \", u.y, \" \", n.Length, \"\\n\"] -< Print\nend\n",
+        "var": {
+            "vector.var": "variable Vector3\n    Float64 x := 0.0\n    Float64 y := 0.0\n    Float64 z := 0.0\n\n    node Length Out[Float64 n]\n        n := (x * x + y * y + z * z) -> Sqrt\n    end\n\n    node Add In[Vector3 o] Out[Vector3 r]\n        r := [x + o.x, y + o.y, z + o.z] -< Vector3\n    end\n\n    node Dot In[Vector3 o] Out[Float64 n]\n        n := x * o.x + y * o.y + z * o.z\n    end\n\n    node Cross In[Vector3 o] Out[Vector3 r]\n        r := [y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x] -< Vector3\n    end\n\n    node Normalize Out[Vector3 r]\n        len := (x * x + y * y + z * z) -> Sqrt\n        nx := 0.0\n        ny := 0.0\n        nz := 0.0\n        nx -[ len == 0.0 <- 0.0 | <- x / len ]\n        ny -[ len == 0.0 <- 0.0 | <- y / len ]\n        nz -[ len == 0.0 <- 0.0 | <- z / len ]\n        r := [nx, ny, nz] -< Vector3\n    end\nend\n"
+        },
+        "output": "5 7 9 32 -3 0.6 0.8 5\n",
+        "exit": 0,
+        "cpp": "// Vector methods: add, dot, cross, normalize\n",
+        "cs": "// Vector methods: Add, Dot, Cross, Normalize\n",
+        "py": "# Vector methods: add, dot, cross, normalize\n"
     }
 };

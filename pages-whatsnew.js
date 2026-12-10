@@ -45,6 +45,11 @@
         ['Visibility', `${C('private node')} ${C('Import ... As')}`, '<a href="#nodes/visibility">Nodes</a>', jump('wn-visibility')],
         ['Inheritance', `${C('Extends[...]')} ${C('override node')}`, '<a href="#structs/inheritance">Structs</a>', jump('wn-inheritance')],
         ['Async / tasks', `${C('async node')} ${C('Delay')} ${C('->>')} ${C('<<-')} ${C('~>>')} ${C('<<~')} ${C('>>-')} ${C('-<<')} ${C('~<<')} ${C('>>~')}`, '<a href="#types/async">Types</a>', jump('wn-async')],
+        ['ImportNative', `${C('ImportNative "lib" As Alias')} ${C('Ptr')}`, '<a href="#types/import-native">Types</a>', jump('wn-import-native')],
+        ['Buffer / SIMD', `${C('Buffer')} ${C('Alloc')} ${C('SimdF32x4')}`, '<a href="#types/raw-memory">Types</a>', jump('wn-raw-memory')],
+        ['Threads', `${C('Spawn')} ${C('Thread')} ${C('Mutex')} ${C('AtomicInt64')}`, '<a href="#types/threads">Types</a>', jump('wn-threads')],
+        ['.var files', `${C('variable')} Import ".var" nested fields / methods`, '<a href="#types/var-files">Types</a>', jump('wn-var-files')],
+        ['Vec / Mat / Quat math', `${C('v.Add')} ${C('v.Dot')} ${C('q.Multiply')} ${C('m.TransformPoint')}`, '<a href="#types/var-math">Types</a>', jump('wn-var-math')],
         ['Reserved names', `${C('none')} ${C('Pi')} ${C('List')}`, '<a href="#bindings/node-names">Bindings</a>', jump('wn-reserved')],
         ['New errors', `${C('CH2269')} ${C('CH2270')} ${C('CH3003')} ${C('CH3004')} ${C('CH3005')}`, '<a href="#errors/err-catalog">Errors</a>', jump('wn-errors')]
       ])
@@ -198,6 +203,26 @@
       `<p>An <code>async node</code> returns a <code>T Task</code> when fed; the body overlaps other work until an await arrow joins. <code>Delay</code> sleeps on interpreter and native. Placements cover unpack, append, fork, expression/guard await, Result outs, struct methods, and iterative wires.</p>`
       + ex('guide/async')
       + guide('types/async', 'Types, Async nodes and tasks'), true),
+    section('wn-import-native', 'ImportNative and Ptr',
+      `<p><code>ImportNative "lib" As Alias</code> loads a shared library for empty-body stubs called as <code>Alias.symbol</code>. Ports may be numbers, <code>bool</code>, <code>char</code>, <code>Ptr</code>, or fixed-layout structs. Status codes are ordinary values. The Playground reports <code>CH3016</code>.</p>`
+      + ex('guide/import-native')
+      + guide('types/import-native', 'Types, ImportNative'), true),
+    section('wn-raw-memory', 'Buffer and SIMD floats',
+      `<p><code>Alloc</code> makes an off-heap <code>Buffer</code>. Store and load <code>Float32</code> at byte offsets, <code>Pin</code> for FFI, and <code>SimdF32x4</code> for four-lane add/mul/load/store. Codes <code>CH2354</code> and <code>CH3017</code>.</p>`
+      + ex('guide/raw-memory')
+      + guide('types/raw-memory', 'Types, Buffer and SIMD'), true),
+    section('wn-threads', 'Threads, atomics and Mutex',
+      `<p><code>Spawn</code> / <code>Join</code> start and wait on OS threads. File-scope bindings are shared with workers. <code>AtomicInt64</code>, <code>AtomicPtr</code>, and <code>Mutex</code> cover shared counters. Codes <code>CH2355</code> and <code>CH3018</code>. Task arrows are unchanged.</p>`
+      + ex('guide/threads')
+      + guide('types/threads', 'Types, Threads'), true),
+    section('wn-var-files', 'Custom variable types (.var)',
+      `<p><code>variable Name</code> in a <code>.var</code> file declares a mutable value type with required field defaults. <code>Import "file.var"</code> from a <code>.ouro</code> program. Build with <code>v := Name</code> or a partial wire; fields use <code>v.x</code>. Nested fields chain with <code>t.position.x</code>. Nested <code>node</code> methods match structs: field-like <code>n := v.Length</code>, mutating <code>k -&gt; v.Edit</code>, and value <code>r := other -&gt; v.Add</code>. Codes <code>CH1171</code>, <code>CH2356</code>, and <code>CH2357</code> (lists of variables are out).</p>`
+      + ex('guide/var-files')
+      + guide('types/var-files', 'Types, .var files'), true),
+    section('wn-var-math', 'Vec / Mat / Quat math methods',
+      `<p>Standard vector, quaternion and matrix types carry methods, not operators (<code>CH2244</code> stays). Vectors offer <code>Add</code>, <code>Sub</code>, <code>Scale</code>, <code>Dot</code>, <code>Lerp</code>, <code>Normalize</code>, and <code>Cross</code> on <code>Vector3</code>. Quaternions offer <code>Multiply</code>, <code>Conjugate</code> and <code>Normalize</code>. <code>Mat3</code> / <code>Mat4</code> default to identity and provide <code>Mul</code> and <code>TransformPoint</code>.</p>`
+      + ex('guide/var-math')
+      + guide('types/var-math', 'Types, Vec / Mat / Quat math'), true),
     section('wn-reserved', 'Reserved names: none, Pi and List',
       `<p>Three words already mean something, so no binding, port, loop name or struct field can be spelled like them: <code>none</code> is the absent value (<code>CH2313</code>), <code>Pi</code> is the constant (<code>CH2285</code>) and <code>List</code> starts a list type (<code>CH2318</code>). Pick another name, such as <code>nothing</code>, <code>pi</code> or <code>rows</code>.</p>`
       + ex('errors/ch2313-binding-named-none')
@@ -227,6 +252,10 @@
         [`${C('CH1167')} ${C('CH2341')}&ndash;${C('CH2343')}`, 'A <code>private</code> node in a <code>.ouro</code> file, a private node called from outside its <code>.nod</code>, an unknown <code>Import As</code> member or alias, or a repeated alias', '<a href="#nodes/visibility">Private nodes and Import As</a>'],
         [`${C('CH1168')} ${C('CH2344')}&ndash;${C('CH2348')}`, 'A bad <code>Extends</code> clause, unknown base, cycle, bad <code>override</code>, or a value that does not extend the base list type', '<a href="#structs/inheritance">Inheritance</a>'],
         [`${C('CH1169')} ${C('CH2349')}&ndash;${C('CH2351')}`, 'A bad <code>async</code> form, an async node without one Out, a bad <code>T Task</code> payload, or await-arrow misuse', '<a href="#types/async">Async nodes and tasks</a>'],
+        [`${C('CH1170')} ${C('CH2352')} ${C('CH2353')} ${C('CH3016')}`, 'A bad <code>ImportNative</code> line, a forbidden foreign port type, a second <code>ImportNative</code> / disallowed stub form, or a failed library load or symbol bind', '<a href="#types/import-native">ImportNative</a>'],
+        [`${C('CH2354')} ${C('CH3017')}`, 'Wrong Buffer / SIMD builtin types or shapes, or a Buffer runtime fault (out of range, free while pinned, use after free)', '<a href="#types/raw-memory">Buffer and SIMD</a>'],
+        [`${C('CH2355')} ${C('CH3018')}`, 'Wrong Thread / Mutex / atomic builtin types or shapes, or a thread runtime fault (double join, bad unlock, spawn failure)', '<a href="#types/threads">Threads</a>'],
+        [`${C('CH1171')} ${C('CH2356')} ${C('CH2357')}`, 'A <code>variable</code> outside a <code>.var</code> file, stray <code>.var</code> content, a missing field default, a disallowed field type or cycle, or a list/array of variable types', '<a href="#types/var-files">.var files</a>'],
         [`${C('CH2301')}&ndash;${C('CH2305')} ${C('CH3012')}`, 'A result with an unsupported payload type, <code>Ok</code> or <code>Err</code> given a value they cannot take, <code>Err</code> with no result type, a whole result printed, a misused <code>ValueOr</code> or field member, or the value of an error result read', '<a href="#types/results">Result values</a>'],
         [`${C('CH2306')}&ndash;${C('CH2312')}`, 'A node value with no input, no output or several, or an untyped port, a binding of one that is assigned, one used as a plain value, a call with the wrong number of inputs, or a call written where a node name stands', '<a href="#nodes/node-values">Node values</a>'],
         [`${C('CH2287')}&ndash;${C('CH2289')}`, 'A <code>return</code> before an output has a value, a value wired into <code>return</code>, or <code>return</code> outside a node', '<a href="#nodes/return">Leaving a node early</a>'],

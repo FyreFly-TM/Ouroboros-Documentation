@@ -1,4 +1,4 @@
-/* Playground workspace: the .ouro and .nod files a reader edits, kept in localStorage. Pure functions over a plain state
+  /* Playground workspace: the .ouro, .nod and .var files a reader edits, kept in localStorage. Pure functions over a plain state
    {files: {path: text}, active, entry, pristine, open: [path], saved: {path: text}}; `open` lists the editor tabs in order
    and `saved` holds each file as it was last saved, so a file whose text differs from it has unsaved changes.
    playground.js draws it and the tests run it without a browser. */
@@ -7,11 +7,11 @@
   const FORMAT = 2;
   const DEFAULT_ENTRY = 'main.ouro';
   const DEFAULT_SOURCE = '// Edit this program, then press Ctrl+Enter to run it\nnode main\n    "Hello from the playground\\n" -> Print\nend\n';
-  const KINDS = {ouro: '.ouro', nod: '.nod'};
+  const KINDS = {ouro: '.ouro', nod: '.nod', var: '.var'};
   const FORBIDDEN = /[\\:*?"<>|\u0000-\u001f\u007f]/;
 
   const byPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-  const kindOf = path => (path.endsWith('.ouro') ? 'ouro' : path.endsWith('.nod') ? 'nod' : null);
+  const kindOf = path => (path.endsWith('.ouro') ? 'ouro' : path.endsWith('.nod') ? 'nod' : path.endsWith('.var') ? 'var' : null);
   const paths = state => Object.keys(state.files).sort(byPath);
   const ouroFiles = state => paths(state).filter(path => kindOf(path) === 'ouro');
   const findPath = (state, path) => paths(state).find(existing => existing.toLowerCase() === path.toLowerCase()) || null;
@@ -56,7 +56,7 @@
   function validateName(state, typed, kind, current = null) {
     const extension = KINDS[kind];
     let name = String(typed || '').trim().replace(/^\.\/+/, '');
-    if (!name) return {ok: false, message: `Enter a file name, for example ${kind === 'ouro' ? 'main.ouro' : 'shapes.nod or lib/shapes.nod'}.`};
+    if (!name) return {ok: false, message: `Enter a file name, for example ${kind === 'ouro' ? 'main.ouro' : kind === 'var' ? 'types.var or lib/types.var' : 'shapes.nod or lib/shapes.nod'}.`};
     if (!kindOf(name) && !/\.[^./]*$/.test(name.split('/').pop())) name += extension;
     if (!name.endsWith(extension)) return {ok: false, message: `A ${extension} file name must end in ${extension}.`};
     if (name.startsWith('/')) return {ok: false, message: 'Use folder names separated by /, without empty, "." or ".." parts.'};
@@ -76,7 +76,7 @@
     if (name.startsWith('/')) return {ok: false, message: 'Use folder names separated by /, without empty, "." or ".." parts.'};
     const problem = partsProblem(name.split('/'));
     if (problem) return {ok: false, message: problem};
-    if (kindOf(name)) return {ok: false, message: 'A folder name cannot end in .ouro or .nod.'};
+    if (kindOf(name)) return {ok: false, message: 'A folder name cannot end in .ouro, .nod or .var.'};
     if (name.toLowerCase() === current.toLowerCase()) return {ok: true, path: name};
     if (name.toLowerCase().startsWith(`${current.toLowerCase()}/`)) return {ok: false, message: 'A folder cannot move into itself.'};
     const clash = findFolder(state, name) || findPath(state, name);
@@ -233,6 +233,7 @@
   function fromExample(item) {
     const files = {[DEFAULT_ENTRY]: item.ouro.endsWith('\n') ? item.ouro : `${item.ouro}\n`};
     for (const [name, text] of Object.entries(item.nod || {})) files[name] = text;
+    for (const [name, text] of Object.entries(item.var || {})) files[name] = text;
     return {files, active: DEFAULT_ENTRY, entry: DEFAULT_ENTRY, pristine: true, open: [DEFAULT_ENTRY], saved: {...files}};
   }
 

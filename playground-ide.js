@@ -49,7 +49,7 @@
     clear: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>'
   };
   const icon = (name, extra = '') => `<svg class="ide-svg${extra ? ` ${extra}` : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
-  const fileIcon = path => icon(W.kindOf(path) === 'nod' ? 'nod' : 'ouro', `ide-ficon is-${W.kindOf(path) || 'ouro'}`);
+  const fileIcon = path => icon(W.kindOf(path) === 'nod' ? 'nod' : W.kindOf(path) === 'var' ? 'nod' : 'ouro', `ide-ficon is-${W.kindOf(path) || 'ouro'}`);
   const parentOf = path => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
   const under = (path, folder) => path.startsWith(`${folder}/`);
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -103,6 +103,7 @@
 <div class="ide-side-head"><span class="ide-side-title">Explorer</span><span class="ide-side-actions">
 <button type="button" class="ide-btn ide-mini" data-pg="new" data-kind="ouro" title="New .ouro file">${icon('newOuro')}<span>.ouro</span></button>
 <button type="button" class="ide-btn ide-mini" data-pg="new" data-kind="nod" title="New .nod file">${icon('newOuro')}<span>.nod</span></button>
+<button type="button" class="ide-btn ide-mini" data-pg="new" data-kind="var" title="New .var file">${icon('newOuro')}<span>.var</span></button>
 <button type="button" class="ide-btn ide-mini ide-icon" data-pg="collapse-all" title="Collapse folders" aria-label="Collapse folders">${icon('collapse')}</button>
 </span></div>
 <div class="ide-tree" id="pg-tree" role="tree" aria-label="Workspace files"></div>
@@ -115,7 +116,7 @@
 <div class="ide-workbench" id="pg-workbench">
 <div class="ide-editor-host" id="pg-editor"></div>
 </div>
-<div class="ide-empty" id="pg-empty" hidden><p class="ide-empty-title">No file is open</p><p>Open a file from the explorer, or create one.</p><div class="ide-empty-actions"><button type="button" class="ide-btn" data-pg="new" data-kind="ouro">${icon('newOuro')}<span>New .ouro file</span></button><button type="button" class="ide-btn" data-pg="new" data-kind="nod">${icon('newOuro')}<span>New .nod file</span></button></div>
+<div class="ide-empty" id="pg-empty" hidden><p class="ide-empty-title">No file is open</p><p>Open a file from the explorer, or create one.</p><div class="ide-empty-actions"><button type="button" class="ide-btn" data-pg="new" data-kind="ouro">${icon('newOuro')}<span>New .ouro file</span></button><button type="button" class="ide-btn" data-pg="new" data-kind="nod">${icon('newOuro')}<span>New .nod file</span></button><button type="button" class="ide-btn" data-pg="new" data-kind="var">${icon('newOuro')}<span>New .var file</span></button></div>
 <dl class="ide-keys"><dt>Run</dt><dd><kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd></dd><dt>Save</dt><dd><kbd>Ctrl</kbd>+<kbd>S</kbd></dd><dt>Explorer</dt><dd><kbd>Ctrl</kbd>+<kbd>B</kbd></dd><dt>Panel</dt><dd><kbd>Ctrl</kbd>+<kbd>J</kbd></dd></dl></div>
 <div class="ide-split ide-split-h" id="pg-split-h" role="separator" aria-orientation="horizontal" aria-label="Resize the panel" aria-controls="pg-panel" tabindex="0"></div>
 <section class="ide-panel" id="pg-panel" aria-label="Panel">
@@ -712,6 +713,7 @@
       return [
         {label: 'New .ouro file here', run: () => startNew('ouro', folder)},
         {label: 'New .nod file here', run: () => startNew('nod', folder)},
+        {label: 'New .var file here', run: () => startNew('var', folder)},
         '-',
         {label: 'Rename folder…', keys: 'F2', run: () => startRename(folder, 'folder')},
         {label: 'Delete folder', keys: 'Del', danger: true, run: () => deleteFolder(folder)}
@@ -719,7 +721,7 @@
     }
 
     function rootMenu() {
-      return [{label: 'New .ouro file', run: () => startNew('ouro')}, {label: 'New .nod file', run: () => startNew('nod')}];
+      return [{label: 'New .ouro file', run: () => startNew('ouro')}, {label: 'New .nod file', run: () => startNew('nod')}, {label: 'New .var file', run: () => startNew('var')}];
     }
 
     function tabMenu(path) {

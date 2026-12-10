@@ -163,11 +163,13 @@ window.OURO_DOCS = (() => {
       ['Exit codes <code>code -&gt; Exit</code>', '<a href="#types/exit-codes">Types</a>'],
       ['Reserved names <code>none</code>, <code>Pi</code> and <code>List</code>', '<a href="#bindings/node-names">Bindings</a>'],
       ['<code>try</code> / <code>catch</code> / <code>finally</code> / <code>Raise</code>', '<a href="#types/try-catch">Types</a>'],
+      ['<code>ImportNative</code>, <code>Buffer</code> / SIMD, threads and atomics', '<a href="#types/import-native">Types</a>'],
+      ['Custom <code>.var</code> types and Vec / Mat / Quat methods', '<a href="#types/var-files">Types</a>'],
       ['Builtins <code>Print</code>, <code>PrintError</code> and <code>Exit</code>, and the builtin index', '<a href="#api">Standard Library</a>']
     ])),
     section('out-subset', 'Not in Stage 0', li([
       'A full memory management model.',
-      'Entity, variable, component and domain files (<code>.ent</code>, <code>.var</code>, <code>.comp</code>, <code>.dom</code>).',
+      'Entity, component and domain files (<code>.ent</code>, <code>.comp</code>, <code>.dom</code>). Custom <code>.var</code> types are in Stage 0.',
       'A compiler written in Ouroboros itself.'
     ]))
   ]);
@@ -241,8 +243,13 @@ window.OURO_DOCS = (() => {
     ['Math nodes', 'Abs Min Max Clamp Sqrt Floor Ceil Round', OK, 'types/math', true],
     ['Pi', 'Pi', OK, 'types/math', true],
     ['Try / catch / finally', 'try T / catch msg / finally / -> Raise', OK, 'types/try-catch', true],
+    ['ImportNative / Ptr', 'ImportNative "lib" As Alias / Ptr', OK, 'types/import-native', true],
+    ['Buffer / SIMD', 'Alloc / Pin / StoreF32 / SimdF32x4', OK, 'types/raw-memory', true],
+    ['Threads', 'Spawn / Join / Mutex / AtomicInt64', OK, 'types/threads', true],
+    ['.var files', 'variable Name / Import "types.var"', OK, 'types/var-files', true],
+    ['Vec / Mat / Quat math', 'v.Add / v.Dot / q.Multiply / m.TransformPoint', OK, 'types/var-math', true],
     ['Reserved names', 'none / Pi / List cannot name a binding', OK, 'bindings/node-names', true],
-    ['.ent / .var / .dom', '(post-bootstrap)', NO, 'bootstrap']
+    ['.ent / .comp / .dom', '(post-bootstrap)', NO, 'bootstrap']
   ];
   const letters = [...new Set(FEATURES.map(f => (f[0].match(/[A-Za-z]/) || ['#'])[0].toUpperCase()))].sort();
   add('feature-index', 'Overview & Getting Started', 'Feature index (A–Z)', 'Every construct in Stage 0, with its status and a link to its guide.', [
@@ -262,7 +269,7 @@ window.OURO_DOCS = (() => {
       ['Bitwise below comparisons', '<code>&amp;</code>, <code>^</code>, <code>|</code> bind looser than <code>==</code> / <code>&lt;</code>', 'Write <code>(mask &amp; 1) == 1</code>'],
       ['Negative values that are not literals', '<code>-(200)</code> and <code>0 - 200</code> are expressions, so they are not range-checked and wrap at the declared width (a bare <code>-200</code> literal is range-checked)', 'Write the literal directly: <code>Int16 x := -200</code>'],
       ['Recursion depth', 'Each node call that has not returned yet uses stack space; the Playground runs out after about 1,800 nested calls', 'Running out is <code>CH3002</code> at the call; loop with <code>~[ n &gt; 0 ]~&gt;</code> or <code>0..n ~&gt;</code> instead'],
-      ['Side files', '<code>.ent</code> / <code>.var</code> / <code>.comp</code> / <code>.dom</code> are post-bootstrap', 'Only <code>.ouro</code> and <code>.nod</code> are active in Stage 0']
+      ['Side files', '<code>.ent</code> / <code>.comp</code> / <code>.dom</code> are post-bootstrap; <code>.var</code> custom types are in Stage 0', '<code>.ouro</code>, <code>.nod</code> and <code>.var</code> are active today']
     ]))
   ]);
 

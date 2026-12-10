@@ -234,5 +234,45 @@ window.OURO_API = (() => {
     'in Stage 0'
   );
 
+  add(
+    'ImportNative',
+    'ImportNative "lib" As Alias  ·  Alias.symbol',
+    'Interop',
+    'types/import-native',
+    'Loads a shared library. Empty-body stubs in the same file become C exports called as Alias.name. Ports may be numbers, bool, char, Ptr, or fixed-layout structs. The Playground reports CH3016.',
+    'Ordinary Out values',
+    'in Stage 0'
+  );
+
+  add(
+    'Alloc / Pin / Buffer',
+    'n -> Alloc  ·  buf -> Pin  ·  [buf, off, v] -< StoreF32  ·  SimdLoadF32',
+    'Memory',
+    'types/raw-memory',
+    'Off-heap Buffer with byte-offset Float32 store/load, Pin for FFI, and SimdF32x4 lane ops. Wrong shapes are CH2354; out of range or free while pinned is CH3017.',
+    'Buffer / Ptr / Float32 / SimdF32x4',
+    'in Stage 0'
+  );
+
+  add(
+    'Spawn / Join / Mutex / atomics',
+    'entry -> Spawn  ·  t -> Join  ·  m -> Lock  ·  [hits, 1] -< AtomicAdd',
+    'Concurrency',
+    'types/threads',
+    'OS threads with shared file-scope bindings, Mutex Lock/Unlock, and AtomicInt64 / AtomicPtr load/store/add/cas. Task arrows stay as they are. Codes CH2355 and CH3018.',
+    'Thread / Mutex / AtomicInt64 / AtomicPtr',
+    'in Stage 0'
+  );
+
+  add(
+    'variable / .var math',
+    'Import "types.var"  ·  v := Vector3  ·  other -> v.Add  ·  m.TransformPoint',
+    'Types',
+    'types/var-files',
+    'Custom value types in .var files with nested fields and methods. Standard vectors, quaternions and matrices expose Add/Dot/Cross/Normalize, Multiply, Mul and TransformPoint — not operators.',
+    'Variable values',
+    'in Stage 0'
+  );
+
   return out;
 })();

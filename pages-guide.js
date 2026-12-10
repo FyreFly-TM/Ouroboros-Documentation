@@ -96,7 +96,7 @@
 
   add('types', 'Language Guide', 'Types & sticky typing', 'Fixed-width integers, floats, bool, char, string, promotion rules, and sticky types.', [
     section('concept', 'Concept',
-      `<p>Every expression has a static type in Stage 0: signed integers (<code>Int8</code>, <code>Int16</code>, <code>Int32</code>, <code>Int64</code>), unsigned integers (<code>UInt8</code>, <code>UInt16</code>, <code>UInt32</code>, <code>UInt64</code>), floats (<code>Float32</code>, <code>Float64</code>), <code>bool</code>, <code>char</code>, <code>string</code>, structs/records, arrays (<code>T[]</code>), and lists (<code>T List</code>).</p>`
+      `<p>Every expression has a static type in Stage 0: signed integers (<code>Int8</code>, <code>Int16</code>, <code>Int32</code>, <code>Int64</code>), unsigned integers (<code>UInt8</code>, <code>UInt16</code>, <code>UInt32</code>, <code>UInt64</code>), floats (<code>Float32</code>, <code>Float64</code>), <code>bool</code>, <code>char</code>, <code>string</code>, <code>Ptr</code>, structs/records, arrays (<code>T[]</code>), and lists (<code>T List</code>).</p>`
       + compBar()),
     section('minimal', 'Minimal example',
       ex('guide/types-integers')),
@@ -177,6 +177,28 @@
       + `<p>Struct methods stay sync, but they may spawn and await with the same arrows. Iterative forms fire work across a range, refill a list from a zero-in async node, or zip two lists into an async callee.</p>`
       + ex('guide/async-struct-method')
       + ex('guide/async-iter'), true),
+    section('import-native', 'ImportNative: call a shared library',
+      `<p><code>ImportNative "lib" As Alias</code> names a shared library. Empty-body stubs in the same file become exports: symbol = node name, call as <code>Alias.name</code>. Port types may be integers, floats, <code>bool</code>, <code>char</code>, <code>Ptr</code>, or fixed-layout structs of those. A struct <code>In</code> is a pointer to a temporary; status codes are ordinary return values. The Playground cannot load host libraries (<code>CH3016</code>).</p>`
+      + ex('guide/import-native')
+      + ex('errors/ch1170-bad-importnative')
+      + ex('errors/ch2352-foreign-bad-type')
+      + ex('errors/ch3016-native-load-failed'), true),
+    section('raw-memory', 'Buffer and SIMD floats',
+      `<p><code>Alloc</code> creates an off-heap <code>Buffer</code>. <code>StoreF32</code> / <code>LoadF32</code> read and write IEEE-754 binary32 at a byte offset. <code>Pin</code> yields a <code>Ptr</code> for <code>ImportNative</code>; <code>Unpin</code> / <code>Free</code> are statements. <code>SimdF32x4</code> is four lanes with <code>SimdLoadF32</code>, <code>SimdStoreF32</code>, <code>SimdAddF32</code>, and <code>SimdMulF32</code>. Wrong types are <code>CH2354</code>; out of range or free while pinned is <code>CH3017</code>.</p>`
+      + ex('guide/raw-memory')
+      + ex('errors/ch2354-bad-buffer'), true),
+    section('threads', 'Threads, atomics and Mutex',
+      `<p><code>entry -> Spawn</code> starts an OS thread for a zero-In zero-Out sync node and yields a <code>Thread</code>. <code>t -> Join</code> waits (distinct from string <code>Join</code>). File-scope <code>:=</code> bindings are visible inside spawned bodies. <code>AtomicInt64</code> / <code>AtomicPtr</code> with <code>AtomicLoad</code>, <code>AtomicStore</code>, <code>AtomicAdd</code>, <code>AtomicCas</code>, and <code>Mutex</code> with <code>Lock</code> / <code>Unlock</code>, share state safely. Task arrows stay as they are. Wrong types are <code>CH2355</code>; double join or bad unlock is <code>CH3018</code>.</p>`
+      + ex('guide/threads')
+      + ex('errors/ch2355-bad-thread'), true),
+    section('var-files', 'Custom variable types (.var)',
+      `<p>A <code>.var</code> file declares reusable value types with <code>variable Name</code> and fields <code>Type field := default</code>. Import them with <code>Import "types.var"</code> (same shape as <code>.nod</code> imports). Build with defaults via a bare type name (<code>v := Vector3</code>), or feed leading fields with <code>-&gt;</code> / <code>-&lt;</code>; remaining fields keep their defaults. Read and write fields like a struct: <code>v.x</code> and <code>v.x = 1.0</code>. Nested variable fields chain: <code>t.position.x = 1.0</code>. Nested <code>node</code> methods match structs — field-like <code>n := v.Length</code>, mutating <code>In</code> members, and value methods <code>r := other -&gt; v.Add</code>. Sketch <code>float</code> is written <code>Float64</code>. Operators on variables stay out (<code>CH2244</code>); lists of variables are <code>CH2357</code>. Codes <code>CH1171</code> and <code>CH2356</code>.</p>`
+      + ex('guide/var-files')
+      + ex('errors/ch1171-var-in-ouro')
+      + ex('errors/ch2356-var-missing-default'), true),
+    section('var-math', 'Vec / Mat / Quat math methods',
+      `<p>Standard vector, quaternion and matrix types live in <code>.var</code> files and expose methods rather than operators. Vectors support <code>Add</code>, <code>Sub</code>, <code>Scale</code>, <code>Dot</code>, <code>Lerp</code> and <code>Normalize</code> (plus <code>Cross</code> on <code>Vector3</code>). Quaternions support <code>Multiply</code>, <code>Conjugate</code> and <code>Normalize</code> (identity defaults to <code>w := 1</code>). <code>Mat3</code> and <code>Mat4</code> default to identity and offer <code>Mul</code> and <code>TransformPoint</code>. Call value methods with a wire: <code>sum := other -&gt; v.Add</code>.</p>`
+      + ex('guide/var-math'), true),
     section('results', 'Result values: Int64 Result',
       `<p>A <code>T Result</code> holds a value or an error message. <code>value -&gt; Ok</code> makes a result that holds the value, and <code>&quot;message&quot; -&gt; Err</code> makes an error; an error takes the result type of the binding, port or guard target it is stored into. A result has three members: <code>r.IsOk</code>, <code>r.Error</code> (the message, empty for an ok result) and <code>r.Value</code>. <code>fallback -&gt; r.ValueOr</code> gives the value of an ok result and the fallback otherwise. Reading <code>r.Value</code> of an error stops the program with <code>CH3012</code>, so test <code>IsOk</code> first or use <code>ValueOr</code>.</p>`
       + ex('guide/result-safe-divide')
